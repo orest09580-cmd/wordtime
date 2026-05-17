@@ -18,7 +18,6 @@
             --blue: #00bfff;
             --purple: #b026ff;
             --red: #ff4b4b;
-            --event-red: #FF2A55; /* Цвет для ивента */
         }
 
         html { overflow-y: scroll; scroll-behavior: smooth; height: 100%; background: var(--bg); }
@@ -96,31 +95,6 @@
 
         .leader-lvl { background: linear-gradient(45deg, rgba(212, 175, 55, 0.2), transparent); color: var(--gold-light); padding: 5px 12px; border-radius: 12px; font-weight: 900; font-size: 11px; border: 1px solid var(--gold); box-shadow: inset 0 0 10px rgba(212,175,55,0.1); }
         .pet-mini-icon { font-size: 16px; filter: drop-shadow(0 0 5px rgba(255,255,255,0.3)); }
-
-        /* --- БАННЕР ИВЕНТА "ВТОРОЙ ПУЛЬС" --- */
-        .event-banner-link {
-            display: flex; justify-content: space-between; align-items: center;
-            background: linear-gradient(135deg, rgba(40, 5, 10, 0.9), rgba(10, 2, 5, 0.95));
-            border: 1px solid var(--event-red); border-radius: 24px; padding: 22px;
-            margin-bottom: 15px; cursor: pointer; transition: 0.3s;
-            position: relative; overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(255, 42, 85, 0.15);
-        }
-        .event-banner-link::before {
-            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-            background: radial-gradient(circle, rgba(255, 42, 85, 0.15) 0%, transparent 60%);
-            animation: pulseEventBanner 3s infinite alternate; z-index: 0; pointer-events: none;
-        }
-        @keyframes pulseEventBanner { 0% { opacity: 0.5; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1.1); } }
-        .event-banner-link:active { transform: scale(0.96); box-shadow: 0 5px 15px rgba(255, 42, 85, 0.3); }
-
-        .event-link-left { display: flex; align-items: center; gap: 18px; position: relative; z-index: 1; }
-        .event-link-icon { font-size: 36px; filter: drop-shadow(0 0 15px var(--event-red)); }
-        
-        .event-link-title { font-size: 18px; font-weight: 900; color: #fff; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 6px; text-shadow: 0 0 15px rgba(255, 42, 85, 0.6); }
-        .event-link-desc { font-size: 10px; font-weight: 800; color: #aaa; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 6px; }
-        .event-link-desc b { color: var(--event-red); font-size: 12px; background: rgba(255, 42, 85, 0.1); padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(255, 42, 85, 0.3); text-shadow: 0 0 10px rgba(255, 42, 85, 0.5); }
-        .event-link-arrow { font-size: 20px; color: var(--event-red); font-weight: 900; position: relative; z-index: 1; text-shadow: 0 0 15px var(--event-red); }
 
         /* --- КНОПКА WORD PASS --- */
         .wp-banner-link {
@@ -242,20 +216,6 @@
 
     <div class="leaderboard" id="leaderboard-list">
         </div>
-    
-    <div class="event-banner-link" onclick="fadeNavigate('event.html')">
-        <div class="event-link-left">
-            <div class="event-link-icon">🩸</div>
-            <div>
-                <div class="event-link-title" data-i18n="ev_intro_title">ВТОРОЙ ПУЛЬС</div>
-                <div class="event-link-desc">
-                    <span data-i18n="ev_timer_prefix">ДО КОНЦА:</span>
-                    <b id="main-event-timer" class="tabular">00:00:00</b>
-                </div>
-            </div>
-        </div>
-        <div class="event-link-arrow">▶</div>
-    </div>
     
     <div class="wp-banner-link" onclick="fadeNavigate('wordpass.html')">
         <div class="wp-link-left">
@@ -463,27 +423,6 @@
             document.getElementById('main-hub').classList.add('ready');
         }
     }
-
-    // --- ТАЙМЕР ИВЕНТА ---
-    function updateMainEventTimer() {
-        const eventEnd = new Date('2026-05-15T21:08:00Z').getTime();
-        const now = Date.now();
-        const diff = eventEnd - now;
-        
-        const timerEl = document.getElementById('main-event-timer');
-        if (!timerEl) return;
-        
-        if(diff <= 0) { timerEl.innerText = "ЗАВЕРШЕНО"; return; }
-        
-        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const h = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
-        const m = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
-        const s = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
-        
-        timerEl.innerText = `${d}Д ${h}:${m}:${s}`;
-    }
-    setInterval(updateMainEventTimer, 1000);
-    updateMainEventTimer();
 
     document.addEventListener('translationsReady', loadHubData);
     if (window.translations && Object.keys(window.translations).length > 0) {
