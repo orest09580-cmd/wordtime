@@ -1,4 +1,7 @@
-import type { Chapter, Word } from './types';
+import type { Chapter, Teaser, Word } from './types';
+import { CHAPTER_2, CHAPTER_3_TEASER } from './chapter2';
+
+export { CHAPTER_2 };
 
 const r = (ru: string, uk: string) => ({ ru, uk });
 
@@ -443,16 +446,27 @@ export const CHAPTER_1: Chapter = {
         },
         { k: 'say', who: 'me', mood: 'shock', text: r('Тест. Через 30 дней. А я знаю «chicken», «go away» и «pink».', 'Тест. За 30 днів. А я знаю «chicken», «go away» і «pink».') },
         { k: 'say', who: 'albert', text: r('Альберт заглядывает в телефон: «Basic English courses. Tomorrow. Fifty pounds». Курсы. Опять деньги.', 'Альберт зазирає в телефон: «Basic English courses. Tomorrow. Fifty pounds». Курси. Знову гроші.') },
-        { k: 'say', who: 'narrator', text: r('Глава 1 пройдена! Дальше: глава 2 «Курсы для полиглота». Скоро.', 'Розділ 1 пройдено! Далі: розділ 2 «Курси для поліглота». Незабаром.') },
+        { k: 'say', who: 'narrator', text: r('Ты засыпаешь на лавке, обнимая письмо. Утром окажется, что это была последняя спокойная ночь.', 'Ти засинаєш на лавці, обіймаючи лист. Вранці виявиться, що це була остання спокійна ніч.') },
+        { k: 'say', who: 'narrator', text: r('Глава 1 пройдена! Дальше: глава 2 «Чужое имя».', 'Розділ 1 пройдено! Далі: розділ 2 «Чуже ім’я».') },
       ],
     },
   ],
 };
 
-/** Next chapter, shown as a teaser once chapter 1 is finished. */
-export const CHAPTER_2 = {
-  n: 2,
-  title: r('Курсы для полиглота', 'Курси для поліглота'),
-  goal: r('Цель: 50 £ на базовые курсы английского. Тест в университете через 30 дней', 'Мета: 50 £ на базові курси англійської. Тест в університеті за 30 днів'),
-  zina: r('Внучек, ректор ждёт! Учись там, а не по пляжам бегай. Я всё вижу!', 'Онучку, ректор чекає! Вчися там, а не по пляжах бігай. Я все бачу!'),
-};
+/** Every released chapter, in order. Add a chapter here (and raise wt_private.story_released()) to ship it. */
+export const CHAPTERS: Chapter[] = [CHAPTER_1, CHAPTER_2];
+
+/** The next chapter, announced as «скоро» once every released one is done. */
+export const NEXT_TEASER: Teaser = CHAPTER_3_TEASER;
+
+/** All episodes across chapters, in story order (the server counts them as story_eps). */
+export const ALL_EPISODES = CHAPTERS.flatMap((c) => c.episodes);
+
+/** The chapter the player is on: the first with an episode left, or the last one when all are done. */
+export function currentChapter(done: string[]): Chapter {
+  return CHAPTERS.find((c) => c.episodes.some((e) => !done.includes(e.id))) ?? CHAPTERS[CHAPTERS.length - 1];
+}
+
+export const chapterOfEpisode = (id: string) => CHAPTERS.find((c) => c.episodes.some((e) => e.id === id));
+
+export const allDone = (done: string[]) => ALL_EPISODES.every((e) => done.includes(e.id));

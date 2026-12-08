@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useI18n } from '../lib/i18n';
 import { haptic } from '../lib/telegram';
-import { CHAPTER_1, CHAPTER_2 } from './content';
+import { NEXT_TEASER, allDone, currentChapter } from './content';
 import { POWER_CAP, livePower, useStory } from './state';
 
 const IMG = `${import.meta.env.BASE_URL}story/`;
@@ -17,12 +17,12 @@ export function StoryCard() {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 5000); return () => window.clearInterval(id); }, []);
 
-  const ch = CHAPTER_1;
+  const ch = currentChapter(s.done);
   const done = ch.episodes.filter((e) => s.done.includes(e.id)).length;
-  const finished = done === ch.episodes.length;
+  const finished = allDone(s.done);
   const p = livePower(s, now);
-  const title = finished ? CHAPTER_2.title[l] : ch.title[l];
-  const n = finished ? 2 : ch.n;
+  const title = finished ? NEXT_TEASER.title[l] : ch.title[l];
+  const n = finished ? NEXT_TEASER.n : ch.n;
 
   return (
     <section className="home-story" onClick={() => { haptic.tap(); navigate('/story'); }} role="button">

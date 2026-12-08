@@ -6,7 +6,7 @@ import { CalendarIcon, CoinIcon, FlameIcon, IconChevron, IconGear} from '../comp
 import { useI18n } from '../lib/i18n';
 import { usePlayer } from '../lib/game';
 import { daysSince, fmt } from '../lib/format';
-import { CHAPTER_1, CHAPTER_2 } from '../story/content';
+import { CHAPTERS, NEXT_TEASER } from '../story/content';
 import { haptic } from '../lib/telegram';
 import { liveStreak } from './Home';
 import { StoryMeCard } from '../story/StoryCard';
@@ -35,7 +35,7 @@ export default function Profile() {
   const pct = Math.min(1, ch.inChapter / ch.size);
   const streak = liveStreak(p.streak, p.last_played_date);
   const name = p.display_name || p.username;
-  const chTitle = [CHAPTER_1.title, CHAPTER_2.title][ch.chapter - 1];
+  const chTitle = CHAPTERS[ch.chapter - 1]?.title ?? (ch.chapter === NEXT_TEASER.n ? NEXT_TEASER.title : undefined);
   const done = ACHIEVEMENTS.filter((a) => level >= a.level).length;
   const R = 70;
   const ring = 2 * Math.PI * R;
