@@ -6,7 +6,7 @@ import { useI18n } from '../lib/i18n';
 import { haptic } from '../lib/telegram';
 import { speak } from '../lib/tts';
 import { shuffle } from '../games/common';
-import { CHAPTER_1, JOB_WORDS } from './content';
+import { CHAPTER_1, CHAPTER_2, JOB_WORDS } from './content';
 import {
   TICKET_PRICE, UPGRADES, clientPay, liveEnergy, maxEnergy, stallEarned, stallRate, story, upgradePrice, useStory,
   type StoryState,
@@ -76,7 +76,8 @@ const UI = {
   epDone: r('Эпизод пройден!', 'Епізод пройдено!'),
   zinaWrites: r('Баба Зина пишет', 'Баба Зіна пише'),
   toHub: r('К истории', 'До історії'),
-  chapterDone: r('Глава 1 пройдена! Глава 2 скоро.', 'Розділ 1 пройдено! Розділ 2 незабаром.'),
+  soon: r('скоро', 'незабаром'),
+  closedEps: r('Пройдена · {n} эпизодов. Нажми, чтобы вспомнить', 'Пройдено · {n} епізодів. Натисни, щоб згадати'),
   reset: r('Начать историю заново', 'Почати історію заново'),
   resetSure: r('Точно? Нажми ещё раз', 'Точно? Натисни ще раз'),
   learnTap: r('Нажми на слово, чтобы послушать', 'Натисни на слово, щоб послухати'),
@@ -91,6 +92,48 @@ const UI = {
   intro: r('Внучек, ты же в Лондорфе? Позвони бабушке!', 'Онучку, ти ж у Лондорфі? Подзвони бабусі!'),
   other: r('Другие игры', 'Інші ігри'),
 };
+
+/* ── Zina everywhere ─────────────────────────────────────── */
+
+const ZINA = {
+  hungry: r('Внучек, ты там не голодаешь? Голос какой-то худой. Сходи к этому своему Эшу, поешь!', 'Онучку, ти там не голодуєш? Голос якийсь худий. Сходи до того свого Еша, поїж!'),
+  sick: r('Ты бледный какой-то! Ляг поспи, а то я сама приеду лечить. С банками!', 'Ти якийсь блідий! Ляж поспи, а то я сама приїду лікувати. З банками!'),
+  tired: r('Опять до ночи сидишь? Спать надо, полиглот!', 'Знову до ночі сидиш? Спати треба, поліглоте!'),
+  sus: r('{name}, ты мне врёшь. Я по глазам вижу. Даже через телефон.', '{name}, ти мені брешеш. Я по очах бачу. Навіть через телефон.'),
+  rich: r('Ого, деньги завелись! Только Расти этому не показывай.', 'Ого, гроші завелися! Тільки Расті цьому не показуй.'),
+  jobIntro: r('Работа — это хорошо! Только английский не путай: «чай» — это tea, а не «ти».', 'Робота — це добре! Тільки англійську не плутай: «чай» — це tea, а не «ти».'),
+  jobGreat: r('Вот это мой внук! Все клиенты довольны! Гале расскажу.', 'Оце мій онук! Усі клієнти задоволені! Галі розкажу.'),
+  jobOk: r('Неплохо! Но дед твой в твои годы считал быстрее. Ещё смену!', 'Непогано! Але дід твій у твої роки рахував швидше. Ще зміну!'),
+  jobBad: r('Ой, внучек... Ты что там людям наливаешь? Учи слова!', 'Ой, онучку... Ти що там людям наливаєш? Учи слова!'),
+  upsIntro: r('Альберт дело говорит: в себя вкладывай. Только не в ерунду!', 'Альберт діло каже: у себе вкладай. Тільки не в дурниці!'),
+  buy_phrasebook: r('Книжку купил? Наконец-то! Читай перед сном, а не тикток.', 'Книжку купив? Нарешті! Читай перед сном, а не тікток.'),
+  buy_thermos: r('Термос — вещь! Чай с собой носи, а то простудишься.', 'Термос — річ! Чай із собою носи, а то застудишся.'),
+  buy_stall: r('Свой бизнес! Весь в прабабку, она семечками торговала.', 'Свій бізнес! Увесь у прабабцю, вона насінням торгувала.'),
+  buy_sneakers: r('Кроссовки взял? Бери на размер больше, нога растёт!', 'Кросівки взяв? Бери на розмір більше, нога росте!'),
+  eat: r('Поел? Молодец! А то я уже посылку собирать хотела.', 'Поїв? Молодець! А то я вже посилку збирати хотіла.'),
+  bank: r('В копилку отложил? Вот это правильно! Билет сам себя не купит.', 'У скарбничку відклав? Оце правильно! Квиток сам себе не купить.'),
+};
+
+/** Zina's line for the hub: what worries her most right now. */
+function zinaMood(s: StoryState, energy: number, fallback: L): { text: L; mood?: 'angry' | 'shock' } {
+  if (s.health <= 30) return { text: ZINA.sick, mood: 'shock' };
+  if (s.food <= 20) return { text: ZINA.hungry, mood: 'shock' };
+  if (s.sus >= 60) return { text: ZINA.sus, mood: 'angry' };
+  if (energy <= 5) return { text: ZINA.tired };
+  return { text: fallback };
+}
+
+/** A small card where Zina comments on what the player is doing. */
+function ZinaSays({ text, mood }: { text: L; mood?: string }) {
+  const tx = useTx();
+  return (
+    <div className="st-zina-says" key={text.ru}>
+      <span className="st-zina-av"><img src={`${IMG}zina.png`} alt="" />{mood && <i className="st-mood-badge">{mood === 'angry' ? '😤' : '😱'}</i>}</span>
+      <div className="st-zina-text"><div className="st-who">{tx(WHO_ZINA)}</div>{tx(text)}</div>
+    </div>
+  );
+}
+const WHO_ZINA = r('Баба Зина', 'Баба Зіна');
 
 /* ── faces ────────────────────────────────────────────────── */
 
@@ -133,7 +176,8 @@ function Grandson({ size = 44 }: { size?: number }) {
 function Face({ who, size = 44, mood }: { who: Who; size?: number; mood?: string }) {
   const w = WHO[who];
   const cls = `st-face${mood ? ` mood-${mood}` : ''}`;
-  if (who === 'zina') return <img className={cls} src={`${IMG}zina.png`} width={size} height={size} alt="" />;
+  const badge = mood === 'angry' ? '😤' : mood === 'shock' ? '😱' : null;
+  if (who === 'zina') return <span className="st-face-wrap"><img className={cls} src={`${IMG}zina.png`} width={size} height={size} alt="" />{badge && <i className="st-mood-badge">{badge}</i>}</span>;
   if (who === 'me') return <span className={cls} style={{ width: size, height: size }}><Grandson size={size} /></span>;
   return (
     <span className={cls} style={{ width: size, height: size, background: `var(--${w.c}-soft)`, fontSize: size * 0.52 }}>{w.emoji}</span>
@@ -216,6 +260,10 @@ function Hub() {
   const goalDone = has('c1e9');
   const current = CH.episodes.find((e) => !has(e.id));
   const stallGot = stallEarned(s, now);
+  const heroLine = zinaMood(s, en.value, lastDone ? lastDone.zinaAfter : UI.intro);
+  const [showDone, setShowDone] = useState(false);
+  const [said, setSaid] = useState<L | null>(null);
+  useEffect(() => { if (!said) return; const id = window.setTimeout(() => setSaid(null), 4000); return () => window.clearTimeout(id); }, [said]);
 
   const open = (ep: Episode) => {
     if (ep.needMoney && s.money < ep.needMoney) { haptic.error(); return; }
@@ -238,7 +286,7 @@ function Hub() {
           <div className="st-hero-text">
             <div className="st-kicker">{tx(UI.chapter, { n: CH.n })} · {tx(CH.title)}</div>
             <h1>{tx(UI.title)}</h1>
-            <div className="st-hero-bubble">{lastDone ? tx(lastDone.zinaAfter) : tx(UI.intro)}</div>
+            <div className={`st-hero-bubble${heroLine.mood ? ` mood-${heroLine.mood}` : ''}`} key={heroLine.text.ru}>{tx(heroLine.text)}</div>
           </div>
         </section>
 
@@ -264,7 +312,7 @@ function Hub() {
             <div className="st-goal-row">
               <div className="st-goal-num">{s.bank} / {TICKET_PRICE} £</div>
               {s.flags.includes('dream') && goalDone && (
-                <button className="wt-btn sm ghost" disabled={s.money < 10} onClick={() => { story.toBank(10); haptic.success(); }}>{tx(UI.toBank)}</button>
+                <button className="wt-btn sm ghost" disabled={s.money < 10} onClick={() => { story.toBank(10); haptic.success(); setSaid(ZINA.bank); }}>{tx(UI.toBank)}</button>
               )}
             </div>
           </div>
@@ -278,8 +326,23 @@ function Hub() {
           </div>
         )}
 
-        <h2 className="wt-section-title">{tx(UI.episodes)}</h2>
-        <div className="st-path">
+        {chapterDone && (
+          <>
+            <div className="wt-card st-chapter-next">
+              <div className="st-kicker">{tx(UI.chapter, { n: 2 })} · {tx(UI.soon)}</div>
+              <div className="st-chapter-next-title">{tx(CHAPTER_2.title)}</div>
+              <div className="st-row-sub">{tx(CHAPTER_2.goal)}</div>
+              <ZinaSays text={CHAPTER_2.zina} />
+            </div>
+            <div className="wt-card tap st-chapter-closed" onClick={() => setShowDone(!showDone)}>
+              <span className="st-ep-num done-num">✓</span>
+              <div className="st-row-main"><div className="st-row-title">{tx(UI.chapter, { n: CH.n })} · {tx(CH.title)}</div><div className="st-row-sub">{tx(UI.closedEps, { n: CH.episodes.length })}</div></div>
+              <span className="st-tag">{showDone ? '▴' : '▾'}</span>
+            </div>
+          </>
+        )}
+        {(!chapterDone || showDone) && <h2 className="wt-section-title">{tx(UI.episodes)}</h2>}
+        {(!chapterDone || showDone) && <div className="st-path">
           {CH.episodes.map((ep, i) => {
             const done = has(ep.id);
             const isCur = ep === current;
@@ -303,8 +366,7 @@ function Hub() {
               </div>
             );
           })}
-          {chapterDone && <div className="wt-card st-chapter-done">🎉 {tx(UI.chapterDone)}</div>}
-        </div>
+        </div>}
 
         {(jobOpen || upsOpen) && <h2 className="wt-section-title">{tx(UI.sideJobs)}</h2>}
         {jobOpen && (
@@ -323,7 +385,7 @@ function Hub() {
         )}
         {jobOpen && (
           <div className="st-row-pair">
-            <button className="wt-card st-small" disabled={s.money < KEBAB.price || s.food >= 100} onClick={() => { if (story.eat(KEBAB.price, KEBAB.food)) haptic.success(); }}>
+            <button className="wt-card st-small" disabled={s.money < KEBAB.price || s.food >= 100} onClick={() => { if (story.eat(KEBAB.price, KEBAB.food)) { haptic.success(); setSaid(ZINA.eat); } }}>
               <span>🥙</span><b>{tx(UI.eat)}</b><small>{tx(UI.eatDesc, { n: KEBAB.food })} · {KEBAB.price} £</small>
             </button>
             {s.money >= HOSTEL || s.health > 30 ? (
@@ -337,6 +399,8 @@ function Hub() {
             )}
           </div>
         )}
+
+        {said && <div className="st-toast"><ZinaSays text={said} /></div>}
 
         <button className="st-reset" onClick={() => { if (resetArm) { story.reset(); setResetArm(false); } else setResetArm(true); }}>
           {resetArm ? tx(UI.resetSure) : tx(UI.reset)}
@@ -653,6 +717,7 @@ function Job() {
         {phase === 'intro' && (
           <div className="wt-card st-job-intro">
             <div className="st-msg"><Face who="ash" /><div className="st-bubble"><div className="st-who">{tx(WHO.ash.name)}</div>{tx(UI.shiftIntro)}</div></div>
+            <ZinaSays text={ZINA.jobIntro} />
             <div className="st-job-pay">£ {clientPay(s)} / 1 · 🔥 3 = +1 £</div>
             <button className="wt-btn green big block" disabled={en.value < JOB_COST} onClick={begin}>
               {en.value < JOB_COST ? tx(UI.noEnergy, { t: fmtTime(en.nextIn) }) : tx(UI.shiftStart, { n: JOB_COST })}
@@ -682,6 +747,7 @@ function Job() {
             <div className="st-done-title">{tx(UI.shiftOver)}</div>
             <div className="st-job-res">{tx(UI.shiftRes, { c: score.c, n: ROUNDS })}</div>
             <div className="st-job-earn"><small>{tx(UI.earned)}</small><b>+{score.earned} £</b></div>
+            <ZinaSays text={score.c >= 7 ? ZINA.jobGreat : score.c >= 4 ? ZINA.jobOk : ZINA.jobBad} mood={score.c < 4 ? 'angry' : undefined} />
             <button className="wt-btn green big block" disabled={en.value < JOB_COST} onClick={begin}>{tx(UI.again)} · ⚡{JOB_COST}</button>
             <button className="wt-btn ghost block" onClick={() => navigate('/story')}>{tx(UI.toHub)}</button>
           </div>
@@ -701,6 +767,7 @@ function Upgrades() {
   const navigate = useNavigate();
   const now = useNow();
   const got = stallEarned(s, now);
+  const [said, setSaid] = useState<L | null>(null);
   return (
     <Page name="story" back="/story">
       <main className="st-ups">
@@ -709,7 +776,7 @@ function Upgrades() {
           <div className="wt-pill st-money">£ {s.money}</div>
         </div>
         <div className="st-job-head"><span className="st-ico-big">📈</span><h1>{tx(UI.ups)}</h1></div>
-        <p className="st-ups-sub">{tx(UI.upsDesc)}</p>
+        <ZinaSays text={said ?? ZINA.upsIntro} />
 
         {s.up.stall > 0 && (
           <div className="wt-card st-stall">
@@ -732,7 +799,7 @@ function Upgrades() {
                   <div className="st-row-sub">{tx(u.desc)}</div>
                   <div className="st-pips">{Array.from({ length: u.max }, (_, i) => <i key={i} className={i < lvl ? 'on' : ''} />)}</div>
                 </div>
-                <button className="wt-btn green sm st-buy" disabled={maxed || s.money < price} onClick={() => { if (story.buy(u.id, price)) haptic.success(); }}>
+                <button className="wt-btn green sm st-buy" disabled={maxed || s.money < price} onClick={() => { if (story.buy(u.id, price)) { haptic.success(); setSaid(ZINA[`buy_${u.id}`]); } }}>
                   {maxed ? tx(UI.max) : `${price} £`}
                 </button>
               </div>

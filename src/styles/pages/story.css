@@ -17,7 +17,7 @@
     radial-gradient(circle at 92% 8%, rgba(255,255,255,.18) 0 16%, transparent 17%),
     radial-gradient(circle at 70% 120%, rgba(255,255,255,.12) 0 30%, transparent 31%);
 }
-.pg-story .st-hero-zina { position: relative; width: 132px; flex-shrink: 0; margin-bottom: -2px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.18)); animation: st-bob 3.2s ease-in-out infinite; }
+.pg-story .st-hero-zina { position: relative; width: 132px; flex-shrink: 0; margin-bottom: -2px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.18)); transform-origin: 50% 100%; animation: st-breathe 6s ease-in-out infinite; }
 .pg-story .st-hero-text { position: relative; flex: 1; min-width: 0; padding-bottom: 16px; }
 .pg-story .st-kicker { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .7px; opacity: .9; }
 .pg-story .st-hero h1 { font-size: 28px; font-weight: 900; line-height: 1.05; margin: 2px 0 10px; letter-spacing: -.4px; text-shadow: 0 2px 0 rgba(0,0,0,.08); }
@@ -25,7 +25,8 @@
   position: relative; background: #fff; color: #2A2238; font-size: 13.5px; font-weight: 700; line-height: 1.35;
   padding: 9px 12px; border-radius: 16px 16px 16px 4px; box-shadow: 0 3px 0 rgba(0,0,0,.08);
 }
-@keyframes st-bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-4px) rotate(1deg); } }
+@keyframes st-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.012); } }
+@media (prefers-reduced-motion: reduce) { .pg-story * { animation: none !important; } }
 
 /* suspicion */
 .pg-story .st-sus { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; color: var(--muted); }
@@ -144,7 +145,9 @@
 .pg-story .st-msg.me { flex-direction: row-reverse; margin-left: auto; }
 .pg-story .st-face { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; overflow: hidden; line-height: 1; }
 .pg-story img.st-face { object-fit: cover; box-shadow: 0 2px 0 rgba(0,0,0,.1); }
-.pg-story .st-face.mood-angry, .pg-story .st-face.mood-shock { animation: st-shake .45s ease 2; }
+.pg-story .st-face-wrap { position: relative; flex-shrink: 0; display: block; line-height: 0; }
+.pg-story .st-mood-badge { position: absolute; right: -4px; top: -4px; font-style: normal; font-size: 15px; line-height: 1; width: 22px; height: 22px; display: grid; place-items: center; background: var(--card); border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.18); animation: st-pop .3s ease-out both; }
+@keyframes st-pop { from { transform: scale(0); } }
 @keyframes st-shake { 25% { transform: translateX(-3px) rotate(-6deg); } 75% { transform: translateX(3px) rotate(6deg); } }
 .pg-story .st-bubble {
   background: var(--card); border: 2px solid var(--line); border-radius: 18px 18px 18px 6px; padding: 9px 13px 10px;
@@ -246,3 +249,20 @@
 .pg-story .st-pips i { flex: 1; max-width: 18px; height: 6px; border-radius: 99px; background: var(--fill); }
 .pg-story .st-pips i.on { background: var(--green); }
 .pg-story .st-buy { min-width: 78px; }
+
+/* ── Zina across the game ─────────────────────────── */
+.pg-story .st-hero-bubble { animation: st-fade .35s ease-out both; }
+.pg-story .st-hero-bubble.mood-shock, .pg-story .st-hero-bubble.mood-angry { background: #FFF1F1; }
+@keyframes st-fade { from { opacity: 0; transform: translateY(4px); } }
+.pg-story .st-zina-says { display: flex; align-items: center; gap: 10px; background: var(--orange-soft); border-radius: 18px; padding: 10px 12px; font-size: 14px; font-weight: 700; line-height: 1.35; animation: st-fade .3s ease-out both; text-align: left; }
+.pg-story .st-zina-av { position: relative; flex-shrink: 0; line-height: 0; }
+.pg-story .st-zina-av img { width: 46px; height: 46px; border-radius: 50%; }
+.pg-story .st-zina-text .st-who { color: var(--orange-text); }
+.pg-story .st-toast { position: fixed; left: 50%; bottom: calc(16px + var(--safe-b)); transform: translateX(-50%); width: min(488px, calc(100% - 32px)); z-index: 30; margin: 0 !important; }
+.pg-story .st-toast .st-zina-says { box-shadow: 0 10px 30px rgba(0,0,0,.18); border: 2px solid var(--orange); background: var(--card); }
+.pg-story .st-chapter-next { display: flex; flex-direction: column; gap: 6px; border-color: var(--primary); background: linear-gradient(160deg, var(--primary-soft), var(--card) 70%); }
+.pg-story .st-chapter-next .st-kicker { color: var(--primary-text); }
+.pg-story .st-chapter-next-title { font-size: 20px; font-weight: 900; }
+.pg-story .st-chapter-next .st-zina-says { margin-top: 6px; }
+.pg-story .st-chapter-closed { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.pg-story .st-chapter-closed .done-num { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: #fff; font-weight: 900; flex-shrink: 0; }
