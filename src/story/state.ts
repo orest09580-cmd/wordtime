@@ -21,13 +21,11 @@ export const POWER_REGEN_MS = 6 * 60_000; // 10 steps: 0 → 100% in an hour
 const PRESENT_TICK_MS = 10_000;
 const AWAY_AFTER_MS = 30_000;
 export const EPISODE_COST = 25;
-export const LESSON_POWER = 15;
+export const LESSON_POWER = 10; // % per finished lesson, never past 100%
 export const LESSON_KEYS = 1; // 🔑 per finished lesson
 export const POWER_PRICE = 50; // TIME coins for +100%
 export const BOOST_PRICE = 150; // TIME coins: power refills twice as fast for 30 minutes
 export const BOOST_MS = 30 * 60_000;
-export const TANK_PRICE = 1000; // TIME coins: the tank holds 200% forever
-export const BIG_TANK = 200;
 const STALL_CAP_MS = 6 * 3600_000;
 
 export type UpgradeId = 'phrasebook' | 'stall' | 'thermos';
@@ -80,7 +78,8 @@ function load(): StoryState {
   try {
     OLD_KEYS.forEach((k) => localStorage.removeItem(k));
     const raw = localStorage.getItem(KEY);
-    if (raw) { const s = JSON.parse(raw); return { ...fresh(), ...s, up: { ...fresh().up, ...s.up } }; }
+    // The tank is 100% for everyone for now (no more permanent 200%).
+    if (raw) { const s = JSON.parse(raw); return { ...fresh(), ...s, tank: POWER_CAP, power: Math.min(POWER_CAP, s.power ?? POWER_CAP), up: { ...fresh().up, ...s.up } }; }
   } catch { /* broken save: start over */ }
   return fresh();
 }
@@ -201,16 +200,18 @@ export const story = {
     return true;
   },
 
-  /** Lessons, quests and purchases add power, also past 100%. */
+  /** Lessons, quests, gifts and purchases add power, never past the tank (100%). */
   addPower(n: number) {
     const s = settled(state);
-    set({ ...s, power: s.power + n, regenCarry: s.power + n >= s.tank ? 0 : s.regenCarry });
+    const power = Math.max(s.power, Math.min(s.tank, s.power + n));
+    set({ ...s, power, regenCarry: power >= s.tank ? 0 : s.regenCarry });
   },
 
-  /** A finished lesson: power on top and a key toward the next episode. */
+  /** A finished lesson: +10% power (up to 100%) and a key toward the next episode. */
   lessonDone(power: number) {
     const s = settled(state);
-    set({ ...s, power: s.power + power, keys: s.keys + LESSON_KEYS, regenCarry: s.power + power >= s.tank ? 0 : s.regenCarry });
+    const p = Math.max(s.power, Math.min(s.tank, s.power + power));
+    set({ ...s, power: p, keys: s.keys + LESSON_KEYS, regenCarry: p >= s.tank ? 0 : s.regenCarry });
   },
 
   /** Shop: power refills twice as fast for a while. */
@@ -219,17 +220,14 @@ export const story = {
     set({ ...s, boostUntil: Math.max(Date.now(), s.boostUntil) + ms });
   },
 
-  /** Shop: waiting fills up to 200% from now on. */
-  bigTank() {
+  /**
+   * The server's x2 boost end wins when it is later. The tank stays 100% for now: the old «Бак 200% навсегда»
+   * is gone (anything above 100% will come only from time-limited boosts).
+   */
+  fromServer(boostUntil: number, _tank?: number) {
+    if (boostUntil <= state.boostUntil) return;
     const s = settled(state);
-    set({ ...s, tank: Math.max(s.tank, BIG_TANK) });
-  },
-
-  /** The server's boost end and tank (bought in the shop, won in parcels or WordPass) win when they are bigger. */
-  fromServer(boostUntil: number, tank: number) {
-    if (boostUntil <= state.boostUntil && tank <= state.tank) return;
-    const s = settled(state);
-    set({ ...s, boostUntil: Math.max(s.boostUntil, boostUntil), tank: Math.max(s.tank, tank) });
+    set({ ...s, boostUntil });
   },
 
   finish(id: string) {
