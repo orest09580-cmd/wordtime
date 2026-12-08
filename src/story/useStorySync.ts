@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useAction, usePlayer } from '../lib/game';
 import { useI18n } from '../lib/i18n';
 import { toast } from '../lib/toast';
-import { CHAPTER_1 } from './content';
+import { ALL_EPISODES } from './content';
 import { story, useStory } from './state';
 
 /**
@@ -19,7 +19,7 @@ export function useStorySync() {
   const { run } = useAction();
   const busy = useRef(false);
   const claiming = useRef(false);
-  const local = CHAPTER_1.episodes.filter((e) => s.done.includes(e.id)).length;
+  const local = ALL_EPISODES.filter((e) => s.done.includes(e.id)).length;
   const server = me?.story_eps;
   const credit = me?.story_power_credit ?? 0;
   const boostUntil = me?.story_boost_until ? Date.parse(me.story_boost_until) : 0;
@@ -29,7 +29,7 @@ export function useStorySync() {
     if (server === undefined || busy.current) return;
     if (server > local) {
       // Played on another device: open the same episodes here.
-      CHAPTER_1.episodes.slice(0, server).forEach((e) => story.finish(e.id));
+      ALL_EPISODES.slice(0, server).forEach((e) => story.finish(e.id));
       return;
     }
     if (local > server) {

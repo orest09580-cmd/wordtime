@@ -2,7 +2,8 @@
 export interface L { ru: string; uk: string }
 
 export type Who =
-  | 'zina' | 'me' | 'ash' | 'rusty' | 'albert' | 'stewardess' | 'captain' | 'clerk' | 'gary' | 'narrator' | 'speaker' | 'ai';
+  | 'zina' | 'me' | 'ash' | 'rusty' | 'albert' | 'stewardess' | 'captain' | 'clerk' | 'gary' | 'narrator' | 'speaker' | 'ai'
+  | 'jogger' | 'police' | 'inspector' | 'angela' | 'penny' | 'doris' | 'consul';
 
 /** Changes to the hero's scales. Numbers are added; `flag` is remembered for later branches. */
 export interface Effects { money?: number; health?: number; food?: number; energy?: number; sus?: number; bank?: number; flag?: string }
@@ -11,7 +12,7 @@ export interface Word { en: string; tr: L }
 
 export type Step =
   /** A new place: the header changes. `bg` is a CSS gradient key from story.css. */
-  | { k: 'scene'; place: L; bg: 'airport' | 'plane' | 'street' | 'bench' | 'stall' | 'night' }
+  | { k: 'scene'; place: L; bg: 'airport' | 'plane' | 'street' | 'bench' | 'stall' | 'night' | 'police' | 'lighthouse' | 'roof' | 'class' | 'office' }
   | { k: 'say'; who: Who; text: L; mood?: 'happy' | 'angry' | 'shock' }
   /** Someone speaks English: shown with a translation and a play button. */
   | { k: 'en'; who: Who; en: string; tr: L }
@@ -42,4 +43,13 @@ export interface Episode {
   steps: Step[];
 }
 
-export interface Chapter { n: number; title: L; goal: L; goalMoney: number; episodes: Episode[] }
+export interface Chapter {
+  n: number; title: L; goal: L; goalMoney: number; episodes: Episode[];
+  /** Zina's line on the chapter screen before the first episode is done. */
+  intro?: L;
+  /** Zina's line when the chapter is finished (chapter 1 picks one by the Rusty ending instead). */
+  zinaEnd?: L;
+}
+
+/** A chapter that is announced but not written yet. */
+export interface Teaser { n: number; title: L; goal: L; zina: L }

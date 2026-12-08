@@ -137,6 +137,11 @@
 .pg-story .st-scene.bg-bench { background: linear-gradient(170deg, #FFB86B 0%, #FF7A6B 45%, #5B6CE0 100%); }
 .pg-story .st-scene.bg-stall { background: linear-gradient(160deg, #3FD58A, #14A99B); }
 .pg-story .st-scene.bg-night { background: linear-gradient(170deg, #2B2F6B, #4A2C7A 60%, #D9467A 140%); }
+.pg-story .st-scene.bg-police { background: linear-gradient(160deg, #3A4F8F, #1F2D5C 70%, #C8324B 150%); }
+.pg-story .st-scene.bg-lighthouse { background: linear-gradient(175deg, #1E2A55, #34407E 55%, #F2B84B 150%); }
+.pg-story .st-scene.bg-roof { background: linear-gradient(165deg, #7CC6F2, #F59E6B 75%, #E0566B); }
+.pg-story .st-scene.bg-class { background: linear-gradient(160deg, #7B6CF0, #4E8CF0 60%, #3FC9C4); }
+.pg-story .st-scene.bg-office { background: linear-gradient(165deg, #5D6B7E, #39465A 60%, #1F2836); }
 .pg-story .st-scene::after { content: ''; position: absolute; right: -20px; top: -30px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.18); }
 
 .pg-story .st-narr { text-align: center; font-size: 14px; font-weight: 700; color: var(--muted); font-style: italic; padding: 4px 14px; line-height: 1.45; }
@@ -264,6 +269,10 @@
 .pg-story .st-chapter-next .st-kicker { color: var(--primary-text); }
 .pg-story .st-chapter-next-title { font-size: 20px; font-weight: 900; }
 .pg-story .st-chapter-next .st-zina-says { margin-top: 6px; }
+.pg-story .st-past { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line, rgba(0,0,0,.06)); opacity: .8; }
+.pg-story .st-past .st-check { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--green-soft); color: var(--green-text); font-weight: 900; flex: none; }
+.pg-story .st-past b { display: block; font-size: 14px; font-weight: 900; }
+.pg-story .st-past small { display: block; font-size: 12px; font-weight: 800; color: var(--muted); }
 .pg-story .st-chapter-closed { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
 .pg-story .st-chapter-closed .done-num { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: #fff; font-weight: 900; flex-shrink: 0; }
 

@@ -8,7 +8,7 @@ import { haptic } from '../lib/telegram';
 import { speak } from '../lib/tts';
 import { shuffle } from '../games/common';
 import { chapterGame, useStartMode } from '../pages/Mode';
-import { CHAPTER_1, CHAPTER_2, JOB_WORDS } from './content';
+import { ALL_EPISODES, CHAPTERS, JOB_WORDS, NEXT_TEASER, allDone, chapterOfEpisode, currentChapter } from './content';
 import {
   LESSON_POWER, POWER_CAP, POWER_PRICE, boosted, TICKET_PRICE, UPGRADES, clientPay, livePower, mealFood, stallEarned, stallRate, story,
   upgradePrice, useStory, waitFor,
@@ -17,7 +17,6 @@ import {
 import type { Effects, Episode, L, Step, Who } from './types';
 
 const IMG = `${import.meta.env.BASE_URL}story/`;
-const CH = CHAPTER_1;
 const KEBAB = 5;
 const HOSTEL = 8;
 
@@ -79,7 +78,8 @@ const UI = {
   zinaWrites: r('Баба Зина пишет', 'Баба Зіна пише'),
   toHub: r('К истории', 'До історії'),
   soon: r('скоро', 'незабаром'),
-  closedEps: r('Пройдена · {n} эпизодов. Нажми, чтобы вспомнить', 'Пройдено · {n} епізодів. Натисни, щоб згадати'),
+  pastDone: r('Пройдена · {n} эпизодов', 'Пройдено · {n} епізодів'),
+  startChapter: r('Начать главу {n}', 'Почати розділ {n}'),
   reset: r('Начать историю заново', 'Почати історію заново'),
   resetSure: r('Точно? Нажми ещё раз', 'Точно? Натисни ще раз'),
   learnTap: r('Нажми на слово, чтобы послушать', 'Натисни на слово, щоб послухати'),
@@ -186,6 +186,13 @@ const WHO: Record<Who, { name: L; c: string; emoji?: string }> = {
   gary: { name: r('Голубь Гэри', 'Голуб Гері'), c: 'red', emoji: '🐦' },
   speaker: { name: r('Объявление', 'Оголошення'), c: 'primary', emoji: '📢' },
   ai: { name: r('Нейросеть', 'Нейромережа'), c: 'teal', emoji: '🤖' },
+  jogger: { name: r('Бегун', 'Бігун'), c: 'green', emoji: '🏃🏽‍♂️' },
+  police: { name: r('Офицер Бакстер', 'Офіцер Бакстер'), c: 'blue', emoji: '👮🏻‍♂️' },
+  inspector: { name: r('Санинспектор', 'Санінспектор'), c: 'yellow', emoji: '🧑🏻‍🔬' },
+  angela: { name: r('Анжела', 'Анжела'), c: 'pink', emoji: '🧚🏼‍♀️' },
+  penny: { name: r('Мисс Пенни', 'Міс Пенні'), c: 'primary', emoji: '👩🏻‍🏫' },
+  doris: { name: r('Бабушка Дорис', 'Бабуся Доріс'), c: 'orange', emoji: '👵🏻' },
+  consul: { name: r('Консул', 'Консул'), c: 'teal', emoji: '🧑🏻‍💼' },
   narrator: { name: r('', ''), c: 'primary' },
 };
 
@@ -328,11 +335,13 @@ function Hub() {
   const p = livePower(s, now);
   const has = (id: string) => s.done.includes(id);
   const jobOpen = has('c1e6');
+  const CH = currentChapter(s.done);
+  const pastChapters = CHAPTERS.filter((c) => c.n < CH.n);
   const lastDone = [...CH.episodes].reverse().find((e) => has(e.id));
-  const chapterDone = CH.episodes.every((e) => has(e.id));
+  const chapterDone = allDone(s.done);
   const current = CH.episodes.find((e) => !has(e.id));
   const doneCount = CH.episodes.filter((e) => has(e.id)).length;
-  const heroLine = zinaMood(s, lastDone ? lastDone.zinaAfter : UI.intro);
+  const heroLine = zinaMood(s, lastDone ? lastDone.zinaAfter : CH.intro ?? UI.intro);
   const closeSheet = useCallback(() => setSheetNeed(0), []);
 
   // The checkmark animation plays once; clear the flag so a reload does not replay it.
@@ -393,12 +402,19 @@ function Hub() {
 
         {chapterDone && (
           <div className="wt-card st-chapter-next">
-            <div className="st-kicker">{tx(UI.chapter, { n: 2 })} · {tx(UI.soon)}</div>
-            <div className="st-chapter-next-title">{tx(CHAPTER_2.title)}</div>
-            <div className="st-row-sub">{tx(CHAPTER_2.goal)}</div>
-            <ZinaSays text={CHAPTER_2.zina} />
+            <div className="st-kicker">{tx(UI.chapter, { n: NEXT_TEASER.n })} · {tx(UI.soon)}</div>
+            <div className="st-chapter-next-title">{tx(NEXT_TEASER.title)}</div>
+            <div className="st-row-sub">{tx(NEXT_TEASER.goal)}</div>
+            <ZinaSays text={NEXT_TEASER.zina} />
           </div>
         )}
+
+        {pastChapters.map((c) => (
+          <div key={c.n} className="st-past">
+            <span className="st-check">✓</span>
+            <div><b>{tx(UI.chapter, { n: c.n })} · {tx(c.title)}</b><small>{tx(UI.pastDone, { n: c.episodes.length })}</small></div>
+          </div>
+        ))}
 
         <div className="st-path">
           {CH.episodes.map((ep, i) => {
@@ -562,7 +578,8 @@ function Player() {
   const navigate = useNavigate();
   const tx = useTx();
   const s = useStory();
-  const ep = CH.episodes.find((e) => e.id === id);
+  const ep = ALL_EPISODES.find((e) => e.id === id);
+  const epCh = id ? chapterOfEpisode(id) : undefined;
   const [{ queue, feed }, setRun] = useState(() => (ep ? pump(ep.steps, [], story.get().flags) : { queue: [], feed: [] }));
   const [miss, setMiss] = useState<string | null>(null);
   const [built, setBuilt] = useState<number[]>([]);
@@ -601,7 +618,7 @@ function Player() {
   if (done) {
     const e = story.get();
     const total: Effects = { money: e.money - start.money, health: e.health - start.health, food: e.food - start.food, sus: e.sus - start.sus, bank: e.bank - start.bank };
-    const last = ep === CH.episodes[CH.episodes.length - 1];
+    const last = !!epCh && ep === epCh.episodes[epCh.episodes.length - 1];
     panel = (
       <div className="st-done">
         <div className="st-done-title">{last ? '🎉 ' : ''}{tx(UI.epDone)}</div>
@@ -826,7 +843,7 @@ function Me() {
     <Page name="story" back="/story">
       <main className="st-me">
         <div className="wt-header">
-          <div className="wt-back" role="button" onClick={() => navigate('/story')}><IconBack /> <span>{tx(CH.title)}</span></div>
+          <div className="wt-back" role="button" onClick={() => navigate('/story')}><IconBack /> <span>{tx(currentChapter(s.done).title)}</span></div>
         </div>
 
         <section className="st-me-head">
@@ -924,6 +941,10 @@ function Complete() {
   const tx = useTx();
   const navigate = useNavigate();
   const s = useStory();
+  const finished = CHAPTERS.filter((c) => c.episodes.every((e) => s.done.includes(e.id)));
+  const CH = finished[finished.length - 1] ?? CHAPTERS[0];
+  const next = CHAPTERS[CHAPTERS.indexOf(CH) + 1];
+  const zina = CH.zinaEnd ?? (s.flags.includes('smart') ? ZINA.chapterSmart : ZINA.chapterScammed);
   return (
     <Page name="story" back="/story" className="st-complete-page">
       <main className="st-complete">
@@ -933,14 +954,28 @@ function Complete() {
         <h1>{tx(UI.chapterComplete)}</h1>
         <div className="st-complete-title">«{tx(CH.title)}»</div>
         <img className="st-complete-zina" src={`${IMG}zina-cut.png`} alt="" />
-        <ZinaSays text={s.flags.includes('smart') ? ZINA.chapterSmart : ZINA.chapterScammed} />
-        <div className="wt-card st-chapter-next">
-          <div className="st-kicker">{tx(UI.nextChapter)}</div>
-          <div className="st-chapter-next-title">{tx(CHAPTER_2.title)}</div>
-          <div className="st-row-sub">{tx(CHAPTER_2.goal)} · {tx(UI.soon)}</div>
-        </div>
-        <button className="wt-btn green big block" onClick={() => navigate('/')}>{tx(UI.home)}</button>
-        <button className="wt-btn ghost block" onClick={() => navigate('/story')}>{tx(UI.toChapter)}</button>
+        <ZinaSays text={zina} />
+        {next ? (
+          <>
+            <div className="wt-card st-chapter-next">
+              <div className="st-kicker">{tx(UI.nextChapter)}</div>
+              <div className="st-chapter-next-title">{tx(next.title)}</div>
+              <div className="st-row-sub">{tx(next.goal)}</div>
+            </div>
+            <button className="wt-btn green big block" onClick={() => navigate('/story')}>{tx(UI.startChapter, { n: next.n })}</button>
+            <button className="wt-btn ghost block" onClick={() => navigate('/')}>{tx(UI.home)}</button>
+          </>
+        ) : (
+          <>
+            <div className="wt-card st-chapter-next">
+              <div className="st-kicker">{tx(UI.nextChapter)}</div>
+              <div className="st-chapter-next-title">{tx(NEXT_TEASER.title)}</div>
+              <div className="st-row-sub">{tx(NEXT_TEASER.goal)} · {tx(UI.soon)}</div>
+            </div>
+            <button className="wt-btn green big block" onClick={() => navigate('/')}>{tx(UI.home)}</button>
+            <button className="wt-btn ghost block" onClick={() => navigate('/story')}>{tx(UI.toChapter)}</button>
+          </>
+        )}
       </main>
     </Page>
   );
