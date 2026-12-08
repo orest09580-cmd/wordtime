@@ -96,6 +96,7 @@ WordTime — Telegram Mini App (@WordTimes_bot) для изучения англ
   поэтому в списке миграций Supabase их нет), `notify-daily` v3, PR 1 смержен, GitHub Pages обновился.
   Фермы вернули одному игроку 750 TIME.
 - 2026-12-08: Чистка рабочей папки `E:\Проекты\englishgame\v9`: удалён старый первый сайт (все .html-страницы в корне,
-  `translator.js`, папки `cats/` и `dogs/`) и его копия `wordtime/legacy-v9/` в project files. Текущая версия — папка
+  `translator.js`, папки `cats/` и `dogs/`) — перенесён в соседнюю папку `v9-old-site-2026-12-08` (можно удалить целиком);
+  копия `wordtime/legacy-v9/` в project files удалена. Текущая версия — папка
   `wordtime-web/` (React) и `supabase/`. В корне оставлены `package.json`/`node_modules` (там только Supabase CLI) и
   `wordtime-web.tar.gz`. В репозитории картинки `public/pets/` ещё используются кодом (`src/lib/format.ts`), их не трогали.
