@@ -71,3 +71,8 @@
 .pg-profile .home-story-me-body b { font-size: 16px; font-weight: 900; }
 .pg-profile .home-story-me-body span { font-size: 13px; font-weight: 800; color: var(--muted); }
 .pg-profile .home-story-me-go { font-size: 22px; font-weight: 900; color: var(--orange-text); }
+
+.pg-profile .pf-initial {
+  width: 118px; height: 118px; border-radius: 50%; display: grid; place-items: center; font-size: 52px; font-weight: 900;
+  color: #fff; background: linear-gradient(135deg, #FFB03A, #FF4F6E); border: 4px solid var(--card); box-shadow: 0 0 0 2px var(--line);
+}

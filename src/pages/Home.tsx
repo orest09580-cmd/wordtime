@@ -6,12 +6,11 @@ import { IconChevron } from '../components/Icons';
 import { T, useI18n } from '../lib/i18n';
 import { supabase, rpc } from '../lib/supabase';
 import { usePlayer, useProgress, wpClaimable, wpLevelInfo } from '../lib/game';
-import { cap, fmt, petEmoji } from '../lib/format';
+import { cap, fmt } from '../lib/format';
 import { ModeGrid, recommendedMode, useStartMode } from './Mode';
 import { askWriteAccess } from '../lib/notify';
 import { tg } from '../lib/telegram';
 import { StoryCard } from '../story/StoryCard';
-import { storyLevel } from '../story/progress';
 import { useAction } from '../lib/game';
 
 interface Leader { username: string; display_name: string | null; title: string | null; role: string; level: number; story_eps?: number; photo_url: string | null; created_at: string }
@@ -19,7 +18,6 @@ interface FeedEvent { id: number; username: string; event_type: string; event_va
 
 const FEED: Record<string, { icon: string; c: string; key: string; fb: string; inline?: boolean }> = {
   lvl_up: { icon: '⭐', c: 'yellow', key: 'feed_lvl_up', fb: 'Достиг <span class="feed-val">{val}</span> уровня!' },
-  new_pet: { icon: '🐾', c: 'primary', key: 'feed_new_pet', fb: 'Открыл питомца за <span class="feed-val">{val}</span> LVL!' },
   speed_combo: { icon: '🔥', c: 'orange', key: 'feed_speed_combo', fb: 'Сделал комбо <span class="feed-val">x{val}</span> в Speed Rush!' },
   pair_lvl: { icon: '🧩', c: 'green', key: 'feed_pair_lvl', fb: 'Прошел <span class="feed-val">{val}</span> уровень в Найди пару!' },
   tf_lvl: { icon: '⚖️', c: 'blue', key: 'feed_tf_lvl', fb: 'Дошел до <span class="feed-val">{val}</span> уровня в True/False!' },
@@ -152,7 +150,7 @@ export default function Home() {
             return (
               <div key={u.username} className={`lb-row${isMe ? ' me' : ''}`}>
                 <div className={`lb-rank r${i + 1}`}>{i + 1}</div>
-                <div className="lb-pet">{petEmoji(storyLevel(u.story_eps ?? 0))}</div>
+                <div className="lb-ava">{u.photo_url ? <img src={u.photo_url} alt="" /> : (u.display_name || u.username).slice(0, 1).toUpperCase()}</div>
                 <div className="lb-name">{u.display_name || u.username}{isMe && <span className="lb-you">{t('lb_you_v2', 'вы')}</span>}</div>
                 <div className="lb-lvl">{u.story_eps ?? 0} <small>{t('lb_eps', 'эп.')}</small></div>
               </div>
