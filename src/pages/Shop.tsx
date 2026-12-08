@@ -5,13 +5,12 @@ import { useI18n } from '../lib/i18n';
 import { useAction, usePlayer, wpClaimable } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { fmt } from '../lib/format';
-import { BIG_TANK, BOOST_PRICE, POWER_PRICE, TANK_PRICE, useStory } from '../story/state';
+import { BOOST_PRICE, POWER_PRICE, useStory } from '../story/state';
 
 /** Power for the story mode «Ба, я доехал!». The server keeps it; the story page picks it up (useStorySync). */
 const POWER_ITEMS = [
-  { id: 'story_power', price: POWER_PRICE, icon: '💪', name: 'Сила +100%', name_uk: 'Сила +100%', desc: 'Сразу пройти ещё эпизоды', desc_uk: 'Одразу пройти ще епізоди', done: 'Сила +100%!' },
+  { id: 'story_power', price: POWER_PRICE, icon: '💪', name: 'Полная сила', name_uk: 'Повна сила', desc: 'Сила сразу до 100%', desc_uk: 'Сила одразу до 100%', done: 'Сила 100%!' },
   { id: 'story_boost', price: BOOST_PRICE, icon: '⚡', name: 'Буст силы x2', name_uk: 'Буст сили x2', desc: 'Сила копится вдвое быстрее 30 минут', desc_uk: 'Сила накопичується вдвічі швидше 30 хвилин', done: 'Сила копится x2 на 30 минут' },
-  { id: 'story_tank', price: TANK_PRICE, icon: '🛢️', name: `Бак ${BIG_TANK}%`, name_uk: `Бак ${BIG_TANK}%`, desc: `Сила сама копится до ${BIG_TANK}%. Навсегда`, desc_uk: `Сила сама накопичується до ${BIG_TANK}%. Назавжди`, done: `Теперь бак ${BIG_TANK}%!` },
 ] as const;
 
 const ITEMS = [
@@ -84,7 +83,7 @@ export default function Shop() {
         <h2 className="wt-section-title">💪 {uk ? 'Сила для історії' : 'Сила для истории'}</h2>
         <div className="shop-grid">
           {POWER_ITEMS.map((item) => {
-            const owned = item.id === 'story_tank' && Math.max(st.tank, p?.story_tank ?? 0) >= BIG_TANK;
+            const owned = item.id === 'story_power' && st.power >= st.tank;
             const locked = owned || coins < item.price;
             return (
               <div key={item.id} className="shop-item green">
@@ -92,7 +91,7 @@ export default function Shop() {
                 <div className="item-name">{uk ? item.name_uk : item.name}</div>
                 <div className="item-desc">{uk ? item.desc_uk : item.desc}</div>
                 <button className={`buy-btn${locked ? ' locked' : ''}`} disabled={busy} onClick={() => !locked && buyPower(item)}>
-                  {owned ? t('shop_owned', 'КУПЛЕНО') : `${item.price} ⏳`}
+                  {owned ? (uk ? 'ПОВНА' : 'ПОЛНАЯ') : `${item.price} ⏳`}
                 </button>
               </div>
             );

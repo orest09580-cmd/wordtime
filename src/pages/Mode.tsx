@@ -1,43 +1,58 @@
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { Page } from '../components/Page';
 import { IconLock } from '../components/Icons';
 import { useI18n } from '../lib/i18n';
 import { usePlayer, useProgress, type Mode as ProgressMode, type Player } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { cap } from '../lib/format';
+import { chapterStart } from '../story/progress';
+import { toast } from '../lib/toast';
 
 export interface GameMode {
-  id: string; path: string; req: number; /** Story episodes that open it (levels are gone; `req` keeps old players' access). */ ep: number; icon: string; key: string; title: string; desc: string;
+  id: string; path: string; /** Story chapter that opens it: one new game per chapter. */ ch: number; icon: string; key: string; title: string; desc: string;
   color: string; progress?: ProgressMode; badge?: 'NEW' | 'X2';
 }
 
 export const MODES: GameMode[] = [
-  { id: 'find', path: '/game/find', req: 1, ep: 0, icon: '🧩', key: 'mode_find', title: 'Найди пару', desc: 'Соединяй слова и их переводы', color: 'green', progress: 'pairs' },
-  { id: 'review', path: '/game/review', req: 1, ep: 0, icon: '🔁', key: 'mode_review', title: 'Работа над ошибками', desc: 'Повтори слова, в которых ошибся', color: 'yellow', badge: 'NEW' },
-  { id: 'true', path: '/game/tf', req: 5, ep: 2, icon: '⚖️', key: 'mode_true', title: 'Правда или ложь', desc: 'Определи, верный ли перевод', color: 'blue', progress: 'tf' },
-  { id: 'rush', path: '/game/rush', req: 10, ep: 3, icon: '⚡', key: 'mode_speed', title: 'Speed Rush', desc: 'Угадай как можно больше слов за 60 секунд', color: 'orange', progress: 'rush' },
-  { id: 'tower', path: '/game/tower', req: 20, ep: 5, icon: '🏗️', key: 'mode_tower', title: 'Башня слов', desc: 'Строй башню из слов и лови баланс', color: 'primary', progress: 'tower' },
-  { id: 'ninja', path: '/game/ninja', req: 25, ep: 6, icon: '⚔️', key: 'mode_ninja', title: 'Ниндзя слов', desc: 'Разрезай правильные переводы на лету', color: 'red', progress: 'ninja' },
-  { id: 'echo', path: '/game/echo', req: 25, ep: 6, icon: '🔊', key: 'mode_echo', title: 'Эхо', desc: 'Слушай произношение и находи слова', color: 'teal', progress: 'echo', badge: 'NEW' },
+  { id: 'find', path: '/game/find', ch: 1, icon: '🧩', key: 'mode_find', title: 'Найди пару', desc: 'Соединяй слова и их переводы', color: 'green', progress: 'pairs' },
+  { id: 'true', path: '/game/tf', ch: 2, icon: '⚖️', key: 'mode_true', title: 'Правда или ложь', desc: 'Определи, верный ли перевод', color: 'blue', progress: 'tf' },
+  { id: 'rush', path: '/game/rush', ch: 3, icon: '⚡', key: 'mode_speed', title: 'Speed Rush', desc: 'Угадай как можно больше слов за 60 секунд', color: 'orange', progress: 'rush' },
+  { id: 'tower', path: '/game/tower', ch: 4, icon: '🏗️', key: 'mode_tower', title: 'Башня слов', desc: 'Строй башню из слов и лови баланс', color: 'primary', progress: 'tower' },
+  { id: 'ninja', path: '/game/ninja', ch: 5, icon: '⚔️', key: 'mode_ninja', title: 'Ниндзя слов', desc: 'Разрезай правильные переводы на лету', color: 'red', progress: 'ninja' },
+  { id: 'echo', path: '/game/echo', ch: 6, icon: '🔊', key: 'mode_echo', title: 'Эхо', desc: 'Слушай произношение и находи слова', color: 'teal', progress: 'echo' },
+  { id: 'review', path: '/game/review', ch: 7, icon: '🔁', key: 'mode_review', title: 'Работа над ошибками', desc: 'Повтори слова, в которых ошибся', color: 'yellow' },
 ];
 
 const LAST_KEY = 'wt_last_mode';
 
-/** The game the big Play button starts: the last one played if it is still open, otherwise the newest unlocked. */
-export const modeOpen = (m: GameMode, p?: Pick<Player, 'level' | 'story_eps'>) => (p?.story_eps ?? 0) >= m.ep || (p?.level ?? 1) >= m.req;
+/** A game opens once the player reaches its chapter (finished every episode of the chapters before it). */
+export const modeOpen = (m: GameMode, p?: Pick<Player, 'story_eps'>) => (p?.story_eps ?? 0) >= chapterStart(m.ch);
 
-export function recommendedMode(p?: Pick<Player, 'level' | 'story_eps'>): GameMode {
+/** The game the new chapter brings: the one to play for the story's episode gates. */
+export const chapterGame = (ch: number) => [...MODES].reverse().find((m) => m.ch <= ch) ?? MODES[0];
+
+export function recommendedMode(p?: Pick<Player, 'story_eps'>): GameMode {
   const last = MODES.find((m) => m.id === localStorage.getItem(LAST_KEY));
   if (last && modeOpen(last, p)) return last;
   return MODES[0];
 }
 
+/** A game page opened by a direct link while its chapter is still ahead goes back to the game list. */
+export function ModeGate({ id, children }: { id: string; children: React.ReactNode }) {
+  const { data: player, isLoading } = usePlayer();
+  const m = MODES.find((x) => x.id === id);
+  if (!m || isLoading) return <>{children}</>;
+  return modeOpen(m, player) ? <>{children}</> : <Navigate to="/play" replace />;
+}
+
 export function useStartMode() {
   const navigate = useNavigate();
+  const { t } = useI18n();
   return (m: GameMode) => {
     haptic.tap();
     localStorage.setItem(LAST_KEY, m.id);
     navigate(m.path);
+    toast(t('mode_start_hint', 'Играй и учись: за каждый урок 🔑 ключ, ⏳ TIME и 💪 сила'));
   };
 }
 
@@ -67,7 +82,7 @@ export function ModeGrid({ layout = 'grid' }: { layout?: 'grid' | 'list' }) {
               <span className="mode-title">{cap(t(`${m.key}_title`, m.title))}</span>
               {layout === 'list' && <span className="mode-desc">{t(`${m.key}_desc`, m.desc)}</span>}
               <span className="mode-meta">
-                {locked ? t('mode_from_ep', 'Откроется после эпизода {n}', { n: m.ep }) : lvl ? t('mode_your_lvl', 'Уровень {lvl}', { lvl }) : t('mode_start', 'Начать')}
+                {locked ? t('mode_from_ch', 'Откроется в главе {n}', { n: m.ch }) : lvl ? t('mode_your_lvl', 'Уровень {lvl}', { lvl }) : t('mode_start', 'Начать')}
               </span>
             </span>
           </button>

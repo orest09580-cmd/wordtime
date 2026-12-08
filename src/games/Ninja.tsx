@@ -6,10 +6,9 @@ import { useAction, usePlayer, type WordItem } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { useKnownWords } from './useWordSample';
 import { cssVar, shuffle } from './common';
+import { MODES, modeOpen } from '../pages/Mode';
 
 const GRAVITY = 0.045;
-const REQ_LEVEL = 25; // kept for players who reached it before levels were retired
-const REQ_EPISODES = 6;
 // Fill and outline come from the theme tokens at draw time.
 const COLORS = {
   neutral: { line: '--blue', fill: '--card', glow: '--blue-soft' },
@@ -43,7 +42,8 @@ export default function Ninja() {
   const { data: p } = usePlayer();
   const words = useKnownWords();
   const { run } = useAction();
-  const allowed = (p?.story_eps ?? 0) >= REQ_EPISODES || (p?.level ?? 0) >= REQ_LEVEL;
+  const mode = MODES.find((m) => m.id === 'ninja')!;
+  const allowed = modeOpen(mode, p);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wordsRef = useRef<WordItem[]>([]);
@@ -313,7 +313,7 @@ export default function Ninja() {
           </div>
           {loading ? <div className="loader" style={{ display: 'block' }} /> : (
             <button className="mod-btn" disabled={!allowed || !enoughWords} onClick={() => { haptic.tap(); startRef.current(); }}>
-              {!allowed ? t('ninja_req_ep', 'ОТКРОЕТСЯ ПОСЛЕ ЭПИЗОДА 6') : t('ninja_play', 'ИГРАТЬ')}
+              {!allowed ? t('mode_from_ch', 'Откроется в главе {n}', { n: mode.ch }).toUpperCase() : t('ninja_play', 'ИГРАТЬ')}
             </button>
           )}
         </div>

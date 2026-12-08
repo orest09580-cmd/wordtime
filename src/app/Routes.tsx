@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { BootScreen } from './Auth';
 import Home from '../pages/Home';
 import { StorySync } from '../story/useStorySync';
+import { ModeGate } from '../pages/Mode';
 
 const Mode = lazy(() => import('../pages/Mode'));
 const Profile = lazy(() => import('../pages/Profile'));
@@ -38,12 +39,12 @@ export function AppRoutes() {
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/cases" element={<Cases />} />
         <Route path="/game/find" element={<Find />} />
-        <Route path="/game/rush" element={<SpeedRush />} />
-        <Route path="/game/echo" element={<Echo />} />
-        <Route path="/game/tf" element={<TrueFalse />} />
+        <Route path="/game/rush" element={<ModeGate id="rush"><SpeedRush /></ModeGate>} />
+        <Route path="/game/echo" element={<ModeGate id="echo"><Echo /></ModeGate>} />
+        <Route path="/game/tf" element={<ModeGate id="true"><TrueFalse /></ModeGate>} />
         <Route path="/game/ninja" element={<Ninja />} />
-        <Route path="/game/tower" element={<Tower />} />
-        <Route path="/game/review" element={<Review />} />
+        <Route path="/game/tower" element={<ModeGate id="tower"><Tower /></ModeGate>} />
+        <Route path="/game/review" element={<ModeGate id="review"><Review /></ModeGate>} />
         <Route path="/story/*" element={<Story />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

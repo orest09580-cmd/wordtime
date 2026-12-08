@@ -7,6 +7,7 @@ import { useI18n } from '../lib/i18n';
 import { haptic } from '../lib/telegram';
 import { speak } from '../lib/tts';
 import { shuffle } from '../games/common';
+import { chapterGame, useStartMode } from '../pages/Mode';
 import { CHAPTER_1, CHAPTER_2, JOB_WORDS } from './content';
 import {
   LESSON_POWER, POWER_CAP, POWER_PRICE, boosted, TICKET_PRICE, UPGRADES, clientPay, livePower, mealFood, stallEarned, stallRate, story,
@@ -96,7 +97,12 @@ const UI = {
   power: r('Сила', 'Сила'),
   powerFull: r('Полная! Можно играть', 'Повна! Можна грати'),
   powerOver: r('Больше 100%: это бонус за уроки', 'Понад 100%: це бонус за уроки'),
-  powerNext: r('+10% через {t}', '+10% через {t}'),
+  powerNext: r('Копится, пока тебя нет в игре: +10% через {t}', 'Накопичується, поки тебе немає в грі: +10% через {t}'),
+  needKeys: r('Ключи для эпизода: {n} из {m}', 'Ключі для епізоду: {n} з {m}'),
+  needKeysHint: r('Ключи дают за каждый урок в играх', 'Ключі дають за кожен урок в іграх'),
+  getKeys: r('Добыть ключи', 'Здобути ключі'),
+  keysLeft: r('ещё 🔑 {n}', 'ще 🔑 {n}'),
+  keys: r('Ключи', 'Ключі'),
   chapterProg: r('Пройдено {n} из {m}', 'Пройдено {n} з {m}'),
   start: r('Начать', 'Почати'),
   free: r('бесплатно', 'безкоштовно'),
@@ -104,7 +110,7 @@ const UI = {
   lessonHint: r('Каждый урок в обычных играх даёт +{n}% силы', 'Кожен урок у звичайних іграх дає +{n}% сили'),
   needPower: r('Для эпизода нужно {n}% силы', 'Для епізоду потрібно {n}% сили'),
   wayWait: r('Подождать', 'Зачекати'),
-  wayWaitDesc: r('Сила наберётся через {t}', 'Сила набереться через {t}'),
+  wayWaitDesc: r('Выйди из игры: сила наберётся за {t}', 'Вийди з гри: сила набереться за {t}'),
   wayLesson: r('Пройти урок', 'Пройти урок'),
   wayLessonDesc: r('+{n}% силы за каждую игру', '+{n}% сили за кожну гру'),
   wayBuy: r('Купить силу 100%', 'Купити силу 100%'),
@@ -336,9 +342,12 @@ function Hub() {
     return () => window.clearTimeout(id);
   }, [justDone, navigate]);
 
+  const game = chapterGame(CH.n);
+  const startGame = useStartMode();
   const open = (ep: Episode) => {
     if (ep.needMoney && s.money < ep.needMoney) { haptic.error(); return; }
-    if (!story.spend(ep.cost)) { haptic.error(); setSheetNeed(ep.cost); return; }
+    if ((ep.needKeys ?? 0) > s.keys) { startGame(game); return; }
+    if (!story.spend(ep.cost, ep.needKeys)) { haptic.error(); setSheetNeed(ep.cost); return; }
     haptic.tap();
     navigate(`/story/ep/${ep.id}`);
   };
@@ -365,6 +374,9 @@ function Hub() {
 
         <div className="wt-card st-chapter-meta">
           <PowerBar s={s} now={now} />
+          <div className="st-keys" role="button" onClick={() => startGame(game)}>
+            <span>🔑 {tx(UI.keys)}</span><b>{s.keys}</b>
+          </div>
           <div className="st-chapter-prog">
             <span>{tx(UI.chapterProg, { n: doneCount, m: CH.episodes.length })}</span>
             <div className="wt-progress"><i style={{ width: `${(doneCount / CH.episodes.length) * 100}%` }} /></div>
@@ -394,17 +406,32 @@ function Hub() {
             const isCur = ep === current;
             const locked = !done && !isCur;
             const short = isCur && ep.needMoney && s.money < ep.needMoney;
+            const needK = ep.needKeys ?? 0;
+            const shortKeys = isCur && !short && needK > s.keys;
             const anim = justDone === ep.id ? ' just' : isCur && justDone ? ' unlocking' : '';
             return (
               <div key={ep.id} className={`st-ep${done ? ' done' : ''}${isCur ? ' cur' : ''}${locked ? ' locked' : ''}${ep.needMoney ? ' boss' : ''}${anim}`}>
                 <div className="st-ep-num">{done ? <span className="st-check">✓</span> : locked ? <IconLock /> : i + 1}</div>
                 <div className="st-ep-body">
-                  <div className="st-ep-title">{tx(ep.title)}</div>
+                  <div className="st-ep-title">{tx(ep.title)}{locked && needK > 0 && <span className="st-ep-lockcost">🔑 {needK}</span>}</div>
                   <div className="st-ep-teaser">{tx(ep.teaser)}</div>
-                  {isCur && (
+                  {isCur && shortKeys && (
+                    <>
+                      <div className="st-ep-games">
+                        <div className="st-ep-games-top"><span>🔑 {tx(UI.needKeys, { n: s.keys, m: needK })}</span></div>
+                        <div className="wt-progress"><i style={{ width: `${(s.keys / needK) * 100}%` }} /></div>
+                        <div className="st-ep-games-hint">{tx(UI.needKeysHint)}</div>
+                      </div>
+                      <button className="wt-btn block big st-ep-play st-ep-games-btn" onClick={() => open(ep)}>
+                        {game.icon} {tx(UI.getKeys)}
+                        <small className="st-cost">{tx(UI.keysLeft, { n: needK - s.keys })}</small>
+                      </button>
+                    </>
+                  )}
+                  {isCur && !shortKeys && (
                     <button className="wt-btn green block big st-ep-play" disabled={!!short} onClick={() => open(ep)}>
                       {short ? tx(UI.needMoney, { n: ep.needMoney! }) : doneCount === 0 ? tx(UI.start) : tx(UI.play)}
-                      {!short && <small className="st-cost">{ep.cost ? `💪 ${ep.cost}%` : tx(UI.free)}</small>}
+                      {!short && <small className="st-cost">{ep.cost ? `💪 ${ep.cost}%` : tx(UI.free)}{needK ? ` · 🔑 ${needK}` : ''}</small>}
                     </button>
                   )}
                   {short && <div className="st-ep-hint">{tx(UI.earnHint)}</div>}
