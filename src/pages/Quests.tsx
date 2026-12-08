@@ -5,7 +5,6 @@ import { useI18n } from '../lib/i18n';
 import { rpc } from '../lib/supabase';
 import { useAction, usePlayer } from '../lib/game';
 import { haptic } from '../lib/telegram';
-import { toast } from '../lib/toast';
 import { cap, fmt } from '../lib/format';
 
 interface Stage { goal: number; c: number; x: number }
@@ -45,7 +44,6 @@ export default function Quests() {
     try {
       await run('complete_quest', { p_quest: id, p_stage: stage });
       haptic.success();
-      toast(t('quest_reward_got', '🎉 Награда получена!'));
       qc.invalidateQueries({ queryKey: ['quest_progress'] });
     } catch { /* toast already shown */ }
   }

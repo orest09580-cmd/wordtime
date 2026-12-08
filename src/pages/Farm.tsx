@@ -20,7 +20,6 @@ export default function Farm() {
   const { data: p } = usePlayer();
   const { run, busy } = useAction();
   const [now, setNow] = useState(Date.now());
-  const [flash, setFlash] = useState<string | null>(null);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -36,10 +35,8 @@ export default function Farm() {
     if (busy || pending <= 0) return;
     haptic.tap();
     try {
-      const r = await run<{ claimed: number }>('farm_claim');
+      await run('farm_claim');
       haptic.success();
-      setFlash(t('farm_claimed_v2', '✅ +{n} ⏳', { n: fmt(r.claimed) }));
-      setTimeout(() => setFlash(null), 1500);
     } catch { /* toast shown */ }
   }
 
@@ -66,8 +63,8 @@ export default function Farm() {
         <div className="claim-box">
           <div className="claim-title">{t('farm_available', 'ДОСТУПНО ДЛЯ СБОРА')}</div>
           <div className="claim-amount">{fmt(pending)} <span>⏳</span></div>
-          <button className="claim-btn" disabled={busy || pending <= 0 || !!flash} onClick={claim}>
-            {flash ?? (busy ? t('loading', 'ЗАГРУЗКА...') : t('farm_claim_btn_v2', 'Собрать TIME'))}
+          <button className="claim-btn" disabled={busy || pending <= 0} onClick={claim}>
+            {busy ? t('loading', 'ЗАГРУЗКА...') : t('farm_claim_btn_v2', 'Собрать TIME')}
           </button>
           <div className="storage-bar-bg"><div className="storage-bar-fill" style={{ width: `${perDay ? (elapsed / MAX_MS) * 100 : 0}%` }} /></div>
         </div>

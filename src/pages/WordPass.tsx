@@ -38,7 +38,8 @@ export default function WordPass() {
     try {
       const r = await run<{ rewardType: string; amount: number }>('wp_claim', { p_level: level, p_track: track });
       haptic.success();
-      toast(`${rewardIcon(r.rewardType)} +${rewardLabel(t, r.rewardType, r.amount)}`);
+      // EXP and TIME already fly up in the middle of the screen; only items need a note.
+      if (r.rewardType !== 'exp' && r.rewardType !== 'coins') toast(`${rewardIcon(r.rewardType)} +${rewardLabel(t, r.rewardType, r.amount)}`);
     } catch { /* toast shown */ }
   }
 

@@ -145,7 +145,7 @@ export function useWords(from: number | undefined, to?: number) {
 }
 
 // Actions where gains are already shown by their own screen, or that only spend.
-const QUIET_FX = new Set(['set_languages', 'set_username', 'shop_buy', 'farm_buy', 'wp_buy_vip', 'set_notify', 'review_answer']);
+const QUIET_FX = new Set(['set_languages', 'set_username', 'shop_buy', 'farm_buy', 'wp_buy_vip', 'set_notify', 'review_answer', 'claim_calendar', 'open_case']);
 
 export interface ActionResult { player?: Player; [k: string]: unknown }
 
