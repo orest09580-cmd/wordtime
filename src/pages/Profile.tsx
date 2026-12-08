@@ -4,11 +4,12 @@ import { Page } from '../components/Page';
 import { Badge, ACHIEVEMENTS } from '../components/Badge';
 import { CalendarIcon, CoinIcon, FlameIcon, IconChevron, IconGear} from '../components/Icons';
 import { useI18n } from '../lib/i18n';
-import { expToNext, usePlayer } from '../lib/game';
+import { usePlayer } from '../lib/game';
 import { cap, daysSince, fmt, petImage, PET_LEVELS } from '../lib/format';
 import { haptic } from '../lib/telegram';
 import { liveStreak } from './Home';
 import { StoryMeCard } from '../story/StoryCard';
+import { chapterOf, episodeFor, storyLevel } from '../story/progress';
 
 const AVATAR_NAMES: [number, string][] = [
   [1, 'Котенок-Новичок'], [10, 'Любопытный Бродяга'], [25, 'Уверенный Кот'], [50, 'Деловой Хищник'], [75, 'Босс Района'],
@@ -31,9 +32,11 @@ export default function Profile() {
 
   if (!p) return <Page name="profile" tab="profile"><main><div className="wt-empty">…</div></main></Page>;
 
-  const level = p.level;
-  const need = expToNext(level);
-  const pct = Math.min(1, p.exp / need);
+  // Levels are retired: pets, names and medals open one per story episode.
+  const eps = p.story_eps ?? 0;
+  const level = storyLevel(eps);
+  const ch = chapterOf(eps);
+  const pct = Math.min(1, ch.inChapter / ch.size);
   const streak = liveStreak(p.streak, p.last_played_date);
   const [avLvl, avName] = [...AVATAR_NAMES].reverse().find(([l]) => level >= l) ?? AVATAR_NAMES[0];
   const nextPet = PET_LEVELS.find((l) => l > level);
@@ -62,7 +65,7 @@ export default function Profile() {
               <circle cx="80" cy="80" r={R} className="pf-ring-fg" strokeDasharray={`${ring * Math.max(0.02, pct)} ${ring}`} transform="rotate(-90 80 80)" />
             </svg>
             <img src={petImage(level)} alt="" />
-            <span className="pf-lvl">{level}</span>
+            <span className="pf-lvl">{eps}</span>
           </button>
           <div className="pf-name">
             {p.display_name || p.username}
@@ -71,7 +74,7 @@ export default function Profile() {
           <div className="pf-sub">{cap(t(`avatar_lvl_${avLvl}`, avName))}</div>
           <div className="pf-exp">
             <div className="wt-progress"><i style={{ width: `${pct * 100}%` }} /></div>
-            <span>{p.exp} / {need} EXP</span>
+            <span>{t('pf_story_prog', 'Глава {c} · {n} из {m} эпизодов', { c: ch.chapter, n: ch.inChapter, m: ch.size })}</span>
           </div>
         </section>
 
@@ -88,8 +91,8 @@ export default function Profile() {
           <div className="wt-card pf-pet">
             <img src={petImage(nextPet)} alt="" className="pf-pet-next" />
             <div className="pf-pet-info">
-              <div className="pf-pet-title">{t('pf_next_pet', 'Новый питомец через {n} ур.', { n: nextPet - level })}</div>
-              <div className="wt-progress"><i style={{ width: `${Math.max(4, ((level - prevPet) / (nextPet - prevPet)) * 100)}%`, background: 'var(--primary)' }} /></div>
+              <div className="pf-pet-title">{t('pf_next_pet_ep', 'Новый питомец через {n} эп.', { n: episodeFor(nextPet) - eps })}</div>
+              <div className="wt-progress"><i style={{ width: `${Math.max(4, ((eps - episodeFor(prevPet)) / Math.max(1, episodeFor(nextPet) - episodeFor(prevPet))) * 100)}%`, background: 'var(--primary)' }} /></div>
             </div>
           </div>
         )}
@@ -101,9 +104,9 @@ export default function Profile() {
             const state = level >= a.level ? 'done' : level >= prev ? 'next' : 'locked';
             return (
               <div key={a.level} className={`pf-ach-item ${state}`}>
-                <Badge a={a} index={i} state={state} progress={(level - prev) / (a.level - prev)} />
+                <Badge a={a} index={i} state={state} progress={(eps - episodeFor(prev || 1)) / Math.max(1, episodeFor(a.level) - episodeFor(prev || 1))} />
                 <div className="pf-ach-name">{t(a.key, a.name)}</div>
-                <div className="pf-ach-lvl">{state === 'done' ? t('pf_ach_done', 'Получено') : t('pf_ach_lvl', '{n} уровень', { n: a.level })}</div>
+                <div className="pf-ach-lvl">{state === 'done' ? t('pf_ach_done', 'Получено') : t('pf_ach_ep', 'Эпизод {n}', { n: episodeFor(a.level) })}</div>
               </div>
             );
           })}

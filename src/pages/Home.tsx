@@ -11,9 +11,10 @@ import { ModeGrid, recommendedMode, useStartMode } from './Mode';
 import { askWriteAccess } from '../lib/notify';
 import { tg } from '../lib/telegram';
 import { StoryCard } from '../story/StoryCard';
+import { storyLevel } from '../story/progress';
 import { useAction } from '../lib/game';
 
-interface Leader { username: string; display_name: string | null; title: string | null; role: string; level: number; photo_url: string | null; created_at: string }
+interface Leader { username: string; display_name: string | null; title: string | null; role: string; level: number; story_eps?: number; photo_url: string | null; created_at: string }
 interface FeedEvent { id: number; username: string; event_type: string; event_val: string | null; created_at: string }
 
 const FEED: Record<string, { icon: string; c: string; key: string; fb: string; inline?: boolean }> = {
@@ -25,6 +26,7 @@ const FEED: Record<string, { icon: string; c: string; key: string; fb: string; i
   tower: { icon: '🏗️', c: 'primary', key: 'feed_tower', fb: 'Построил башню в <span class="feed-val">{val}</span> блоков!' },
   ninja_combo: { icon: '⚔️', c: 'red', key: 'feed_ninja_combo', fb: 'Оформил комбо <span class="feed-val">x{val}</span> в Neon Ninja!' },
   echo_lvl: { icon: '🔊', c: 'teal', key: 'feed_echo_lvl', fb: 'Дошел до <span class="feed-val">{val}</span> уровня в Neon Echo!' },
+  story_ep: { icon: '📖', c: 'orange', key: 'feed_story_ep', fb: 'Прошёл <span class="feed-val">{val}</span> эпизод истории!' },
   wp_lvl: { icon: '🏆', c: 'yellow', key: 'live_wp_lvl', fb: '<b>{user}</b> достиг <b>{val} уровня</b> Word Pass!', inline: true },
   wp_vip: { icon: '👑', c: 'yellow', key: 'live_wp_vip', fb: '<b>{user}</b> купил VIP Word Pass!', inline: true },
 };
@@ -96,9 +98,8 @@ export default function Home() {
     return () => { void supabase.removeChannel(ch); };
   }, [qc]);
 
-  const level = me?.level ?? 1;
   const streak = me ? liveStreak(me.streak, me.last_played_date) : 0;
-  const next = recommendedMode(level);
+  const next = recommendedMode(me);
   const nextLvl = progress.data?.find((p) => p.mode === next.progress)?.level;
   const target = languages.find((l) => l.code === me?.target_lang);
 
@@ -151,9 +152,9 @@ export default function Home() {
             return (
               <div key={u.username} className={`lb-row${isMe ? ' me' : ''}`}>
                 <div className={`lb-rank r${i + 1}`}>{i + 1}</div>
-                <div className="lb-pet">{petEmoji(u.level || 1)}</div>
+                <div className="lb-pet">{petEmoji(storyLevel(u.story_eps ?? 0))}</div>
                 <div className="lb-name">{u.display_name || u.username}{isMe && <span className="lb-you">{t('lb_you_v2', 'вы')}</span>}</div>
-                <div className="lb-lvl">{u.level || 1} <small>LVL</small></div>
+                <div className="lb-lvl">{u.story_eps ?? 0} <small>{t('lb_eps', 'эп.')}</small></div>
               </div>
             );
           })}

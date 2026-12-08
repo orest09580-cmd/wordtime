@@ -4,6 +4,7 @@ import { useI18n } from '../lib/i18n';
 import { haptic } from '../lib/telegram';
 import { CHAPTER_1, CHAPTER_2 } from './content';
 import { POWER_CAP, livePower, useStory } from './state';
+import { useStorySync } from './useStorySync';
 
 const IMG = `${import.meta.env.BASE_URL}story/`;
 
@@ -13,6 +14,7 @@ export function StoryCard() {
   const uk = lang === 'uk';
   const l = uk ? 'uk' : 'ru';
   const s = useStory();
+  useStorySync();
   const navigate = useNavigate();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 5000); return () => window.clearInterval(id); }, []);

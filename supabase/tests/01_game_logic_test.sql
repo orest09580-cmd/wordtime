@@ -54,6 +54,16 @@ exception when others then if sqlerrm <> 'NOT_ENOUGH_COINS' then raise; end if; 
 do $$ begin perform public.finish_ninja(5, 5, 30); raise exception 'ninja below level 25';
 exception when others then if sqlerrm <> 'LEVEL_REQUIRED' then raise; end if; end $$;
 
+-- Story progress: one episode per call, never back, never past what is released; opens Ninja at episode 6.
+select (public.story_progress(3))->'player'->>'story_eps' = '1' as story_one_step;
+select (public.story_progress(0))->'player'->>'story_eps' = '1' as story_never_back;
+do $$ begin for i in 1..20 loop perform public.story_progress(99); end loop; end $$;
+select (public.story_progress(99))->'player'->>'story_eps' = '10' as story_capped;
+select (public.finish_ninja(10, 10, 40))->>'exp' is not null as ninja_after_story;
+select (select username from public.leaderboard(5) limit 1) = 'bob' as leaderboard_by_story;
+do $$ begin perform public.shop_buy('story_power'); raise exception 'power without coins';
+exception when others then if sqlerrm <> 'NOT_ENOUGH_COINS' then raise; end if; end $$;
+
 -- Anonymous: no data, no RPCs.
 set local role anon;
 select count(*) = 0 as anon_no_players from public.players;

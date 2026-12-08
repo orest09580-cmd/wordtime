@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase, rpc, GameError } from './supabase';
 import { useI18n } from './i18n';
 import { toast } from './toast';
-import { emitReward, totalExp } from './fx';
+import { emitReward } from './fx';
 
 export interface Player {
   id: string;
@@ -22,6 +22,8 @@ export interface Player {
   sparks: number;
   exp: number;
   level: number;
+  /** Finished story episodes: the measure of progress now that levels are gone. */
+  story_eps: number;
   wp_exp: number;
   wp_vip: boolean;
   wp_claimed_free: number[];
@@ -169,10 +171,11 @@ export function useAction() {
             // Quiet actions show their own feedback but still get the level-up celebration.
             const quiet = QUIET_FX.has(fn);
             emitReward({
-              exp: quiet ? 0 : totalExp(next.level, next.exp) - totalExp(old.level, old.exp),
+              exp: 0,
               coins: quiet ? 0 : next.coins - old.coins,
+              // Levels are hidden: no level-up celebration, story episodes mark progress instead.
               fromLevel: old.level,
-              toLevel: next.level,
+              toLevel: old.level,
             });
           }
         }
@@ -180,7 +183,7 @@ export function useAction() {
           qc.invalidateQueries({ queryKey: ['progress'] });
         }
         // Every finished lesson charges the story's power, also past 100%.
-        if (fn.startsWith('finish_')) story.addPower(LESSON_POWER);
+        if (fn.startsWith('finish_')) { story.addPower(LESSON_POWER); toast(t('story_power_gain', '+{n}% силы для истории 💪', { n: LESSON_POWER })); }
         return res;
       } catch (e) {
         const code = e instanceof GameError ? e.code : 'SERVER';
@@ -219,7 +222,7 @@ export const ERRORS: Record<string, string> = {
   COOLDOWN: 'Ник можно менять раз в 24 ч',
   TOO_FAST: 'Слишком быстро',
   LEVEL_MISMATCH: 'Прогресс обновился, перезагружаю',
-  LEVEL_REQUIRED: 'Нужен более высокий уровень',
+  LEVEL_REQUIRED: 'Пройди больше эпизодов истории',
   MAX_LEVEL: 'Максимальный уровень',
   SAME_LANG: 'Родной и изучаемый язык должны отличаться',
 };

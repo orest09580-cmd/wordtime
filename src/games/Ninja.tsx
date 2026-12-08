@@ -8,7 +8,8 @@ import { useKnownWords } from './useWordSample';
 import { cssVar, shuffle } from './common';
 
 const GRAVITY = 0.045;
-const REQ_LEVEL = 25;
+const REQ_LEVEL = 25; // kept for players who reached it before levels were retired
+const REQ_EPISODES = 6;
 // Fill and outline come from the theme tokens at draw time.
 const COLORS = {
   neutral: { line: '--blue', fill: '--card', glow: '--blue-soft' },
@@ -43,7 +44,7 @@ export default function Ninja() {
   const words = useKnownWords();
   const { run } = useAction();
   const boosted = isBoostActive(p?.boost_exp_until);
-  const allowed = (p?.level ?? 0) >= REQ_LEVEL;
+  const allowed = (p?.story_eps ?? 0) >= REQ_EPISODES || (p?.level ?? 0) >= REQ_LEVEL;
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wordsRef = useRef<WordItem[]>([]);
@@ -316,7 +317,7 @@ export default function Ninja() {
           </div>
           {loading ? <div className="loader" style={{ display: 'block' }} /> : (
             <button className="mod-btn" disabled={!allowed || !enoughWords} onClick={() => { haptic.tap(); startRef.current(); }}>
-              {!allowed ? t('ninja_req_lvl', 'НУЖЕН 25 УРОВЕНЬ') : t('ninja_play', 'ИГРАТЬ')}
+              {!allowed ? t('ninja_req_ep', 'ОТКРОЕТСЯ ПОСЛЕ ЭПИЗОДА 6') : t('ninja_play', 'ИГРАТЬ')}
             </button>
           )}
         </div>
