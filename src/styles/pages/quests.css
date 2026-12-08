@@ -1,0 +1,107 @@
+/* Scoped from legacy quests.html. */
+.pg-quests {
+            --bg: #050505; --gold: #D4AF37; --gold-light: #FFD700;
+            --glass: rgba(255, 255, 255, 0.03); --glass-border: rgba(212, 175, 55, 0.2);
+            --green: #00ff88; --blue: #00bfff; --purple: #b026ff; --coin: #00d2ff;
+        }
+        .pg-quests, .pg-quests * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        .pg-quests { 
+            background-color: var(--bg); color: #fff; font-family: 'Montserrat', sans-serif; 
+            min-height: 100dvh; overflow-x: hidden; padding-bottom: 110px; 
+        }
+        
+        .pg-quests main { 
+            width: 100%; max-width: 480px; margin: 0 auto; padding: 20px; 
+            opacity: 0; transform: translateY(15px);
+            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            visibility: hidden;
+        }
+        .pg-quests main.ready { opacity: 1; transform: translateY(0); visibility: visible; }
+
+        .pg-quests .bg-pattern { position: fixed; inset: 0; background-image: radial-gradient(circle at 2px 2px, rgba(212, 175, 55, 0.05) 1px, transparent 0); background-size: 32px 32px; z-index: -1; }
+
+        /* --- ТАБ-БАР --- */
+        .pg-quests .tab-bar-container { position: fixed; bottom: 0; left: 0; width: 100%; height: 110px; background: linear-gradient(to top, var(--bg) 80%, transparent); display: flex; justify-content: center; align-items: flex-end; padding-bottom: 25px; z-index: 1000; pointer-events: none; }
+        .pg-quests .tab-bar { pointer-events: auto; width: 95%; max-width: 400px; height: 65px; background: rgba(15, 15, 15, 0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 22px; display: flex; justify-content: space-around; align-items: center; box-shadow: 0 15px 35px rgba(0,0,0,0.8); transition: opacity 0.5s ease; }
+        .pg-quests .tab-bar.ready { opacity: 1; }
+        
+        .pg-quests .tab-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #555; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); flex: 1; position: relative; }
+        .pg-quests .tab-icon { font-size: 20px; margin-bottom: 4px; transition: 0.3s; filter: grayscale(100%) opacity(0.6); transform: scale(0.9); }
+        .pg-quests .tab-label { font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; }
+        
+        .pg-quests .tab-item.active { color: var(--gold); transform: translateY(-4px); }
+        .pg-quests .tab-item.active .tab-icon { filter: grayscale(0%) opacity(1) drop-shadow(0 4px 6px rgba(212, 175, 55, 0.5)); transform: scale(1.15); }
+        .pg-quests .tab-item.active .tab-label { text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); }
+
+        /* --- ВЕРХНЯЯ ПАНЕЛЬ --- */
+        .pg-quests .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; margin-top: 10px; }
+        .pg-quests .page-title { font-size: 24px; font-weight: 900; color: #fff; letter-spacing: 2px; text-transform: uppercase; }
+        
+        .pg-quests .balances { display: flex; gap: 10px; }
+        .pg-quests .balance-pill { background: var(--glass); border: 1px solid var(--glass-border); padding: 8px 12px; border-radius: 15px; font-weight: 900; font-size: 12px; display: flex; align-items: center; gap: 5px; backdrop-filter: blur(10px); }
+        .pg-quests .b-coin { color: var(--coin); }
+        .pg-quests .b-exp { color: var(--gold); }
+
+        /* --- БАННЕР МАГАЗИНА --- */
+        .pg-quests .shop-banner {
+            display: flex; align-items: center; justify-content: space-between;
+            background: linear-gradient(90deg, rgba(0, 191, 255, 0.15), rgba(0, 191, 255, 0.05));
+            border: 1px solid rgba(0, 191, 255, 0.3); border-radius: 20px; 
+            padding: 15px 20px; margin-bottom: 25px; cursor: pointer; 
+            transition: 0.2s; box-shadow: 0 10px 25px rgba(0, 191, 255, 0.1);
+        }
+        .pg-quests .shop-banner:active { transform: scale(0.97); background: rgba(0, 191, 255, 0.25); box-shadow: 0 5px 15px rgba(0, 191, 255, 0.2); }
+        .pg-quests .sb-left { display: flex; align-items: center; gap: 15px; }
+        .pg-quests .sb-icon { font-size: 28px; filter: drop-shadow(0 0 10px rgba(0, 191, 255, 0.5)); }
+        .pg-quests .sb-title { font-size: 13px; font-weight: 900; color: #fff; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px; }
+        .pg-quests .sb-desc { font-size: 9px; color: var(--blue); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        .pg-quests .sb-arrow { color: var(--blue); font-size: 16px; font-weight: 900; }
+
+        /* --- КАРТОЧКА КВЕСТА --- */
+        .pg-quests .quest-list { display: flex; flex-direction: column; gap: 18px; }
+        .pg-quests .quest-card { 
+            background: linear-gradient(145deg, rgba(20,20,20,0.8), rgba(10,10,10,0.9)); 
+            border: 1px solid var(--glass-border); border-radius: 20px; 
+            padding: 20px; position: relative; overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+        }
+        .pg-quests .quest-card.completed { border-color: var(--green); background: rgba(0, 255, 136, 0.05); }
+
+        .pg-quests .q-header { display: flex; align-items: center; gap: 15px; margin-bottom: 12px; }
+        .pg-quests .q-icon { width: 50px; height: 50px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; box-shadow: inset 0 0 15px rgba(255,255,255,0.02); }
+        .pg-quests .q-info { flex: 1; }
+        .pg-quests .q-title { font-size: 14px; font-weight: 900; color: #fff; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+        .pg-quests .q-desc { font-size: 9px; color: #777; font-weight: 700; line-height: 1.4; }
+
+        /* ТЕКУЩЕЕ ЗАДАНИЕ */
+        .pg-quests .q-current-task { background: rgba(212, 175, 55, 0.05); border-left: 3px solid var(--gold); padding: 10px 12px; border-radius: 0 8px 8px 0; margin-bottom: 15px; font-size: 11px; font-weight: 700; color: #ddd; line-height: 1.4; }
+        .pg-quests .q-task-label { font-size: 8px; font-weight: 900; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 3px; }
+
+        /* ЭТАПЫ (Точечки) */
+        .pg-quests .q-stages { display: flex; gap: 6px; margin-bottom: 15px; flex-wrap: wrap; }
+        .pg-quests .stage-dot { width: 10px; height: 10px; border-radius: 50%; background: #222; border: 1px solid #444; transition: 0.3s; }
+        .pg-quests .stage-dot.done { background: var(--green); border-color: var(--green); box-shadow: 0 0 8px rgba(0, 255, 136, 0.5); }
+        .pg-quests .stage-dot.active { background: var(--gold); border-color: var(--gold-light); box-shadow: 0 0 8px rgba(212, 175, 55, 0.5); }
+
+        /* ПРОГРЕСС-БАР */
+        .pg-quests .q-progress-container { margin-bottom: 20px; }
+        .pg-quests .q-progress-text { display: flex; justify-content: space-between; font-size: 9px; font-weight: 800; color: #aaa; margin-bottom: 6px; letter-spacing: 1px; text-transform: uppercase; }
+        .pg-quests .q-progress-bar { width: 100%; height: 8px; background: rgba(0,0,0,0.6); border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+        .pg-quests .q-progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 15px rgba(212,175,55,0.4); }
+
+        /* НИЖНЯЯ ПАНЕЛЬ */
+        .pg-quests .q-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--glass-border); padding-top: 15px; }
+        .pg-quests .q-rewards { display: flex; gap: 8px; flex-wrap: wrap; max-width: 60%; }
+        .pg-quests .reward-tag { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.05); padding: 6px 10px; border-radius: 10px; font-size: 10px; font-weight: 900; display: flex; align-items: center; gap: 5px; }
+        .pg-quests .r-coin { color: var(--coin); }
+        .pg-quests .r-exp { color: var(--gold); }
+
+        .pg-quests .q-btn { 
+            background: #222; border: 1px solid #444; color: #888; font-weight: 900; font-size: 10px; 
+            padding: 12px 16px; border-radius: 14px; text-transform: uppercase; letter-spacing: 1px; 
+            transition: 0.3s; white-space: nowrap; flex-shrink: 0;
+        }
+        .pg-quests .q-btn.ready { background: linear-gradient(45deg, var(--gold), var(--gold-light)); border: none; color: #000; box-shadow: 0 5px 15px rgba(212,175,55,0.3); cursor: pointer; }
+        .pg-quests .q-btn.ready:active { transform: scale(0.95); box-shadow: 0 2px 8px rgba(212,175,55,0.4); }
+        .pg-quests .q-btn.finished { background: rgba(0,255,136,0.1); border: 1px solid var(--green); color: var(--green); pointer-events: none;}

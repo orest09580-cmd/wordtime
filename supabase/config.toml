@@ -1,0 +1,7 @@
+# Edge Functions that Telegram (webhook) or not-yet-signed-in players call without a Supabase JWT.
+# They check Telegram's signature / webhook secret themselves.
+[functions.auth-telegram]
+verify_jwt = false
+
+[functions.telegram-pay]
+verify_jwt = false

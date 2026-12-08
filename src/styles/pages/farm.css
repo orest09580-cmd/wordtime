@@ -1,0 +1,123 @@
+/* Scoped from legacy farm.html. */
+.pg-farm {
+            --bg: #050505; --gold: #D4AF37; --gold-light: #FFD700;
+            --glass: rgba(255, 255, 255, 0.03); --glass-border: rgba(212, 175, 55, 0.2);
+            --green: #00ff88; --blue: #00bfff; --purple: #b026ff; --red: #ff4b4b;
+        }
+        .pg-farm, .pg-farm * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        .pg-farm { 
+            background-color: var(--bg); color: #fff; font-family: 'Montserrat', sans-serif; 
+            min-height: 100dvh; overflow-x: hidden; padding-bottom: 110px; 
+        }
+
+        .pg-farm main { 
+            width: 100%; max-width: 480px; margin: 0 auto; padding: 20px; 
+            opacity: 0; transform: translateY(15px); transition: 0.4s; visibility: hidden;
+        }
+        .pg-farm main.ready { opacity: 1; transform: translateY(0); visibility: visible; }
+
+        .pg-farm .bg-pattern { position: fixed; inset: 0; background-image: radial-gradient(circle at 2px 2px, rgba(176, 38, 255, 0.05) 1px, transparent 0); background-size: 32px 32px; z-index: -1; }
+
+        /* --- ШАПКА --- */
+        .pg-farm .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .pg-farm .back-btn { 
+            display: inline-flex; align-items: center; gap: 6px; 
+            background: var(--glass); border: 1px solid var(--glass-border); 
+            padding: 8px 14px; border-radius: 14px; color: #aaa; 
+            font-size: 10px; font-weight: 800; text-transform: uppercase; 
+            letter-spacing: 1px; text-decoration: none; transition: 0.3s; cursor: pointer; 
+        }
+        .pg-farm .back-btn:active { transform: scale(0.95); background: rgba(212, 175, 55, 0.1); color: #fff; border-color: var(--gold); }
+
+        .pg-farm .header-title { text-align: center; margin-bottom: 25px; }
+        .pg-farm .page-title { font-size: 24px; font-weight: 900; color: #fff; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; text-shadow: 0 0 15px rgba(255,255,255,0.1); }
+        .pg-farm .page-desc { font-size: 10px; color: var(--purple); font-weight: 800; text-transform: uppercase; letter-spacing: 2px; }
+
+        /* --- ПАНЕЛЬ СБОРА --- */
+        .pg-farm .claim-box {
+            background: linear-gradient(145deg, rgba(20,20,20,0.9), rgba(10,10,10,1));
+            border: 1px solid var(--purple); border-radius: 25px; padding: 25px;
+            text-align: center; margin-bottom: 30px; position: relative; overflow: hidden;
+            box-shadow: 0 15px 40px rgba(176, 38, 255, 0.15);
+        }
+        .pg-farm .claim-box::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(176, 38, 255, 0.1) 0%, transparent 60%);
+            animation: farm__rotateGlow 10s linear infinite; pointer-events: none;
+        }
+        @keyframes farm__rotateGlow { 100% { transform: rotate(360deg); } }
+
+        .pg-farm .claim-title { font-size: 10px; font-weight: 800; color: #888; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; position: relative; z-index: 1; }
+        .pg-farm .claim-amount { font-size: 42px; font-weight: 900; color: #fff; text-shadow: 0 0 20px rgba(176, 38, 255, 0.6); margin-bottom: 20px; font-variant-numeric: tabular-nums; position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .pg-farm .claim-amount span { color: var(--purple); font-size: 32px; }
+
+        .pg-farm .claim-btn {
+            background: linear-gradient(45deg, var(--purple), #d884ff); border: none;
+            color: #fff; font-size: 14px; font-weight: 900; padding: 16px 0; width: 100%;
+            border-radius: 16px; cursor: pointer; text-transform: uppercase; letter-spacing: 2px;
+            transition: 0.2s; box-shadow: 0 8px 25px rgba(176, 38, 255, 0.4); position: relative; z-index: 1;
+        }
+        .pg-farm .claim-btn:active { transform: scale(0.95); box-shadow: 0 4px 15px rgba(176, 38, 255, 0.4); }
+        .pg-farm .claim-btn:disabled { background: #333; color: #666; box-shadow: none; transform: none; cursor: not-allowed; }
+
+        .pg-farm .storage-bar-bg { width: 100%; height: 6px; background: rgba(0,0,0,0.5); border-radius: 10px; margin-top: 15px; position: relative; z-index: 1; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+        .pg-farm .storage-bar-fill { height: 100%; background: var(--purple); width: 0%; transition: width 1s linear; box-shadow: 0 0 10px var(--purple); }
+
+        .pg-farm .balance-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 0 5px; }
+        .pg-farm .bal-text { font-size: 11px; font-weight: 900; color: #aaa; text-transform: uppercase; letter-spacing: 1px; }
+        .pg-farm .bal-val { font-size: 16px; font-weight: 900; color: var(--blue); text-shadow: 0 0 10px rgba(0, 191, 255, 0.3); }
+
+        /* --- СПИСОК ФЕРМ --- */
+        .pg-farm .farm-grid { display: flex; flex-direction: column; gap: 15px; }
+        
+        .pg-farm .farm-card {
+            background: linear-gradient(145deg, rgba(25,25,25,0.8), rgba(10,10,10,0.95));
+            border: 1px solid var(--glass-border); border-radius: 20px; padding: 18px;
+            display: flex; align-items: center; gap: 15px; transition: 0.3s;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.4); position: relative; overflow: hidden;
+        }
+
+        /* --- БЕЙДЖ СКИДКИ --- */
+        .pg-farm .discount-badge {
+            position: absolute; top: 0; right: 0; background: var(--red); color: #fff;
+            font-size: 8px; font-weight: 900; padding: 4px 10px; border-bottom-left-radius: 12px;
+            box-shadow: 0 5px 15px rgba(255, 75, 75, 0.4); z-index: 5; letter-spacing: 1px;
+        }
+
+        .pg-farm .f-icon-wrap { width: 60px; height: 60px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; display: flex; justify-content: center; align-items: center; font-size: 32px; flex-shrink: 0; box-shadow: inset 0 0 15px rgba(0,0,0,0.5); }
+        .pg-farm .f-info { flex: 1; }
+        .pg-farm .f-name { font-size: 13px; font-weight: 900; color: #fff; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .pg-farm .f-income { font-size: 9px; font-weight: 800; color: var(--green); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .pg-farm .f-owned { font-size: 9px; color: #777; font-weight: 700; text-transform: uppercase; }
+        .pg-farm .f-owned span { color: var(--gold); font-weight: 900; }
+
+        .pg-farm .f-buy-btn {
+            background: rgba(0, 191, 255, 0.1); border: 1px solid var(--blue); color: var(--blue);
+            font-size: 11px; font-weight: 900; padding: 10px 14px; border-radius: 14px;
+            cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 85px; position: relative;
+        }
+        .pg-farm .f-buy-btn:active { transform: scale(0.95); background: var(--blue); color: #000; }
+        .pg-farm .f-buy-btn.locked { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.1); color: #666; pointer-events: none; }
+        
+        .pg-farm .btn-price { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .pg-farm .old-price { font-size: 9px; color: #888; text-decoration: line-through; font-weight: 700; opacity: 0.7; }
+        .pg-farm .new-price { font-size: 13px; font-weight: 900; display: flex; align-items: center; gap: 3px;}
+
+        .pg-farm .tier-v1 .f-icon-wrap { filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.1)); }
+        .pg-farm .tier-v2 { border-color: rgba(0, 191, 255, 0.3); } .pg-farm .tier-v2 .f-icon-wrap { filter: drop-shadow(0 0 15px rgba(0, 191, 255, 0.3)); } .pg-farm .tier-v2 .f-income { color: var(--blue); }
+        .pg-farm .tier-v3 { border-color: rgba(212, 175, 55, 0.4); } .pg-farm .tier-v3 .f-icon-wrap { filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.4)); } .pg-farm .tier-v3 .f-income { color: var(--gold); }
+        .pg-farm .tier-v4 { border-color: rgba(176, 38, 255, 0.5); background: linear-gradient(145deg, rgba(30,10,40,0.8), rgba(10,10,10,1)); } .pg-farm .tier-v4 .f-icon-wrap { filter: drop-shadow(0 0 20px rgba(176, 38, 255, 0.6)); transform: scale(1.05); } .pg-farm .tier-v4 .f-name { color: #d884ff; text-shadow: 0 0 10px rgba(176, 38, 255, 0.5); } .pg-farm .tier-v4 .f-income { color: var(--purple); }
+
+        /* --- ТАБ-БАР --- */
+        .pg-farm .tab-bar-container { position: fixed; bottom: 0; left: 0; width: 100%; height: 110px; background: linear-gradient(to top, var(--bg) 80%, transparent); display: flex; justify-content: center; align-items: flex-end; padding-bottom: 25px; z-index: 1000; pointer-events: none; }
+        .pg-farm .tab-bar { pointer-events: auto; width: 95%; max-width: 400px; height: 65px; background: rgba(15, 15, 15, 0.95); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 22px; display: flex; justify-content: space-around; align-items: center; box-shadow: 0 15px 35px rgba(0,0,0,0.8); transition: opacity 0.5s ease; }
+        .pg-farm .tab-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #555; transition: 0.3s; flex: 1; position: relative;}
+        .pg-farm .tab-icon { font-size: 20px; margin-bottom: 4px; filter: grayscale(100%) opacity(0.6); transition: 0.3s; z-index: 2;}
+        .pg-farm .tab-label { font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; z-index: 2;}
+        
+        .pg-farm .tab-item.active { color: var(--gold); transform: translateY(-4px); }
+        .pg-farm .tab-item.active .tab-icon { filter: grayscale(0%) opacity(1) drop-shadow(0 4px 6px rgba(212, 175, 55, 0.5)); transform: scale(1.15); }
+        .pg-farm .tab-item.active .tab-label { text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); }
+        .pg-farm .tab-item.active::before { content: ''; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 45px; height: 45px; background: radial-gradient(circle, rgba(212, 175, 55, 0.25) 0%, transparent 70%); border-radius: 50%; z-index: 0; animation: farm__pulseTab 2s infinite alternate; }
+        @keyframes farm__pulseTab { 0% { opacity: 0.5; transform: translateX(-50%) scale(0.9); } 100% { opacity: 1; transform: translateX(-50%) scale(1.2); } }

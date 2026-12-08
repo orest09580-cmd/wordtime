@@ -1,0 +1,34 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { HashRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { I18nProvider } from './lib/i18n';
+import { AuthProvider, AuthGate } from './app/Auth';
+import { Toaster } from './components/Toaster';
+import { AppRoutes } from './app/Routes';
+import './styles/global.css';
+
+// Each legacy page's styles are scoped to `.pg-<name>`, so they can all be loaded at once.
+const pageStyles = import.meta.glob('./styles/pages/*.css', { eager: true });
+void pageStyles;
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, staleTime: 15_000, refetchOnWindowFocus: false } },
+});
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <I18nProvider>
+        <AuthProvider>
+          <HashRouter>
+            <AuthGate>
+              <AppRoutes />
+            </AuthGate>
+          </HashRouter>
+          <Toaster />
+        </AuthProvider>
+      </I18nProvider>
+    </QueryClientProvider>
+  </StrictMode>,
+);

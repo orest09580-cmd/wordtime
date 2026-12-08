@@ -1,0 +1,88 @@
+/* Scoped from legacy settings.html. */
+.pg-settings {
+            --bg: #050505; --gold: #D4AF37; --gold-light: #FFD700;
+            --glass: rgba(255, 255, 255, 0.03); --glass-border: rgba(212, 175, 55, 0.2);
+            --red: #ff4b4b; --green: #00ff88; --blue: #00bfff; --purple: #b026ff;
+        }
+        .pg-settings, .pg-settings * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        
+        .pg-settings { 
+            background-color: var(--bg); color: #fff; font-family: 'Montserrat', sans-serif; 
+            min-height: 100dvh; margin: 0; padding-bottom: 110px; overflow-x: hidden; 
+        }
+
+        .pg-settings .bg-pattern { position: fixed; inset: 0; background-image: radial-gradient(circle at 2px 2px, rgba(212, 175, 55, 0.05) 1px, transparent 0); background-size: 32px 32px; z-index: -1; }
+        
+        .pg-settings main { width: 100%; max-width: 480px; margin: 0 auto; padding: 20px; opacity: 0; transform: translateY(15px); transition: 0.4s; }
+        .pg-settings main.ready { opacity: 1; transform: translateY(0); }
+
+        .pg-settings .brand-header { text-align: center; margin-top: 10px; margin-bottom: 25px; }
+        .pg-settings .brand-logo { font-size: 24px; font-weight: 900; background: linear-gradient(45deg, #BF953F, #FCF6BA, #AA771C); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; letter-spacing: 2px;}
+
+        .pg-settings .settings-container { display: flex; flex-direction: column; gap: 15px; }
+        
+        /* --- БЛОК НАСТРОЕК (КОМПАКТНЫЙ) --- */
+        .pg-settings .settings-group { background: linear-gradient(145deg, rgba(20,20,20,0.8), rgba(10,10,10,0.9)); border: 1px solid var(--glass-border); border-radius: 20px; padding: 18px; backdrop-filter: blur(10px); position: relative; box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+        .pg-settings .group-label { font-size: 9px; font-weight: 900; color: #888; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; display: block; }
+
+        /* --- ПОЛЯ ВВОДА И КНОПКИ --- */
+        .pg-settings .input-wrapper { display: flex; flex-direction: column; gap: 8px; }
+        .pg-settings .input-row { display: flex; gap: 8px; flex-wrap: wrap; }
+        .pg-settings .styled-input { 
+            flex: 1 1 140px; min-width: 0; background: rgba(0,0,0,0.6); border: 1px solid var(--glass-border); 
+            border-radius: 12px; color: #fff; padding: 12px 15px; font-size: 13px; 
+            font-family: 'Montserrat', sans-serif; outline: none; transition: 0.3s; font-weight: 700;
+        }
+        .pg-settings .styled-input:focus { border-color: var(--gold); box-shadow: 0 0 15px rgba(212, 175, 55, 0.2); }
+        .pg-settings .styled-input[readonly] { color: var(--blue); border-color: rgba(0, 191, 255, 0.3); background: rgba(0, 191, 255, 0.05); font-size: 11px; }
+
+        .pg-settings .save-btn { 
+            flex: 0 0 auto; background: linear-gradient(45deg, var(--gold), var(--gold-light)); color: #000; 
+            border: none; border-radius: 12px; padding: 0 20px; font-weight: 900; font-size: 10px; 
+            cursor: pointer; text-transform: uppercase; transition: 0.2s; letter-spacing: 1px; min-width: 90px;
+            display: flex; justify-content: center; align-items: center; text-align: center; box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+        }
+        .pg-settings .save-btn:active { transform: scale(0.95); box-shadow: 0 2px 8px rgba(212, 175, 55, 0.3); }
+        .pg-settings .input-hint { font-size: 8px; color: #666; text-transform: uppercase; letter-spacing: 1px; line-height: 1.4; margin-top: 4px; }
+
+        /* --- РЕФЕРАЛЬНАЯ КАРТОЧКА --- */
+        .pg-settings .ref-card { background: linear-gradient(145deg, rgba(0, 191, 255, 0.1), rgba(0, 191, 255, 0.02)); border: 1px solid rgba(0, 191, 255, 0.3); border-radius: 20px; padding: 18px; box-shadow: 0 10px 25px rgba(0, 191, 255, 0.1); }
+        .pg-settings .ref-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .pg-settings .ref-title { font-size: 12px; font-weight: 900; color: var(--blue); text-transform: uppercase; letter-spacing: 1px; }
+        .pg-settings .ref-reward { background: rgba(0, 191, 255, 0.2); padding: 4px 10px; border-radius: 10px; font-size: 10px; font-weight: 900; color: #fff; }
+        
+        .pg-settings .ref-stats { display: flex; justify-content: space-between; background: rgba(0,0,0,0.4); border-radius: 12px; padding: 12px 15px; margin-bottom: 15px; border: 1px solid rgba(0, 191, 255, 0.1); }
+        .pg-settings .r-stat { display: flex; flex-direction: column; gap: 4px; }
+        .pg-settings .r-stat span { font-size: 8px; color: #888; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        .pg-settings .r-stat strong { font-size: 16px; font-weight: 900; color: #fff; }
+        .pg-settings .r-stat strong.earned { color: var(--gold-light); }
+
+        /* --- КОМПАКТНЫЙ ЯЗЫК --- */
+        .pg-settings .lang-toggle-wrapper { display: flex; gap: 10px; }
+        .pg-settings .lang-btn { 
+            flex: 1; background: rgba(0,0,0,0.5); border: 1px solid var(--glass-border); 
+            border-radius: 12px; color: #888; padding: 12px 0; font-size: 11px; 
+            font-weight: 900; cursor: pointer; transition: 0.2s; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .pg-settings .lang-btn.active { background: rgba(212, 175, 55, 0.15); border-color: var(--gold); color: var(--gold); box-shadow: inset 0 0 15px rgba(212, 175, 55, 0.1); }
+
+        /* --- ВЫХОД --- */
+        .pg-settings .logout-btn { 
+            margin-top: 5px; background: rgba(255, 75, 75, 0.05); border: 1px solid rgba(255, 75, 75, 0.3); 
+            color: var(--red); width: 100%; padding: 16px; border-radius: 16px; 
+            font-weight: 900; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: 0.2s;
+        }
+        .pg-settings .logout-btn:active { background: rgba(255, 75, 75, 0.15); transform: scale(0.97); }
+
+        /* --- ТАБ-БАР --- */
+        .pg-settings .tab-bar-container { position: fixed; bottom: 0; left: 0; width: 100%; height: 110px; background: linear-gradient(to top, var(--bg) 80%, transparent); display: flex; justify-content: center; align-items: flex-end; padding-bottom: 25px; z-index: 1000; pointer-events: none; }
+        .pg-settings .tab-bar { pointer-events: auto; width: 95%; max-width: 400px; height: 65px; background: rgba(15, 15, 15, 0.95); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 22px; display: flex; justify-content: space-around; align-items: center; box-shadow: 0 15px 35px rgba(0,0,0,0.8); transition: opacity 0.5s ease; }
+        .pg-settings .tab-bar.ready { opacity: 1; }
+        .pg-settings .tab-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #555; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); flex: 1; position: relative; }
+        .pg-settings .tab-icon { font-size: 20px; margin-bottom: 4px; transition: 0.3s; filter: grayscale(100%) opacity(0.6); transform: scale(0.9); z-index: 2; }
+        .pg-settings .tab-label { font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; z-index: 2;}
+        .pg-settings .tab-item.active { color: var(--gold); transform: translateY(-4px); }
+        .pg-settings .tab-item.active .tab-icon { filter: grayscale(0%) opacity(1) drop-shadow(0 4px 6px rgba(212, 175, 55, 0.5)); transform: scale(1.15); }
+        .pg-settings .tab-item.active .tab-label { text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); }
+        .pg-settings .tab-item.active::before { content: ''; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 45px; height: 45px; background: radial-gradient(circle, rgba(212, 175, 55, 0.25) 0%, transparent 70%); border-radius: 50%; z-index: 0; animation: settings__pulseTab 2s infinite alternate; }
+        @keyframes settings__pulseTab { 0% { opacity: 0.5; transform: translateX(-50%) scale(0.9); } 100% { opacity: 1; transform: translateX(-50%) scale(1.2); } }

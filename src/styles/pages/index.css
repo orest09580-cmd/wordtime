@@ -1,0 +1,100 @@
+/* Scoped from legacy index.html. */
+.pg-index {
+            --bg: #030303; /* Глубокий OLED черный */
+            --gold: #D4AF37;
+            --gold-light: #FFDF73;
+            --glass: rgba(20, 20, 20, 0.6);
+            --border: rgba(255, 255, 255, 0.05);
+        }
+
+        .pg-index, .pg-index * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+        .pg-index { background-color: var(--bg); color: #fff; font-family: 'Montserrat', sans-serif; height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 20px; }
+
+        .pg-index .bg-pattern { position: fixed; inset: 0; background-image: radial-gradient(circle at 2px 2px, rgba(255, 255, 255, 0.03) 1px, transparent 0); background-size: 32px 32px; z-index: -1; }
+
+        /* --- КИНЕМАТОГРАФИЧНЫЙ ЭКРАН ЗАГРУЗКИ --- */
+        .pg-index #loading-screen {
+            position: fixed; inset: 0; 
+            background: #000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 9999; 
+            transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), visibility 0.8s, transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        /* Плавный наезд камеры при исчезновении */
+        .pg-index #loading-screen.hidden { opacity: 0; visibility: hidden; transform: scale(1.05); pointer-events: none; }
+
+        /* Мягкий свет сверху */
+        .pg-index .cinematic-flare {
+            position: absolute; top: -30%; left: 50%; transform: translateX(-50%);
+            width: 150vw; height: 100vw; max-width: 800px;
+            background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.12) 0%, transparent 60%);
+            pointer-events: none; z-index: 0;
+        }
+
+        /* Премиальный логотип */
+        .pg-index .brand-logo-large {
+            position: relative; z-index: 1;
+            font-size: 32px; font-weight: 300; 
+            color: #fff; letter-spacing: 12px; text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(255,255,255,0.1);
+            margin-right: -12px; /* Компенсация letter-spacing для центровки */
+            opacity: 0; animation: index__fadeUpIn 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards 0.2s;
+        }
+        .pg-index .brand-logo-large b { font-weight: 900; color: var(--gold); text-shadow: 0 0 20px rgba(212, 175, 55, 0.3); }
+
+        /* Изящная линия загрузки */
+        .pg-index .premium-loader-container {
+            position: relative; z-index: 1;
+            width: 180px; height: 2px; background: rgba(255,255,255,0.1); 
+            margin-top: 40px; border-radius: 2px; overflow: hidden;
+            opacity: 0; animation: index__fadeUpIn 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards 0.4s;
+        }
+        
+        .pg-index .premium-loader-bar {
+            width: 0%; height: 100%; 
+            background: var(--gold); 
+            box-shadow: 0 0 10px var(--gold-light); 
+            transition: width 0.3s ease-out;
+        }
+
+        .pg-index .loader-status {
+            position: relative; z-index: 1;
+            margin-top: 15px; font-size: 9px; color: #666; font-weight: 600;
+            letter-spacing: 4px; text-transform: uppercase;
+            opacity: 0; animation: index__fadeUpIn 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards 0.6s, index__pulseText 2s infinite alternate 1.6s;
+        }
+
+        @keyframes index__fadeUpIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes index__pulseText { 0% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        /* --- КАРТОЧКА АВТОРИЗАЦИИ (РУЧНОЙ ВХОД) --- */
+        .pg-index .auth-card { 
+            display: none; 
+            background: var(--glass); 
+            padding: 40px 30px; border-radius: 28px; border: 1px solid var(--border); 
+            width: 100%; max-width: 340px; text-align: center; 
+            backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.8), inset 0 0 20px rgba(255,255,255,0.02);
+            position: relative; animation: index__fadeInUI 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        @keyframes index__fadeInUI { from { opacity: 0; transform: translateY(20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        .pg-index .brand-logo-small { font-size: 24px; font-weight: 300; color: #fff; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 2px; }
+        .pg-index .brand-logo-small b { font-weight: 900; color: var(--gold); }
+        .pg-index .brand-tagline { font-size: 8px; color: #555; font-weight: 700; letter-spacing: 6px; text-transform: uppercase; margin-bottom: 40px; }
+
+        .pg-index input { width: 100%; padding: 18px 20px; margin: 8px 0; border-radius: 16px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.06); color: #fff; outline: none; font-family: 'Montserrat', sans-serif; font-size: 13px; transition: 0.3s; font-weight: 600; letter-spacing: 1px; }
+        .pg-index input::placeholder { color: #555; font-weight: 500; }
+        .pg-index input:focus { border-color: rgba(212, 175, 55, 0.5); background: rgba(0,0,0,0.6); box-shadow: 0 0 15px rgba(212, 175, 55, 0.1); }
+
+        .pg-index .btn-gold { width: 100%; padding: 18px; margin-top: 25px; border-radius: 16px; background: #fff; color: #000; font-weight: 900; font-size: 11px; border: none; cursor: pointer; text-transform: uppercase; letter-spacing: 3px; transition: 0.2s; box-shadow: 0 10px 20px rgba(255, 255, 255, 0.1); }
+        .pg-index .btn-gold:active { transform: scale(0.96); box-shadow: 0 5px 10px rgba(255, 255, 255, 0.1); }
+        .pg-index .auth-toggle { margin-top: 25px; font-size: 9px; color: #777; cursor: pointer; text-transform: uppercase; font-weight: 800; letter-spacing: 2px; transition: 0.2s; }
+        .pg-index .auth-toggle:active { color: #fff; }
+
+        .pg-index .lang-selector { display: none; margin: 20px 0 10px 0; }
+        .pg-index .lang-selector p { font-size: 9px; color: #666; text-transform: uppercase; margin-bottom: 12px; font-weight: 800; letter-spacing: 1px; }
+        .pg-index .lang-row { display: flex; gap: 10px; justify-content: center; }
+        .pg-index .lang-btn { flex: 1; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.06); color: #666; padding: 14px; border-radius: 14px; cursor: pointer; font-weight: 900; font-size: 11px; transition: 0.2s; text-transform: uppercase; letter-spacing: 1px; }
+        .pg-index .lang-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(212, 175, 55, 0.05); }

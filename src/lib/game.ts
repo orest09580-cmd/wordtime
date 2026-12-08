@@ -1,0 +1,194 @@
+// Player state, typed RPC calls and shared game helpers.
+import { useCallback, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase, rpc, GameError } from './supabase';
+import { useI18n } from './i18n';
+import { toast } from './toast';
+
+export interface Player {
+  id: string;
+  tg_id: number | null;
+  username: string;
+  display_name: string | null;
+  photo_url: string | null;
+  role: 'player' | 'admin';
+  title: 'VIP' | 'LEGEND' | null;
+  ui_lang: string;
+  native_lang: string;
+  target_lang: string;
+  coins: number;
+  sparks: number;
+  exp: number;
+  level: number;
+  wp_exp: number;
+  wp_vip: boolean;
+  wp_claimed_free: number[];
+  wp_claimed_vip: number[];
+  streak: number;
+  streak_freeze: number;
+  last_played_date: string | null;
+  boost_exp_until: string | null;
+  boost_sparks_until: string | null;
+  cases: { normal: number; stylish: number; premium: number };
+  farms: { v1: number; v2: number; v3: number; v4: number };
+  last_farm_claim: string;
+  sparks_farmed: number;
+  calendar_month: string;
+  calendar_claimed: number[];
+  claimed_quests: Record<string, number>;
+  stats: Record<string, number | boolean | undefined>;
+  event_state: Record<string, number>;
+  starter_bought: boolean;
+  referrals_count: number;
+  legacy_username: string | null;
+  username_changed_at: string | null;
+  created_at: string;
+}
+
+export type Mode = 'pairs' | 'rush' | 'echo' | 'tf' | 'ninja' | 'tower' | 'brain';
+
+export interface Progress { mode: Mode; target_lang: string; level: number; best: number; progress: number }
+
+export interface WordItem {
+  item_id: string;
+  lesson: number;
+  kind: 'word' | 'phrase';
+  emoji: string | null;
+  target: string;
+  native: string;
+  alt: string[];
+  note: string | null;
+}
+
+export const expToNext = (level: number) => Math.max(level, 1) * 10;
+
+export function wpLevelInfo(wpExp: number) {
+  const req = (l: number) => (l < 10 ? 100 : l < 20 ? 200 : 300);
+  let lvl = 1;
+  let rest = wpExp;
+  while (lvl < 30 && rest >= req(lvl)) { rest -= req(lvl); lvl++; }
+  return { level: lvl, inLevel: lvl >= 30 ? req(30) : rest, need: req(lvl) };
+}
+
+export function usePlayer() {
+  return useQuery({
+    queryKey: ['player'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('players').select('*').single();
+      if (error) throw error;
+      return data as unknown as Player;
+    },
+  });
+}
+
+export function useProgress() {
+  const { data: player } = usePlayer();
+  return useQuery({
+    queryKey: ['progress', player?.target_lang],
+    enabled: !!player,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('player_progress').select('*').eq('target_lang', player!.target_lang);
+      if (error) throw error;
+      return (data ?? []) as unknown as Progress[];
+    },
+  });
+}
+
+export function useModeLevel(mode: Mode) {
+  const { data } = useProgress();
+  return data?.find((p) => p.mode === mode)?.level ?? 1;
+}
+
+export function useLanguageLocale() {
+  const { data: player } = usePlayer();
+  const { languages } = useI18n();
+  const target = languages.find((l) => l.code === player?.target_lang);
+  return target?.tts_locale ?? 'en-US';
+}
+
+export async function fetchWords(from: number, to?: number): Promise<WordItem[]> {
+  const { data, error } = await supabase.rpc('lesson_words' as never, { p_from: from, p_to: to ?? from } as never);
+  if (error) throw new GameError(error.message);
+  return (data ?? []) as unknown as WordItem[];
+}
+
+export function useWords(from: number | undefined, to?: number) {
+  const { data: player } = usePlayer();
+  return useQuery({
+    queryKey: ['words', player?.target_lang, player?.native_lang, from, to],
+    enabled: !!player && !!from,
+    queryFn: () => fetchWords(from!, to),
+    staleTime: Infinity,
+  });
+}
+
+export interface ActionResult { player?: Player; [k: string]: unknown }
+
+/** Runs a game RPC, puts the returned player into the cache and shows a translated error on failure. */
+export function useAction() {
+  const qc = useQueryClient();
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+
+  const run = useCallback(
+    async <R extends ActionResult = ActionResult>(fn: string, args: Record<string, unknown> = {}, opts: { silent?: boolean } = {}) => {
+      setBusy(true);
+      try {
+        const res = await rpc<R>(fn, args);
+        if (res && typeof res === 'object' && 'player' in res && res.player) {
+          qc.setQueryData(['player'], (old: Player | undefined) => ({ ...(old ?? {}), ...res.player }) as Player);
+        }
+        if (fn.startsWith('finish_') || fn === 'set_languages' || fn === 'import_local_progress') {
+          qc.invalidateQueries({ queryKey: ['progress'] });
+        }
+        return res;
+      } catch (e) {
+        const code = e instanceof GameError ? e.code : 'SERVER';
+        if (!opts.silent) toast(t(`err_${code.toLowerCase()}`, ERRORS[code] ?? ERRORS.SERVER), 'error');
+        throw e;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [qc, t],
+  );
+  return { run, busy };
+}
+
+/** Russian fallbacks for server error codes (translations live in ui_strings as err_<code>). */
+export const ERRORS: Record<string, string> = {
+  SERVER: 'Ошибка сети. Попробуй ещё раз',
+  NOT_AUTHENTICATED: 'Нужно войти через Telegram',
+  NOT_ENOUGH_COINS: 'Не хватает TIME',
+  NOT_ENOUGH_SPARKS: 'Не хватает искр',
+  NOT_ENOUGH_EXP: 'Не хватает опыта',
+  NOT_ENOUGH_PULSE: 'Не хватает пульса',
+  ALREADY_CLAIMED: 'Награда уже получена',
+  ALREADY_OWNED: 'Уже куплено',
+  ALREADY_VIP: 'VIP уже активен',
+  NO_CASES: 'Нет кейсов этого типа',
+  NO_VIP: 'Нужен VIP',
+  NOTHING_TO_CLAIM: 'Пока нечего собирать',
+  NOT_DONE: 'Условия ещё не выполнены',
+  PREVIOUS_STAGE: 'Сначала забери предыдущий этап',
+  NOT_FOUND: 'Код не найден',
+  LIMIT: 'Лимит исчерпан',
+  USED: 'Уже использован',
+  BAD_NAME: 'Только A-Z и цифры (4-16)',
+  NAME_TAKEN: 'Имя занято',
+  COOLDOWN: 'Ник можно менять раз в 24 ч',
+  TOO_FAST: 'Слишком быстро',
+  LEVEL_MISMATCH: 'Прогресс обновился, перезагружаю',
+  LEVEL_REQUIRED: 'Нужен более высокий уровень',
+  MAX_LEVEL: 'Максимальный уровень',
+  SAME_LANG: 'Родной и изучаемый язык должны отличаться',
+};
+
+export const isBoostActive = (until: string | null | undefined) => !!until && new Date(until).getTime() > Date.now();
+
+/** Current level in a mode for the player's target language; `ready` is false until progress has loaded. */
+export function useModeProgress(mode: Mode) {
+  const q = useProgress();
+  const row = q.data?.find((p) => p.mode === mode);
+  return { level: row?.level ?? 1, best: row?.best ?? 0, ready: q.isSuccess };
+}

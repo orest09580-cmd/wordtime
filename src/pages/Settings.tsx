@@ -1,0 +1,275 @@
+import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Page } from '../components/Page';
+import { useI18n } from '../lib/i18n';
+import { useAction, usePlayer } from '../lib/game';
+import { supabase } from '../lib/supabase';
+import { BOT_APP_URL, haptic, tg } from '../lib/telegram';
+import { toast } from '../lib/toast';
+
+const INTERFACE_LANGS = ['ru', 'uk'];
+
+type BtnState = { text: string; kind: 'ok' | 'err' } | null;
+
+/** Temporarily replaces a button's label with a success or error message, like the old site did. */
+function useFlash() {
+  const [state, setState] = useState<BtnState>(null);
+  const flash = (text: string, kind: 'ok' | 'err', ms = 2000) => {
+    setState({ text, kind });
+    setTimeout(() => setState(null), ms);
+  };
+  const style = (base?: React.CSSProperties): React.CSSProperties | undefined =>
+    state ? { ...base, background: state.kind === 'ok' ? 'var(--green)' : 'var(--red)', color: state.kind === 'ok' ? '#000' : '#fff' } : base;
+  return { state, flash, style };
+}
+
+export default function Settings() {
+  const { t, lang, setLang, languages } = useI18n();
+  const { data: p } = usePlayer();
+  const { run, busy } = useAction();
+  const qc = useQueryClient();
+
+  const [name, setName] = useState('');
+  const [promo, setPromo] = useState('');
+  const [legacyUser, setLegacyUser] = useState('');
+  const [legacyPass, setLegacyPass] = useState('');
+  const [linking, setLinking] = useState(false);
+  const copyBtn = useFlash();
+  const promoBtn = useFlash();
+  const nameBtn = useFlash();
+
+  useEffect(() => { if (p) setName(p.username); }, [p?.username]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const refLink = p?.tg_id ? `${BOT_APP_URL}?startapp=r${p.tg_id}` : BOT_APP_URL;
+  const uiLangs = languages.filter((l) => l.is_ui);
+  // Interface texts exist for Russian and Ukrainian so far.
+  const interfaceLangs = uiLangs.filter((l) => INTERFACE_LANGS.includes(l.code));
+  const targetLangs = languages.filter((l) => l.is_target);
+
+  function copyRef() {
+    void navigator.clipboard?.writeText(refLink);
+    haptic.success();
+    copyBtn.flash(t('settings_copied', 'СКОПИРОВАНО!'), 'ok');
+  }
+
+  function shareRef() {
+    const text = t('ref_share_text', 'Учи английский и норвежский играя — WordTime!');
+    tg?.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent(text)}`);
+  }
+
+  async function applyPromo() {
+    const code = promo.trim().toUpperCase();
+    if (!code || busy) return;
+    haptic.tap();
+    try {
+      const res = await run<{ rewardType: string; amount: number }>('redeem_promo', { p_code: code }, { silent: true });
+      setPromo('');
+      haptic.success();
+      promoBtn.flash(`+${res.amount} ${res.rewardType.toUpperCase()}!`, 'ok', 3000);
+    } catch (e) {
+      haptic.error();
+      const code = (e as { code?: string }).code ?? 'SERVER';
+      const msg: Record<string, [string, string]> = {
+        NOT_FOUND: ['promo_not_found', 'КОД НЕ НАЙДЕН'],
+        LIMIT: ['promo_limit', 'ЛИМИТ ИСЧЕРПАН'],
+        USED: ['promo_used', 'УЖЕ ИСПОЛЬЗОВАН'],
+      };
+      const [k, fb] = msg[code] ?? ['msg_error', 'ОШИБКА'];
+      promoBtn.flash(t(k, fb), 'err');
+    }
+  }
+
+  async function saveName() {
+    const n = name.trim();
+    if (!p || !n || n.toLowerCase() === p.username.toLowerCase() || busy) return;
+    if (!/^[A-Za-z0-9_]{4,16}$/.test(n)) { haptic.error(); nameBtn.flash(t('msg_only_eng', 'ТОЛЬКО A-Z (4-16)'), 'err'); return; }
+    haptic.tap();
+    try {
+      await run('set_username', { p_name: n }, { silent: true });
+      haptic.success();
+      nameBtn.flash(t('msg_ok', 'ОК!'), 'ok', 1500);
+    } catch (e) {
+      haptic.error();
+      const code = (e as { code?: string }).code ?? 'SERVER';
+      if (code === 'COOLDOWN' && p.username_changed_at) {
+        const left = Math.ceil((new Date(p.username_changed_at).getTime() + 86_400_000 - Date.now()) / 3_600_000);
+        nameBtn.flash(`${t('msg_wait_hours', 'ЖДИТЕ')} ${left} ${t('msg_hours_short', 'Ч.')}`, 'err');
+      } else {
+        const map: Record<string, [string, string]> = {
+          NAME_TAKEN: ['msg_name_taken', 'ИМЯ ЗАНЯТО'],
+          NOT_ENOUGH_COINS: ['msg_no_coins', 'МАЛО ⏳'],
+          BAD_NAME: ['msg_only_eng', 'ТОЛЬКО A-Z (4-16)'],
+        };
+        const [k, fb] = map[code] ?? ['msg_error', 'ОШИБКА'];
+        nameBtn.flash(t(k, fb), 'err');
+      }
+    }
+  }
+
+  async function changeLang(kind: 'ui' | 'native' | 'target', code: string) {
+    haptic.tap();
+    if (kind === 'ui') setLang(code);
+    const args = kind === 'ui' ? { p_ui: code } : kind === 'native' ? { p_native: code } : { p_target: code };
+    try {
+      await run('set_languages', args);
+      if (kind !== 'ui') qc.invalidateQueries({ queryKey: ['words'] });
+    } catch { /* toast shown */ }
+  }
+
+  async function linkLegacy() {
+    if (!tg?.initData || !legacyUser.trim() || !legacyPass || linking) return;
+    setLinking(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('auth-telegram', {
+        body: { initData: tg.initData, action: 'link_legacy', username: legacyUser.trim(), password: legacyPass },
+      });
+      let code: string | undefined = data?.error;
+      if (error) {
+        const ctx = (error as { context?: Response }).context;
+        code = ctx ? (await ctx.json().catch(() => ({})))?.error : 'SERVER';
+      }
+      if (code) {
+        haptic.error();
+        const map: Record<string, string> = {
+          BAD_CREDENTIALS: t('link_bad_credentials', 'Неверный логин или пароль'),
+          HAS_TELEGRAM: t('link_has_telegram', 'Этот аккаунт уже привязан к Telegram'),
+          ALREADY_LINKED: t('link_already', 'Старый аккаунт уже привязан'),
+          TOO_MANY_TRIES: t('link_too_many', 'Слишком много попыток. Попробуй через час'),
+        };
+        toast(map[code] ?? t('err_server', 'Ошибка сети. Попробуй ещё раз'), 'error');
+        return;
+      }
+      haptic.success();
+      toast(t('link_done', 'Готово! Прогресс старого аккаунта перенесён'));
+      setLegacyPass('');
+      qc.invalidateQueries();
+    } finally {
+      setLinking(false);
+    }
+  }
+
+  return (
+    <Page name="settings" tab="settings">
+      <main id="main-content" className="ready">
+        <div className="brand-header">
+          <h1 className="brand-logo">{t('tab_settings', 'НАСТРОЙКИ')}</h1>
+        </div>
+
+        <div className="settings-container">
+          <div className="ref-card">
+            <div className="ref-header">
+              <span className="ref-title">{t('settings_ref_label', 'ПРИГЛАСИ ДРУГА')}</span>
+              <span className="ref-reward">+200 ⏳</span>
+            </div>
+            <div className="ref-stats">
+              <div className="r-stat">
+                <span>{t('ref_stat_invited', 'ПРИГЛАШЕНО:')}</span>
+                <strong>{p?.referrals_count ?? 0}</strong>
+              </div>
+              <div className="r-stat" style={{ alignItems: 'flex-end' }}>
+                <span>{t('ref_stat_earned', 'ЗАРАБОТАНО:')}</span>
+                <strong className="earned">{(p?.referrals_count ?? 0) * 200} ⏳</strong>
+              </div>
+            </div>
+            <div className="input-wrapper">
+              <div className="input-row">
+                <input type="text" className="styled-input" readOnly value={refLink} onFocus={(e) => e.currentTarget.select()} />
+                <button className="save-btn" style={copyBtn.style({ background: 'linear-gradient(45deg, var(--blue), #00ffcc)' })} onClick={copyRef}>
+                  {copyBtn.state?.text ?? t('settings_copy_btn', 'КОПИЯ')}
+                </button>
+              </div>
+              {tg && (
+                <button className="save-btn wt-share-btn" onClick={shareRef}>{t('settings_share_btn', 'ОТПРАВИТЬ ДРУГУ')}</button>
+              )}
+              <div className="input-hint">{t('settings_ref_hint', 'Отправь ссылку другу и получи 200 TIME за его регистрацию!')}</div>
+            </div>
+          </div>
+
+          <div className="settings-group">
+            <span className="group-label">{t('settings_target_label', 'ИЗУЧАЮ ЯЗЫК')}</span>
+            <div className="lang-toggle-wrapper">
+              {targetLangs.map((l) => (
+                <button key={l.code} className={`lang-btn${p?.target_lang === l.code ? ' active' : ''}`} disabled={busy} onClick={() => changeLang('target', l.code)}>
+                  {l.flag} {l.native_name.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            <div className="input-hint">{t('settings_target_hint', 'Прогресс по каждому языку хранится отдельно.')}</div>
+          </div>
+
+          <div className="settings-group">
+            <span className="group-label">{t('settings_native_label', 'ПЕРЕВОД СЛОВ НА')}</span>
+            <div className="lang-toggle-wrapper wt-wrap">
+              {uiLangs.filter((l) => l.code !== p?.target_lang).map((l) => (
+                <button key={l.code} className={`lang-btn${p?.native_lang === l.code ? ' active' : ''}`} disabled={busy} onClick={() => changeLang('native', l.code)}>
+                  {l.native_name.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="settings-group">
+            <span className="group-label">{t('settings_promo_label', 'ПРОМОКОД')}</span>
+            <div className="input-wrapper">
+              <div className="input-row">
+                <input
+                  type="text" className="styled-input" placeholder={t('promo_placeholder', 'Введите код...')}
+                  style={{ textTransform: 'uppercase' }} value={promo} onChange={(e) => setPromo(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && applyPromo()}
+                />
+                <button className="save-btn" style={promoBtn.style()} disabled={busy || !!promoBtn.state} onClick={applyPromo}>
+                  {promoBtn.state?.text ?? (busy ? '...' : t('settings_apply_btn', 'ВВОД'))}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="settings-group">
+            <span className="group-label">{t('settings_name_label', 'ИГРОВОЕ ИМЯ')}</span>
+            <div className="input-wrapper">
+              <div className="input-row">
+                <input
+                  type="text" className="styled-input" placeholder={t('name_placeholder', 'Имя...')} maxLength={16}
+                  value={name} onChange={(e) => setName(e.target.value)}
+                />
+                <button className="save-btn" style={nameBtn.style()} disabled={busy || !!nameBtn.state} onClick={saveName}>
+                  {nameBtn.state?.text ?? t('settings_save_btn_paid', 'СМЕНИТЬ (50 ⏳)')}
+                </button>
+              </div>
+              <div className="input-hint">{t('settings_name_hint_paid', 'Цена: 50 ⏳. От 4 до 16 символов (A-Z, 0-9). Изменить можно раз в 24 часа.')}</div>
+            </div>
+          </div>
+
+          <div className="settings-group">
+            <span className="group-label">{t('settings_lang_label', 'ЯЗЫК ИНТЕРФЕЙСА')}</span>
+            <div className="lang-toggle-wrapper wt-wrap">
+              {interfaceLangs.map((l) => (
+                <button key={l.code} className={`lang-btn${lang === l.code ? ' active' : ''}`} onClick={() => changeLang('ui', l.code)}>
+                  {l.native_name.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {p && !p.legacy_username && tg?.initData && (
+            <div className="settings-group">
+              <span className="group-label">{t('link_label', 'СТАРЫЙ АККАУНТ (ЛОГИН/ПАРОЛЬ)')}</span>
+              <div className="input-wrapper">
+                <input type="text" className="styled-input wt-mb" placeholder={t('link_user_ph', 'Старый логин')} autoComplete="username"
+                  value={legacyUser} onChange={(e) => setLegacyUser(e.target.value)} />
+                <div className="input-row">
+                  <input type="password" className="styled-input" placeholder={t('link_pass_ph', 'Пароль')} autoComplete="current-password"
+                    value={legacyPass} onChange={(e) => setLegacyPass(e.target.value)} />
+                  <button className="save-btn" disabled={linking} onClick={linkLegacy}>{linking ? '...' : t('link_btn', 'ПРИВЯЗАТЬ')}</button>
+                </div>
+                <div className="input-hint">
+                  {t('link_hint', 'Если раньше играл по логину и паролю — введи их один раз, и прогресс старого аккаунта заменит текущий.')}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+    </Page>
+  );
+}
