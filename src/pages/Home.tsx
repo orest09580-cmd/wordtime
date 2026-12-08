@@ -5,9 +5,9 @@ import { Page } from '../components/Page';
 import { IconChevron } from '../components/Icons';
 import { T, useI18n } from '../lib/i18n';
 import { supabase, rpc } from '../lib/supabase';
-import { usePlayer, useProgress, wpClaimable, wpLevelInfo } from '../lib/game';
-import { cap, fmt } from '../lib/format';
-import { ModeGrid, recommendedMode, useStartMode } from './Mode';
+import { usePlayer, wpClaimable, wpLevelInfo } from '../lib/game';
+import { fmt } from '../lib/format';
+import { ModeGrid } from './Mode';
 import { askWriteAccess } from '../lib/notify';
 import { haptic, tg } from '../lib/telegram';
 import { StoryCard } from '../story/StoryCard';
@@ -56,8 +56,6 @@ export default function Home() {
   const { data: me } = usePlayer();
   const wp = wpLevelInfo(me?.wp_exp ?? 0);
   const wpReady = wpClaimable(me);
-  const progress = useProgress();
-  const start = useStartMode();
   const timeAgo = useTimeAgo();
   const { run } = useAction();
 
@@ -96,8 +94,6 @@ export default function Home() {
   }, [qc]);
 
   const streak = me ? liveStreak(me.streak, me.last_played_date) : 0;
-  const next = recommendedMode(me);
-  const nextLvl = progress.data?.find((p) => p.mode === next.progress)?.level;
   const target = languages.find((l) => l.code === me?.target_lang);
 
 
@@ -121,14 +117,6 @@ export default function Home() {
           <button onClick={() => { haptic.tap(); navigate('/quests'); }}><span>🎯</span>{t('home_quests', 'Задания')}</button>
           <button onClick={() => { haptic.tap(); navigate('/cases'); }}><span>📦</span>{t('home_parcels', 'Посылки')}</button>
         </div>
-
-        <button className="wt-btn green big block home-play" onClick={() => start(next)}>
-          <span className="home-play-ico">▶</span>
-          <span className="home-play-text">
-            <span>{t('btn_play_v2', 'Играть')}</span>
-            <small>{cap(t(`${next.key}_title`, next.title))}{nextLvl ? ` · ${t('mode_your_lvl', 'Уровень {lvl}', { lvl: nextLvl })}` : ''}</small>
-          </span>
-        </button>
 
         <h2 className="wt-section-title">
           {t('home_games', 'Игры')}

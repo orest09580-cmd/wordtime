@@ -16,13 +16,6 @@
 .pg-main .home-level-title { font-size: 17px; font-weight: 900; }
 .pg-main .home-level-sub { font-size: 13px; font-weight: 700; color: var(--muted); }
 
-.pg-main .home-play { justify-content: flex-start; padding: 0 22px; gap: 14px; min-height: 72px; }
-.pg-main .home-play-ico {
-  width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); display: grid; place-items: center; font-size: 16px;
-}
-.pg-main .home-play-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
-.pg-main .home-play-text small { font-size: 14px; font-weight: 800; opacity: 0.9; }
-
 .pg-main .wt-section-title small { cursor: pointer; color: var(--primary-text); }
 
 .pg-main .home-wp { position: relative; display: flex; align-items: center; gap: 14px; background: var(--blue-soft); border-color: var(--blue); box-shadow: 0 3px 0 var(--blue-d); }
