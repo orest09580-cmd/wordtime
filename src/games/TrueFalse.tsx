@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
-import { BoostBadge } from '../components/BoostBadge';
 import { T, useI18n } from '../lib/i18n';
-import { isBoostActive, useAction, useModeProgress, usePlayer, useWords, type WordItem } from '../lib/game';
+import { useAction, useModeProgress, useWords, type WordItem } from '../lib/game';
 import { useSpeak } from '../lib/useSpeak';
 import { haptic } from '../lib/telegram';
 import { noteMistake } from '../lib/mistakes';
@@ -13,13 +12,11 @@ const PER_LEVEL = 5;
 
 export default function TrueFalse() {
   const { t } = useI18n();
-  const { data: p } = usePlayer();
   const { level, ready } = useModeProgress('tf');
   const [playLevel, setPlayLevel] = useState<number | null>(null);
   const words = useWords(playLevel ?? undefined);
   const { run } = useAction();
   const say = useSpeak();
-  const boosted = isBoostActive(p?.boost_exp_until);
 
   const [idx, setIdx] = useState(0);
   const [shown, setShown] = useState<{ word: WordItem; translation: string; isTrue: boolean } | null>(null);
@@ -77,11 +74,10 @@ export default function TrueFalse() {
       <div className="bg-pattern" />
       <main id="main-content" className="ready">
         <div className="top-header"><BackLink to="/play" k="back_to_modes" /></div>
-        <BoostBadge until={p?.boost_exp_until} />
 
         <div className="progress-section">
           <div className="lvl-info"><span>LVL {shownLevel}</span><span>{progress} / {PER_LEVEL}</span></div>
-          <div className="bar-bg"><div className={`bar-fill${boosted ? ' boosted' : ''}`} style={{ width: `${(progress / PER_LEVEL) * 100}%` }} /></div>
+          <div className="bar-bg"><div className="bar-fill" style={{ width: `${(progress / PER_LEVEL) * 100}%` }} /></div>
         </div>
 
         <div className={`tf-card${passed !== null ? ' correct' : card ? ` ${card}` : ''}`}>
@@ -108,7 +104,7 @@ export default function TrueFalse() {
           </button>
         </div>
       </main>
-      <div className={`floating-exp${passed !== null ? ' show' : ''}${boosted ? ' boosted' : ''}`}>+{passed ?? 5} {t('exp_word', 'ОПЫТ')}</div>
+      <div className={`floating-exp${passed !== null ? ' show' : ''}`}>+{passed ?? 5} {t('exp_word', 'ОПЫТ')}</div>
     </Page>
   );
 }

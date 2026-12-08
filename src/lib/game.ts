@@ -24,6 +24,9 @@ export interface Player {
   level: number;
   /** Finished story episodes: the measure of progress now that levels are gone. */
   story_eps: number;
+  story_power_credit?: number;
+  story_boost_until?: string | null;
+  story_tank?: number;
   wp_exp: number;
   wp_vip: boolean;
   wp_claimed_free: number[];
@@ -51,7 +54,7 @@ export interface Player {
   created_at: string;
 }
 
-export type Mode = 'pairs' | 'rush' | 'echo' | 'tf' | 'ninja' | 'tower' | 'brain';
+export type Mode = 'pairs' | 'rush' | 'echo' | 'tf' | 'ninja' | 'tower';
 
 export interface Progress { mode: Mode; target_lang: string; level: number; best: number; progress: number }
 
@@ -148,7 +151,7 @@ export function useWords(from: number | undefined, to?: number) {
 }
 
 // Actions where gains are already shown by their own screen, or that only spend.
-const QUIET_FX = new Set(['set_languages', 'set_username', 'shop_buy', 'farm_buy', 'wp_buy_vip', 'set_notify', 'review_answer', 'claim_calendar', 'open_case']);
+const QUIET_FX = new Set(['set_languages', 'set_username', 'shop_buy', 'wp_buy_vip', 'set_notify', 'review_answer', 'claim_calendar', 'open_case']);
 
 export interface ActionResult { player?: Player; [k: string]: unknown }
 
@@ -168,15 +171,9 @@ export function useAction() {
           const next = { ...(old ?? {}), ...res.player } as Player;
           qc.setQueryData(['player'], next);
           if (old) {
-            // Quiet actions show their own feedback but still get the level-up celebration.
+            // Quiet actions show their own feedback. Levels are hidden: story episodes mark progress instead.
             const quiet = QUIET_FX.has(fn);
-            emitReward({
-              exp: 0,
-              coins: quiet ? 0 : next.coins - old.coins,
-              // Levels are hidden: no level-up celebration, story episodes mark progress instead.
-              fromLevel: old.level,
-              toLevel: old.level,
-            });
+            emitReward({ exp: 0, coins: quiet ? 0 : next.coins - old.coins });
           }
         }
         if (fn.startsWith('finish_') || fn === 'set_languages' || fn === 'import_local_progress') {

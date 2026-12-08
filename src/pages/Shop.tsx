@@ -5,31 +5,30 @@ import { useI18n } from '../lib/i18n';
 import { useAction, usePlayer, wpClaimable } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { fmt } from '../lib/format';
-import { BIG_TANK, BOOST_PRICE, POWER_PRICE, TANK_PRICE, story, useStory } from '../story/state';
+import { BIG_TANK, BOOST_PRICE, POWER_PRICE, TANK_PRICE, useStory } from '../story/state';
 
-/** Power for the story mode «Ба, я доехал!». Charged on the server, applied to the local story save. */
+/** Power for the story mode «Ба, я доехал!». The server keeps it; the story page picks it up (useStorySync). */
 const POWER_ITEMS = [
-  { id: 'story_power', price: POWER_PRICE, icon: '💪', name: 'Сила +100%', name_uk: 'Сила +100%', desc: 'Сразу пройти ещё эпизоды', desc_uk: 'Одразу пройти ще епізоди', done: 'Сила +100%!', apply: () => story.addPower(100) },
-  { id: 'story_boost', price: BOOST_PRICE, icon: '⚡', name: 'Буст силы x2', name_uk: 'Буст сили x2', desc: 'Сила копится вдвое быстрее 30 минут', desc_uk: 'Сила накопичується вдвічі швидше 30 хвилин', done: 'Сила копится x2 на 30 минут', apply: () => story.boost() },
-  { id: 'story_tank', price: TANK_PRICE, icon: '🛢️', name: `Бак ${BIG_TANK}%`, name_uk: `Бак ${BIG_TANK}%`, desc: `Сила сама копится до ${BIG_TANK}%. Навсегда`, desc_uk: `Сила сама накопичується до ${BIG_TANK}%. Назавжди`, done: `Теперь бак ${BIG_TANK}%!`, apply: () => story.bigTank() },
+  { id: 'story_power', price: POWER_PRICE, icon: '💪', name: 'Сила +100%', name_uk: 'Сила +100%', desc: 'Сразу пройти ещё эпизоды', desc_uk: 'Одразу пройти ще епізоди', done: 'Сила +100%!' },
+  { id: 'story_boost', price: BOOST_PRICE, icon: '⚡', name: 'Буст силы x2', name_uk: 'Буст сили x2', desc: 'Сила копится вдвое быстрее 30 минут', desc_uk: 'Сила накопичується вдвічі швидше 30 хвилин', done: 'Сила копится x2 на 30 минут' },
+  { id: 'story_tank', price: TANK_PRICE, icon: '🛢️', name: `Бак ${BIG_TANK}%`, name_uk: `Бак ${BIG_TANK}%`, desc: `Сила сама копится до ${BIG_TANK}%. Навсегда`, desc_uk: `Сила сама накопичується до ${BIG_TANK}%. Назавжди`, done: `Теперь бак ${BIG_TANK}%!` },
 ] as const;
 
 const ITEMS = [
-  { id: 'case_normal', price: 200, icon: '📦', name: 'case_normal', descKey: 'shop_desc_case_normal', desc: '+1 Обычный Кейс', theme: 'blue', done: 'shop_ok_case|ДОБАВЛЕН {icon} В ИНВЕНТАРЬ' },
-  { id: 'case_stylish', price: 600, icon: '🧰', name: 'case_stylish', descKey: 'shop_desc_case_stylish', desc: '+1 Стильный Кейс', theme: 'blue', done: 'shop_ok_case|ДОБАВЛЕН {icon} В ИНВЕНТАРЬ' },
-  { id: 'case_premium', price: 1500, icon: '💎', name: 'case_premium', descKey: 'shop_desc_case_premium', desc: '+1 Премиум Кейс', theme: 'premium', done: 'shop_ok_case|ДОБАВЛЕН {icon} В ИНВЕНТАРЬ' },
-  { id: 'boost_exp', price: 250, icon: '🧪', name: 'item_boost_exp', descKey: 'shop_desc_boost_exp', desc: 'x2 ОПЫТ на 30 минут', theme: 'green', done: 'shop_ok_boost|БУСТЕР АКТИВИРОВАН НА {min} МИН', min: 30 },
+  { id: 'case_normal', price: 200, icon: '📦', name: 'parcel_normal', descKey: 'shop_desc_parcel_normal', desc: 'Сила или TIME внутри', theme: 'blue', done: 'shop_ok_parcel|ПОСЫЛКА {icon} ЖДЁТ ТЕБЯ' },
+  { id: 'case_stylish', price: 600, icon: '🧺', name: 'parcel_stylish', descKey: 'shop_desc_parcel_stylish', desc: 'Больше силы или TIME', theme: 'blue', done: 'shop_ok_parcel|ПОСЫЛКА {icon} ЖДЁТ ТЕБЯ' },
+  { id: 'case_premium', price: 1500, icon: '🥧', name: 'parcel_premium', descKey: 'shop_desc_parcel_premium', desc: 'Самая щедрая посылка', theme: 'premium', done: 'shop_ok_parcel|ПОСЫЛКА {icon} ЖДЁТ ТЕБЯ' },
   { id: 'role_vip', price: 3000, icon: '👑', name: 'item_role_vip', descKey: 'shop_desc_role_vip', desc: 'Золотой цвет статуса', theme: 'gold', done: 'shop_ok_role|РОЛЬ ОБНОВЛЕНА НА {role}', role: 'VIP' },
   { id: 'role_legend', price: 7500, icon: '🔥', name: 'item_role_legend', descKey: 'shop_desc_role_legend', desc: 'Неоновый цвет статуса', theme: 'premium', done: 'shop_ok_role|РОЛЬ ОБНОВЛЕНА НА {role}', role: 'LEGEND' },
 ] as const;
 
-const NAMES: Record<string, string> = {"case_normal": "Обычный Кейс", "case_stylish": "Стильный Кейс", "case_premium": "Премиум Кейс", "item_boost_exp": "Буст Опыта", "item_role_vip": "Роль VIP", "item_role_legend": "Роль LEGEND"};
+const NAMES: Record<string, string> = { parcel_normal: 'Посылка', parcel_stylish: 'Большая посылка', parcel_premium: 'Посылка с пирожками', item_role_vip: 'Роль VIP', item_role_legend: 'Роль LEGEND' };
 
 const SHOP_LINKS = [
   { to: '/topup', icon: '💎', key: 'shop_link_topup', fb: 'Пополнить', c: 'blue' },
-  { to: '/cases', icon: '🎁', key: 'shop_link_cases', fb: 'Кейсы', c: 'pink' },
+  { to: '/cases', icon: '📦', key: 'shop_link_parcels', fb: 'Посылки', c: 'pink' },
   { to: '/wordpass', icon: '❄️', key: 'shop_link_wp', fb: 'Word Pass', c: 'blue' },
-  { to: '/farm', icon: '⚡', key: 'shop_link_farm', fb: 'Ферма', c: 'primary' },
+  { to: '/calendar', icon: '🥧', key: 'shop_link_gifts', fb: 'Гостинцы', c: 'orange' },
 ];
 
 export default function Shop() {
@@ -50,7 +49,7 @@ export default function Shop() {
       await run('shop_buy', { p_item: item.id });
       haptic.success();
       const [k, fb] = item.done.split('|');
-      setSuccess({ icon: item.icon, text: t(k, fb, { icon: item.icon, min: 'min' in item ? item.min : 0, role: 'role' in item ? item.role : '' }) });
+      setSuccess({ icon: item.icon, text: t(k, fb, { icon: item.icon, role: 'role' in item ? item.role : '' }) });
     } catch { /* toast shown */ }
   }
 
@@ -59,7 +58,6 @@ export default function Shop() {
     haptic.tap();
     try {
       await run('shop_buy', { p_item: item.id });
-      item.apply();
       haptic.success();
       setSuccess({ icon: item.icon, text: item.done });
     } catch { /* toast shown */ }
@@ -86,7 +84,7 @@ export default function Shop() {
         <h2 className="wt-section-title">💪 {uk ? 'Сила для історії' : 'Сила для истории'}</h2>
         <div className="shop-grid">
           {POWER_ITEMS.map((item) => {
-            const owned = item.id === 'story_tank' && st.tank >= BIG_TANK;
+            const owned = item.id === 'story_tank' && Math.max(st.tank, p?.story_tank ?? 0) >= BIG_TANK;
             const locked = owned || coins < item.price;
             return (
               <div key={item.id} className="shop-item green">
@@ -101,7 +99,7 @@ export default function Shop() {
           })}
         </div>
 
-        <h2 className="wt-section-title">{t('shop_boosts_title', 'Бусты и статусы')}</h2>
+        <h2 className="wt-section-title">{t('shop_parcels_title', 'Посылки и статусы')}</h2>
 
         <div className="shop-grid">
           {ITEMS.map((item) => {

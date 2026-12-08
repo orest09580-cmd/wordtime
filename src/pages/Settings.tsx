@@ -56,7 +56,8 @@ export default function Settings() {
   const uiLangs = languages.filter((l) => l.is_ui);
   // Interface texts exist for Russian and Ukrainian so far.
   const interfaceLangs = uiLangs.filter((l) => INTERFACE_LANGS.includes(l.code));
-  const targetLangs = languages.filter((l) => l.is_target);
+  // Norwegian is hidden for new players: the story is English only. Who already learns it keeps it.
+  const targetLangs = languages.filter((l) => l.is_target && (l.code !== 'nb' || p?.target_lang === 'nb'));
 
   function copyRef() {
     void navigator.clipboard?.writeText(refLink);
@@ -182,7 +183,7 @@ export default function Settings() {
             <label className="notify-row">
               <span className="notify-text">
                 <b>{t('settings_notify_label', 'Напоминания в Telegram')}</b>
-                <small>{t('settings_notify_hint', 'Раз в день вечером: серия, подарок дня, ферма')}</small>
+                <small>{t('settings_notify_hint', 'Раз в день: баба Зина напомнит про серию, гостинец и новый эпизод')}</small>
               </span>
               <input type="checkbox" className="wt-switch" checked={p?.notify_enabled !== false && !p?.bot_blocked} disabled={busy} onChange={(e) => toggleNotify(e.target.checked)} />
             </label>

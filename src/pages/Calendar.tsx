@@ -6,17 +6,17 @@ import { useAction, usePlayer } from '../lib/game';
 import { rewardIcon } from '../lib/rewards';
 import { haptic } from '../lib/telegram';
 
-// Same rotation as claim_calendar on the server; days follow UTC like the server does.
+// Gifts from Baba Zina. Same rotation as claim_calendar on the server; days follow UTC like the server does.
 function dayConfig(day: number) {
-  if (day === 7) return { kind: 'case_normal', icon: '📦', key: 'case_normal', isCase: true };
-  if (day === 14 || day === 21) return { kind: 'case_stylish', icon: '🧰', key: 'case_stylish', isCase: true };
-  if (day === 28 || day === 30 || day === 31) return { kind: 'case_premium', icon: '💎', key: 'case_premium', isCase: true };
-  if (day % 2 === 1) return { kind: 'exp', icon: '⭐', key: 'reward_exp', isCase: false };
+  if (day === 7) return { kind: 'case_normal', icon: '📦', key: 'r_case_normal', isCase: true };
+  if (day === 14 || day === 21) return { kind: 'case_stylish', icon: '🧺', key: 'r_case_stylish', isCase: true };
+  if (day === 28 || day === 30 || day === 31) return { kind: 'case_premium', icon: '🥧', key: 'r_case_premium', isCase: true };
+  if (day % 2 === 1) return { kind: 'power', icon: '💪', key: 'reward_power', isCase: false };
   return { kind: 'coins', icon: '⏳', key: 'reward_time', isCase: false };
 }
 const FALLBACK: Record<string, string> = {
-  case_normal: 'ОБЫЧНЫЙ КЕЙС', case_stylish: 'СТИЛЬНЫЙ КЕЙС', case_premium: 'ПРЕМИУМ КЕЙС',
-  reward_exp: 'ОПЫТ', reward_time: 'TIME',
+  r_case_normal: 'ПОСЫЛКА', r_case_stylish: 'БОЛЬШАЯ ПОСЫЛКА', r_case_premium: 'ПОСЫЛКА С ПИРОЖКАМИ',
+  reward_power: 'СИЛА', reward_time: 'TIME',
 };
 
 export default function Calendar() {
@@ -38,22 +38,25 @@ export default function Calendar() {
       const r = await run<{ rewardType: string; amount: number }>('claim_calendar');
       haptic.success();
       const isCase = r.rewardType.startsWith('case_');
-      const key = isCase ? r.rewardType : r.rewardType === 'exp' ? 'reward_exp' : 'reward_time';
+      const key = isCase ? `r_${r.rewardType}` : r.rewardType === 'power' ? 'reward_power' : 'reward_time';
       setReward({
         icon: rewardIcon(r.rewardType),
         title: t(key, FALLBACK[key]),
-        amount: isCase ? t('calendar_case_added', '+1 В ИНВЕНТАРЬ') : `+${r.amount}`,
+        amount: isCase ? t('gifts_parcel_added', '+1 посылка') : r.rewardType === 'power' ? `+${r.amount}%` : `+${r.amount}`,
       });
     } catch { /* toast shown */ }
   }
 
   return (
-    <Page name="calendar" back="/quests">
+    <Page name="calendar" back="/">
       <main id="main-content" className="ready">
-        <div className="top-header"><BackLink to="/quests" k="tab_quests_v2" fb="Задания" /></div>
-        <div className="header-title">
-          <div className="page-title">{t('calendar_title', 'ЕЖЕДНЕВНЫЕ НАГРАДЫ')}</div>
-          <div className="page-desc">{t('calendar_desc', 'Забирай призы каждый день!')}</div>
+        <div className="top-header"><BackLink to="/" k="tab_story" fb="История" /></div>
+        <div className="header-title zina-head">
+          <img className="zina-head-img" src={`${import.meta.env.BASE_URL}story/zina-cut.png`} alt="" />
+          <div>
+            <div className="page-title">{t('gifts_title', 'Гостинцы от бабы Зины')}</div>
+            <div className="page-desc">{t('gifts_desc', 'Каждый день баба Зина что-то передаёт. Не пропускай!')}</div>
+          </div>
         </div>
 
         <div className="calendar-grid">

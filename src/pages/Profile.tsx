@@ -14,9 +14,9 @@ import { chapterOf, episodeFor, storyLevel } from '../story/progress';
 
 
 const LINKS = [
-  { to: '/cases', icon: '🎁', key: 'profile_link_cases', fb: 'Инвентарь и кейсы', c: 'pink' },
-  { to: '/calendar', icon: '📅', key: 'profile_link_calendar', fb: 'Ежедневные награды', c: 'blue' },
-  { to: '/farm', icon: '⚡', key: 'profile_link_farm', fb: 'Кибер-ферма', c: 'primary' },
+  { to: '/cases', icon: '📦', key: 'profile_link_parcels', fb: 'Посылки от бабы Зины', c: 'pink' },
+  { to: '/calendar', icon: '🥧', key: 'profile_link_gifts', fb: 'Гостинцы от бабы Зины', c: 'blue' },
+  { to: '/quests', icon: '🎯', key: 'profile_link_quests', fb: 'Задания', c: 'orange' },
   { to: '/topup', icon: '💎', key: 'profile_link_topup', fb: 'Пополнить TIME', c: 'orange' },
 ];
 

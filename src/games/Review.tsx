@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
-import { Mascot } from '../components/Mascot';
 import { StarIcon } from '../components/Icons';
 import { useI18n } from '../lib/i18n';
 import { rpc } from '../lib/supabase';
@@ -84,7 +83,7 @@ export default function Review() {
 
         {done && (
           <div className="rv-done">
-            <Mascot size={120} mood="cheer" bob />
+            <img className="rv-zina" src={`${import.meta.env.BASE_URL}story/zina-cut.png`} alt="" />
             <h1>{total ? t('review_done', 'Все ошибки исправлены!') : t('review_empty', 'Ошибок пока нет')}</h1>
             <p>{total
               ? t('review_done_sub', 'Ты исправил {n} слов и получил {exp} EXP.', { n: cleared, exp: earned })

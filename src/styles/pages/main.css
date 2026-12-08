@@ -6,8 +6,6 @@
 .pg-main .home-lang:active { transform: translateY(3px); box-shadow: none; }
 .pg-main .wt-pill { cursor: pointer; }
 
-.pg-main .home-hero { display: flex; align-items: center; gap: 14px; padding: 4px 0; }
-.pg-main .home-hero .wt-speech { flex: 1; }
 
 .pg-main .home-level-row { display: flex; align-items: center; gap: 14px; }
 .pg-main .home-level-num {
@@ -82,3 +80,13 @@
 .pg-main .home-story-power { font-size: 13px; font-weight: 900; background: rgba(255,255,255,.22); padding: 5px 9px; border-radius: 99px; white-space: nowrap; }
 .pg-main .home-story-power.over { background: #FFE14D; color: #7A4B00; }
 .pg-main .home-story-btn { background: #fff; color: #E5533D; font-weight: 900; font-size: 15px; padding: 9px 16px; border-radius: 99px; box-shadow: 0 3px 0 rgba(0,0,0,.12); white-space: nowrap; }
+
+/* Gifts · Quests · Parcels: three small doors under Zina's card. */
+.pg-main .home-zina-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 4px; }
+.pg-main .home-zina-links button {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px;
+  background: var(--card); border: 2px solid var(--line); border-radius: 18px; box-shadow: 0 3px 0 var(--line);
+  color: var(--text); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.pg-main .home-zina-links button:active { transform: translateY(3px); box-shadow: none; }
+.pg-main .home-zina-links span { font-size: 22px; line-height: 1; }

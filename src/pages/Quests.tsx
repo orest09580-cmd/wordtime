@@ -7,24 +7,22 @@ import { useAction, usePlayer } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { cap, fmt } from '../lib/format';
 
-interface Stage { goal: number; c: number; x: number }
+interface Stage { goal: number; c: number; p: number }
 interface Quest { id: string; icon: string; key: string; title: string; desc: string; task: string; stages: Stage[] }
 
-const s = (goal: number, c: number, x: number): Stage => ({ goal, c, x });
+const s = (goal: number, c: number, p: number): Stage => ({ goal, c, p });
 
-// Must match wt_private.quest_stages on the server, which is what actually pays out.
+// Must match wt_private.quest_stages on the server, which is what actually pays out (TIME and Сила, in %).
 const QUESTS: Quest[] = [
-  { id: 'days_online', icon: '🗓️', key: 'q_days', title: 'СТАРОЖИЛА ПРОЕКТА', desc: 'Будь с нами каждый день и забирай награды.', task: 'quest_task_days|Пробыть на проекте {goal} дней', stages: [s(7, 50, 100), s(14, 150, 250), s(30, 500, 750)] },
-  { id: 'global_level', icon: '🌟', key: 'q_global', title: 'ГЛОБАЛЬНОЕ ПРЕВОСХОДСТВО', desc: 'Повышай свой глобальный уровень аккаунта.', task: 'quest_task_global|Достигнуть {goal} уровня аккаунта', stages: [s(25, 100, 0), s(50, 250, 0), s(100, 600, 0), s(150, 1250, 0), s(200, 2500, 0)] },
-  { id: 'wp_level', icon: '🎫', key: 'q_wp', title: 'WORDPASS ЭЛИТА', desc: 'Прокачивай уровни в боевом пропуске.', task: 'quest_task_wp|Достигнуть {goal} уровня в WordPass', stages: [s(10, 100, 200), s(20, 250, 500), s(30, 500, 1000)] },
-  { id: 'farm_buy', icon: '🏭', key: 'q_farm', title: 'МАГНАТ ФЕРМ', desc: 'Покупай и улучшай майнинг фермы.', task: 'quest_task_farm|Купить ферму V-{goal}', stages: [s(1, 50, 100), s(2, 150, 300), s(3, 300, 600), s(4, 750, 1500)] },
-  { id: 'pair_level', icon: '🎴', key: 'q_pair', title: 'МАСТЕР ПАР', desc: 'Достигни крутых высот в режиме "Найди пару".', task: 'quest_task_pair|Достигнуть {goal} уровня в Найди пару', stages: [s(50, 75, 150), s(100, 200, 400), s(150, 450, 750), s(200, 1000, 1500)] },
-  { id: 'tf_level', icon: '⚖️', key: 'q_tf', title: 'ДЕТЕКТОР ЛЖИ', desc: 'Прокачай свои инстинкты в режиме True/False.', task: 'quest_task_tf|Достигнуть {goal} уровня в True/False', stages: [s(25, 50, 100), s(75, 175, 350), s(150, 400, 800), s(250, 1000, 2000)] },
-  { id: 'rush_rounds', icon: '🔥', key: 'q_rush', title: 'СПИДРАННЕР', desc: 'Пройди уровни на время в режиме Speed Rush.', task: 'quest_task_rush|Пройти {goal} раундов в Speed Rush', stages: [s(10, 75, 150), s(20, 200, 400), s(30, 500, 1000)] },
-  { id: 'tower_height', icon: '🏢', key: 'q_tower', title: 'НЕОНОВЫЙ АРХИТЕКТОР', desc: 'Строй самую высокую башню в Neon Stacker.', task: 'quest_task_tower|Построить башню из {goal} блоков', stages: [s(10, 50, 100), s(25, 125, 250), s(50, 300, 600), s(75, 600, 1200)] },
-  { id: 'ninja_combo', icon: '⚔️', key: 'q_ninja', title: 'МАСТЕР КАТАНЫ', desc: 'Делай безумные комбо в Neon Ninja.', task: 'quest_task_ninja|Сделать комбо x{goal} в Neon Ninja', stages: [s(20, 50, 100), s(40, 150, 300), s(60, 400, 800)] },
-  { id: 'sparks_farm', icon: '⚡', key: 'q_farm_time', title: 'ФЕРМЕР', desc: 'Собирай TIME с ферм.', task: 'quest_task_farm_time|Собрать {goal} TIME с ферм', stages: [s(100, 50, 100), s(500, 250, 500), s(1000, 750, 1500)] },
-  { id: 'invite_friends', icon: '🤝', key: 'q_invite', title: 'АМБАССАДОР', desc: 'Приглашай друзей по своей ссылке.', task: 'quest_task_invite|Пригласить {goal} друзей', stages: [s(1, 100, 200), s(5, 250, 500), s(10, 500, 1000), s(25, 1250, 2500)] },
+  { id: 'story_eps', icon: '📖', key: 'q_story', title: 'ВНУК В ДОРОГЕ', desc: 'Проходи эпизоды истории.', task: 'quest_task_story|Пройти {goal} эпизодов', stages: [s(3, 50, 50), s(10, 150, 100), s(20, 300, 150), s(30, 500, 200), s(50, 1000, 300)] },
+  { id: 'days_online', icon: '🗓️', key: 'q_days', title: 'СТАРОЖИЛА ПРОЕКТА', desc: 'Будь с нами каждый день и забирай награды.', task: 'quest_task_days|Пробыть на проекте {goal} дней', stages: [s(7, 50, 50), s(14, 150, 100), s(30, 500, 200)] },
+  { id: 'wp_level', icon: '🎫', key: 'q_wp', title: 'WORDPASS ЭЛИТА', desc: 'Прокачивай уровни в боевом пропуске.', task: 'quest_task_wp|Достигнуть {goal} уровня в WordPass', stages: [s(10, 100, 50), s(20, 250, 100), s(30, 500, 200)] },
+  { id: 'pair_level', icon: '🎴', key: 'q_pair', title: 'МАСТЕР ПАР', desc: 'Достигни крутых высот в режиме "Найди пару".', task: 'quest_task_pair|Достигнуть {goal} уровня в Найди пару', stages: [s(50, 75, 50), s(100, 200, 100), s(150, 450, 150), s(200, 1000, 200)] },
+  { id: 'tf_level', icon: '⚖️', key: 'q_tf', title: 'ДЕТЕКТОР ЛЖИ', desc: 'Прокачай свои инстинкты в режиме True/False.', task: 'quest_task_tf|Достигнуть {goal} уровня в True/False', stages: [s(25, 50, 50), s(75, 175, 100), s(150, 400, 150), s(250, 1000, 200)] },
+  { id: 'rush_rounds', icon: '🔥', key: 'q_rush', title: 'СПИДРАННЕР', desc: 'Пройди уровни на время в режиме Speed Rush.', task: 'quest_task_rush|Пройти {goal} раундов в Speed Rush', stages: [s(10, 75, 50), s(20, 200, 100), s(30, 500, 200)] },
+  { id: 'tower_height', icon: '🏢', key: 'q_tower2', title: 'АРХИТЕКТОР', desc: 'Строй самую высокую башню в Башне слов.', task: 'quest_task_tower|Построить башню из {goal} блоков', stages: [s(10, 50, 50), s(25, 125, 100), s(50, 300, 150), s(75, 600, 200)] },
+  { id: 'ninja_combo', icon: '⚔️', key: 'q_ninja2', title: 'МАСТЕР КАТАНЫ', desc: 'Делай большие комбо в Ниндзя слов.', task: 'quest_task_ninja2|Сделать комбо x{goal} в Ниндзя слов', stages: [s(20, 50, 50), s(40, 150, 100), s(60, 400, 200)] },
+  { id: 'invite_friends', icon: '🤝', key: 'q_invite', title: 'АМБАССАДОР', desc: 'Приглашай друзей по своей ссылке.', task: 'quest_task_invite|Пригласить {goal} друзей', stages: [s(1, 100, 100), s(5, 250, 150), s(10, 500, 200), s(25, 1250, 300)] },
 ];
 
 export default function Quests() {
@@ -52,22 +50,21 @@ export default function Quests() {
   const values = progress.data?.values ?? {};
 
   return (
-    <Page name="quests" tab="quests">
+    <Page name="quests" tab="quests" back="/">
       <main id="main-content">
         <div className="wt-header header-top">
           <h1>{t('tab_quests_v2', 'Задания')}</h1>
           <div className="balances">
             <div className="balance-pill b-coin">⏳ <span>{fmt(p?.coins ?? 0)}</span></div>
-            <div className="balance-pill b-exp">⭐ <span>{fmt(p?.exp ?? 0)}</span></div>
           </div>
         </div>
 
         <div className="shop-banner" onClick={() => navigate('/calendar')}>
           <div className="sb-left">
-            <div className="sb-icon">📅</div>
+            <div className="sb-icon">🥧</div>
             <div>
-              <div className="sb-title">{t('calendar_banner_title', 'Ежедневные награды')}</div>
-              <div className="sb-desc">{t('calendar_banner_desc', 'Заходи каждый день и забирай подарок')}</div>
+              <div className="sb-title">{t('gifts_banner_title', 'Гостинцы от бабы Зины')}</div>
+              <div className="sb-desc">{t('gifts_banner_desc', 'Заходи каждый день: баба Зина что-то передала')}</div>
             </div>
           </div>
           <div className="sb-arrow">›</div>
@@ -117,7 +114,7 @@ export default function Quests() {
                 <div className="q-footer">
                   <div className="q-rewards">
                     {stage.c > 0 && <div className="reward-tag r-coin">⏳ {stage.c}</div>}
-                    {stage.x > 0 && <div className="reward-tag r-exp">⭐ {stage.x}</div>}
+                    {stage.p > 0 && <div className="reward-tag r-exp">💪 {stage.p}%</div>}
                   </div>
                   {finished ? (
                     <div className="q-btn finished">✔️ <span>{t('quest_completed', 'ВЫПОЛНЕНО')}</span></div>

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAction } from '../lib/game';
-import { useStorySync } from './useStorySync';
 import { Page } from '../components/Page';
 import { IconBack, IconLock } from '../components/Icons';
 import { useI18n } from '../lib/i18n';
@@ -281,7 +280,7 @@ function PowerSheet({ s, now, need, onClose }: { s: StoryState; now: number; nee
   const [err, setErr] = useState(false);
   useEffect(() => { if (livePower(s, now).value >= need) onClose(); }, [s, now, need, onClose]);
   const buy = async () => {
-    try { await run('shop_buy', { p_item: 'story_power' }, { silent: true }); story.addPower(100); haptic.success(); onClose(); }
+    try { await run('shop_buy', { p_item: 'story_power' }, { silent: true }); haptic.success(); onClose(); }
     catch { haptic.error(); setErr(true); }
   };
   return (
@@ -314,7 +313,6 @@ function PowerSheet({ s, now, need, onClose }: { s: StoryState; now: number; nee
 
 function Hub() {
   const s = useStory();
-  useStorySync();
   const tx = useTx();
   const navigate = useNavigate();
   const location = useLocation();

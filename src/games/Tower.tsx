@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Page } from '../components/Page';
 import { useI18n } from '../lib/i18n';
-import { isBoostActive, useAction, usePlayer, type WordItem } from '../lib/game';
+import { useAction, type WordItem } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { useKnownWords } from './useWordSample';
 import { cssVar } from './common';
@@ -15,10 +15,8 @@ interface Debris { x: number; y: number; w: number; color: string; vx: number; v
 
 export default function Tower() {
   const { t } = useI18n();
-  const { data: p } = usePlayer();
   const words = useKnownWords();
   const { run } = useAction();
-  const boosted = isBoostActive(p?.boost_exp_until);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wordsRef = useRef<WordItem[]>([]);
@@ -177,7 +175,7 @@ export default function Tower() {
       <div className="bg-glow" />
       <div className="header">
         <div className="stats-left">
-          <div className="stat-pill">{boosted ? <>🔥 x2 {t('reward_exp', 'ОПЫТ')}</> : <>x1 <span>{t('reward_exp', 'ОПЫТ')}</span></>}</div>
+          <div className="stat-pill"><>x1 <span>{t('reward_exp', 'ОПЫТ')}</span></></div>
         </div>
         <div className="score-board">
           <div className="score-title">{t('tower_height', 'ВЫСОТА БАШНИ')}</div>

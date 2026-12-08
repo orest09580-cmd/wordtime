@@ -16,9 +16,8 @@ export const MODES: GameMode[] = [
   { id: 'review', path: '/game/review', req: 1, ep: 0, icon: '🔁', key: 'mode_review', title: 'Работа над ошибками', desc: 'Повтори слова, в которых ошибся', color: 'yellow', badge: 'NEW' },
   { id: 'true', path: '/game/tf', req: 5, ep: 2, icon: '⚖️', key: 'mode_true', title: 'Правда или ложь', desc: 'Определи, верный ли перевод', color: 'blue', progress: 'tf' },
   { id: 'rush', path: '/game/rush', req: 10, ep: 3, icon: '⚡', key: 'mode_speed', title: 'Speed Rush', desc: 'Угадай как можно больше слов за 60 секунд', color: 'orange', progress: 'rush' },
-  { id: 'brain', path: '/game/brain', req: 15, ep: 4, icon: '🧠', key: 'mode_brain', title: 'Brain Clicker', desc: 'Кликай и сражайся с боссами', color: 'pink', progress: 'brain' },
   { id: 'tower', path: '/game/tower', req: 20, ep: 5, icon: '🏗️', key: 'mode_tower', title: 'Башня слов', desc: 'Строй башню из слов и лови баланс', color: 'primary', progress: 'tower' },
-  { id: 'ninja', path: '/game/ninja', req: 25, ep: 6, icon: '⚔️', key: 'mode_ninja', title: 'Ниндзя слов', desc: 'Разрезай правильные переводы на лету', color: 'red', progress: 'ninja', badge: 'X2' },
+  { id: 'ninja', path: '/game/ninja', req: 25, ep: 6, icon: '⚔️', key: 'mode_ninja', title: 'Ниндзя слов', desc: 'Разрезай правильные переводы на лету', color: 'red', progress: 'ninja' },
   { id: 'echo', path: '/game/echo', req: 25, ep: 6, icon: '🔊', key: 'mode_echo', title: 'Эхо', desc: 'Слушай произношение и находи слова', color: 'teal', progress: 'echo', badge: 'NEW' },
 ];
 
@@ -85,7 +84,7 @@ export default function Mode() {
   const target = languages.find((l) => l.code === player?.target_lang);
 
   return (
-    <Page name="mode" tab="play" back="/">
+    <Page name="mode" tab="play">
       <main>
         <div className="wt-header">
           <h1>{t('mode_header_v2', 'Все игры')}</h1>

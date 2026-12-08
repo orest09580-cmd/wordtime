@@ -4,8 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
 import { useI18n, T } from '../lib/i18n';
-import { isBoostActive, useAction, useModeProgress, usePlayer, useWords, type WordItem } from '../lib/game';
-import { useBoostTimer } from '../components/useBoost';
+import { useAction, useModeProgress, useWords, type WordItem } from '../lib/game';
 import { useSpeak } from '../lib/useSpeak';
 import { haptic } from '../lib/telegram';
 import { noteMistake } from '../lib/mistakes';
@@ -15,14 +14,11 @@ export default function Echo() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { data: p } = usePlayer();
   const { level, ready } = useModeProgress('echo');
   const [playLevel, setPlayLevel] = useState<number | null>(null);
   const words = useWords(playLevel ?? (ready ? level : undefined));
   const { run } = useAction();
   const say = useSpeak();
-  const boostLeft = useBoostTimer(p?.boost_exp_until);
-  const boosted = isBoostActive(p?.boost_exp_until);
 
   const [started, setStarted] = useState(false);
   const [pool, setPool] = useState<WordItem[]>([]);
@@ -99,13 +95,12 @@ export default function Echo() {
         <div className="game-header">
           <div className="header-left">
             <BackLink to="/play" k="back_to_modes" />
-            <div className={`boost-badge${boostLeft ? '' : ' hidden'}`}><span>⚡</span> <b>{boostLeft ?? '00:00'}</b></div>
           </div>
           <div className="level-badge"><span>{t('echo_level_title', 'УРОВЕНЬ')}</span> <span>{playLevel ?? level}</span></div>
         </div>
 
         <div className="prog-container">
-          <div className="prog-bar"><div className={`prog-fill${boosted ? ' boosted' : ''}`} style={{ width: `${((total - left.length) / total) * 100}%` }} /></div>
+          <div className="prog-bar"><div className="prog-fill" style={{ width: `${((total - left.length) / total) * 100}%` }} /></div>
         </div>
 
         <div className="echo-zone">
@@ -125,11 +120,11 @@ export default function Echo() {
 
       <div className={`overlay${!started ? ' show' : ''}`}>
         <div className="modal-card">
-          <div className="mod-title">NEON ECHO</div>
+          <div className="mod-title">{t('mode_echo_title', 'Эхо')}</div>
           <div className="rule-grid">
             <div className="rule-item"><div className="rule-icon">🔊</div><T as="div" className="rule-text" k="echo_rule1_any" fb="Слушай произношение слова." /></div>
             <div className="rule-item"><div className="rule-icon">👁️</div><T as="div" className="rule-text" k="echo_rule2" fb="Найди <span>УСЛЫШАННОЕ СЛОВО</span> среди карточек." /></div>
-            <div className="rule-item"><div className="rule-icon">🎓</div><T as="div" className="rule-text" k="echo_rule3" fb="Угадай 5 слов для прохождения и получи <span>ОПЫТ</span>." /></div>
+            <div className="rule-item"><div className="rule-icon">🎓</div><T as="div" className="rule-text" k="echo_rule3_z" fb="Угадай 5 слов и получи <span>силу</span> для истории." /></div>
           </div>
           {words.isSuccess && !canStart && <NoWords />}
           {words.isError && <NoWords error />}

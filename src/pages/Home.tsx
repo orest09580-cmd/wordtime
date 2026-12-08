@@ -9,7 +9,7 @@ import { usePlayer, useProgress, wpClaimable, wpLevelInfo } from '../lib/game';
 import { cap, fmt } from '../lib/format';
 import { ModeGrid, recommendedMode, useStartMode } from './Mode';
 import { askWriteAccess } from '../lib/notify';
-import { tg } from '../lib/telegram';
+import { haptic, tg } from '../lib/telegram';
 import { StoryCard } from '../story/StoryCard';
 import { useAction } from '../lib/game';
 
@@ -17,13 +17,12 @@ interface Leader { username: string; display_name: string | null; title: string 
 interface FeedEvent { id: number; username: string; event_type: string; event_val: string | null; created_at: string }
 
 const FEED: Record<string, { icon: string; c: string; key: string; fb: string; inline?: boolean }> = {
-  lvl_up: { icon: '⭐', c: 'yellow', key: 'feed_lvl_up', fb: 'Достиг <span class="feed-val">{val}</span> уровня!' },
   speed_combo: { icon: '🔥', c: 'orange', key: 'feed_speed_combo', fb: 'Сделал комбо <span class="feed-val">x{val}</span> в Speed Rush!' },
   pair_lvl: { icon: '🧩', c: 'green', key: 'feed_pair_lvl', fb: 'Прошел <span class="feed-val">{val}</span> уровень в Найди пару!' },
   tf_lvl: { icon: '⚖️', c: 'blue', key: 'feed_tf_lvl', fb: 'Дошел до <span class="feed-val">{val}</span> уровня в True/False!' },
   tower: { icon: '🏗️', c: 'primary', key: 'feed_tower', fb: 'Построил башню в <span class="feed-val">{val}</span> блоков!' },
-  ninja_combo: { icon: '⚔️', c: 'red', key: 'feed_ninja_combo', fb: 'Оформил комбо <span class="feed-val">x{val}</span> в Neon Ninja!' },
-  echo_lvl: { icon: '🔊', c: 'teal', key: 'feed_echo_lvl', fb: 'Дошел до <span class="feed-val">{val}</span> уровня в Neon Echo!' },
+  ninja_combo: { icon: '⚔️', c: 'red', key: 'feed_ninja_combo_z', fb: 'Оформил комбо <span class="feed-val">x{val}</span> в Ниндзя слов!' },
+  echo_lvl: { icon: '🔊', c: 'teal', key: 'feed_echo_lvl_z', fb: 'Дошёл до <span class="feed-val">{val}</span> уровня в Эхо!' },
   story_ep: { icon: '📖', c: 'orange', key: 'feed_story_ep', fb: 'Прошёл <span class="feed-val">{val}</span> эпизод истории!' },
   wp_lvl: { icon: '🏆', c: 'yellow', key: 'live_wp_lvl', fb: '<b>{user}</b> достиг <b>{val} уровня</b> Word Pass!', inline: true },
   wp_vip: { icon: '👑', c: 'yellow', key: 'live_wp_vip', fb: '<b>{user}</b> купил VIP Word Pass!', inline: true },
@@ -116,6 +115,12 @@ export default function Home() {
         </div>
 
         <StoryCard />
+
+        <div className="home-zina-links">
+          <button onClick={() => { haptic.tap(); navigate('/calendar'); }}><span>🥧</span>{t('home_gifts', 'Гостинцы')}</button>
+          <button onClick={() => { haptic.tap(); navigate('/quests'); }}><span>🎯</span>{t('home_quests', 'Задания')}</button>
+          <button onClick={() => { haptic.tap(); navigate('/cases'); }}><span>📦</span>{t('home_parcels', 'Посылки')}</button>
+        </div>
 
         <button className="wt-btn green big block home-play" onClick={() => start(next)}>
           <span className="home-play-ico">▶</span>

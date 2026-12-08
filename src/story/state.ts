@@ -171,6 +171,13 @@ export const story = {
     set({ ...s, tank: Math.max(s.tank, BIG_TANK) });
   },
 
+  /** The server's boost end and tank (bought in the shop, won in parcels or WordPass) win when they are bigger. */
+  fromServer(boostUntil: number, tank: number) {
+    if (boostUntil <= state.boostUntil && tank <= state.tank) return;
+    const s = settled(state);
+    set({ ...s, boostUntil: Math.max(s.boostUntil, boostUntil), tank: Math.max(s.tank, tank) });
+  },
+
   finish(id: string) {
     if (!state.done.includes(id)) set({ ...state, done: [...state.done, id] });
   },

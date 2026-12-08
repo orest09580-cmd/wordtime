@@ -31,26 +31,35 @@ exception when others then if sqlerrm <> 'ALREADY_CLAIMED' then raise; end if; e
 
 select ((public.shop_buy('case_normal'))->'player'->'cases'->>'normal')::int >= 1 as shop_case;
 select (public.open_case('normal'))->>'amount' is not null as case_opened;
-select (public.farm_buy('v1'))->'player'->'farms'->>'v1' = '1' as farm_bought;
+do $$ begin perform public.farm_buy('v1'); raise exception 'farm still open';
+exception when insufficient_privilege then null; end $$;
+select ((public.shop_buy('story_power'))->'player'->>'story_power_credit')::int >= 100 as power_credit;
+select (public.shop_buy('story_boost'))->'player'->>'story_boost_until' is not null as power_boost;
+select ((public.shop_buy('story_tank'))->'player'->>'story_tank')::int = 200 as power_tank;
+do $$ begin perform public.shop_buy('story_tank'); raise exception 'tank bought twice';
+exception when others then if sqlerrm <> 'ALREADY_OWNED' then raise; end if; end $$;
+do $$ begin perform public.shop_buy('boost_exp'); raise exception 'exp boost still sold';
+exception when others then if sqlerrm <> 'BAD_ITEM' then raise; end if; end $$;
+select ((public.story_claim_power())->>'power')::int >= 100 as power_claimed;
+select ((public.story_claim_power())->>'power')::int = 0 as power_claimed_once;
 select (public.redeem_promo('hello'))->>'rewardType' = 'case_premium' as promo_ok;
 do $$ begin perform public.redeem_promo('HELLO'); raise exception 'promo reused';
 exception when others then if sqlerrm not in ('USED','LIMIT') then raise; end if; end $$;
 
-select (public.quest_progress())->'values'->>'farm_buy' = '1' as quest_values;
-select (public.complete_quest('farm_buy', 0))->>'coins' = '50' as quest_claimed;
+select (public.quest_progress())->'values'->>'days_online' is not null as quest_values;
+select (public.quest_progress())->'values'->'farm_buy' is null as no_farm_quest;
 select (public.set_username('Alice_2'))->'player'->>'username' = 'Alice_2' as renamed;
 select (public.set_languages(null, null, 'nb'))->'player'->>'target_lang' = 'nb' as target_nb;
-select (public.brain_tap(10))->>'accepted' = '10' as brain_taps;
-select (public.event_state())->>'energy' = '100' as event_energy;
-select (public.event_tap(5))->>'pulse' = '5' as event_pulse;
+do $$ begin perform public.brain_tap(10); raise exception 'brain still open';
+exception when insufficient_privilege then null; end $$;
+do $$ begin perform public.event_state(); raise exception 'event still open';
+exception when insufficient_privilege then null; end $$;
 select (public.wp_buy_vip())->'player'->>'wp_vip' = 'true' as vip;
 select count(*) >= 1 as feed_written from public.feed_events;
 
 -- Other player cannot see alice.
 set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
 select count(*) = 1 and bool_and(username = 'bob') as bob_sees_self from public.players;
-do $$ begin perform public.farm_buy('v1'); raise exception 'bought without coins';
-exception when others then if sqlerrm <> 'NOT_ENOUGH_COINS' then raise; end if; end $$;
 do $$ begin perform public.finish_ninja(5, 5, 30); raise exception 'ninja below level 25';
 exception when others then if sqlerrm <> 'LEVEL_REQUIRED' then raise; end if; end $$;
 
@@ -63,6 +72,7 @@ select (public.finish_ninja(10, 10, 40))->>'exp' is not null as ninja_after_stor
 select (select username from public.leaderboard(5) limit 1) = 'bob' as leaderboard_by_story;
 do $$ begin perform public.shop_buy('story_power'); raise exception 'power without coins';
 exception when others then if sqlerrm <> 'NOT_ENOUGH_COINS' then raise; end if; end $$;
+select (public.complete_quest('story_eps', 0))->>'power' = '50' as story_quest;
 
 -- Anonymous: no data, no RPCs.
 set local role anon;
