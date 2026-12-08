@@ -100,7 +100,6 @@ WordTime — Telegram Mini App (@WordTimes_bot) для изучения англ
 - 2026-12-08: Орест перенёс работу в новую папку `E:\Проекты\newwordtime` (v9 в архиве). Проверка показала:
   в папке лежит **старая версия** (до бабы Зины): нет `src/story`, нет CLAUDE.md, нет `.env`, 6 миграций из 20,
   есть ферма/ивент/Brain/питомцы. По просьбе Ореста залил туда актуальный `main` (папка `wordtime-web`).
-  Остались лишние старые файлы, которые удалить удалённо нельзя (сборке не мешают): `src/pages/Farm.tsx`,
-  `src/pages/Event.tsx`, `src/games/Brain.tsx`, `src/components/BoostBadge.tsx`, `useBoost.ts`,
-  `src/styles/pages/brain.css|event.css|farm.css`, `wordtime-web/deploy.yml`, `wordtime-web/dist/`,
-  старые функции в `newwordtime/supabase/functions`. `.env` в папке нет — для локального запуска его надо создать.
+  Потом по просьбе Ореста старые файлы (Farm, Event, Brain, BoostBadge, useBoost, их css, `deploy.yml`, `dist`)
+  отправлены в Корзину Windows, сборка проходит. В корне `newwordtime` ещё лежат старые `package.json`,
+  `package-lock.json`, `wordtime-web.tar.gz`. `.env` в папке нет — для локального запуска его надо создать.
