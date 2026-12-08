@@ -6,8 +6,6 @@
 .pg-main .home-lang:active { transform: translateY(3px); box-shadow: none; }
 .pg-main .wt-pill { cursor: pointer; }
 
-.pg-main .home-hero { display: flex; align-items: center; gap: 14px; padding: 4px 0; }
-.pg-main .home-hero .wt-speech { flex: 1; }
 
 .pg-main .home-level-row { display: flex; align-items: center; gap: 14px; }
 .pg-main .home-level-num {
@@ -45,7 +43,8 @@
 .pg-main .lb-rank.r1 { background: var(--yellow); color: #5A3D00; }
 .pg-main .lb-rank.r2 { background: #CBD3E1; color: #39425A; }
 .pg-main .lb-rank.r3 { background: #F0B37E; color: #5C3210; }
-.pg-main .lb-pet { font-size: 22px; }
+.pg-main .lb-ava { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; overflow: hidden; background: var(--orange-soft); color: var(--orange-text); font-weight: 900; font-size: 15px; }
+.pg-main .lb-ava img { width: 100%; height: 100%; object-fit: cover; }
 .pg-main .lb-name { flex: 1; font-weight: 800; font-size: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pg-main .lb-you { margin-left: 6px; font-size: 12px; font-weight: 900; color: #fff; background: var(--primary); padding: 2px 8px; border-radius: var(--pill); }
 .pg-main .lb-row.me .lb-name { color: var(--primary-text); }
@@ -61,3 +60,33 @@
 .pg-main .home-wp-bar { margin-top: 6px; height: 8px; border-radius: 4px; background: var(--card); overflow: hidden; }
 .pg-main .home-wp-bar i { display: block; height: 100%; background: var(--blue); border-radius: 4px; }
 .pg-main .home-wp-lvl { color: var(--blue-text); }
+
+/* Story mode: Zina's chapter card, the first thing on Home */
+.pg-main .home-story {
+  position: relative; display: flex; align-items: flex-end; gap: 4px; min-height: 168px; padding: 16px 16px 0 0; overflow: hidden; cursor: pointer;
+  border-radius: var(--r-lg); color: #fff; background: linear-gradient(135deg, #FFB03A 0%, #FF7A3D 45%, #FF4F6E 100%);
+  box-shadow: 0 5px 0 #D9573A, 0 16px 30px rgba(255, 92, 108, .28); transition: transform .08s;
+}
+.pg-main .home-story:active { transform: translateY(4px); box-shadow: 0 1px 0 #D9573A; }
+.pg-main .home-story-bg { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 18% 105%, rgba(255,255,255,.35) 0 34%, transparent 35%), radial-gradient(circle at 92% 8%, rgba(255,255,255,.18) 0 16%, transparent 17%); }
+.pg-main .home-story-zina { position: relative; width: 124px; flex-shrink: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,.18)); }
+.pg-main .home-story-body { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-bottom: 16px; }
+.pg-main .home-story-body small { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .7px; opacity: .9; }
+.pg-main .home-story-body b { font-size: 24px; font-weight: 900; line-height: 1.05; letter-spacing: -.3px; }
+.pg-main .home-story-prog { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 900; }
+.pg-main .home-story-bar { flex: 1; height: 8px; border-radius: 99px; background: rgba(255,255,255,.3); overflow: hidden; }
+.pg-main .home-story-bar i { display: block; height: 100%; background: #fff; border-radius: inherit; }
+.pg-main .home-story-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.pg-main .home-story-power { font-size: 13px; font-weight: 900; background: rgba(255,255,255,.22); padding: 5px 9px; border-radius: 99px; white-space: nowrap; }
+.pg-main .home-story-power.over { background: #FFE14D; color: #7A4B00; }
+.pg-main .home-story-btn { background: #fff; color: #E5533D; font-weight: 900; font-size: 15px; padding: 9px 16px; border-radius: 99px; box-shadow: 0 3px 0 rgba(0,0,0,.12); white-space: nowrap; }
+
+/* Gifts · Quests · Parcels: three small doors under Zina's card. */
+.pg-main .home-zina-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 4px; }
+.pg-main .home-zina-links button {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px;
+  background: var(--card); border: 2px solid var(--line); border-radius: 18px; box-shadow: 0 3px 0 var(--line);
+  color: var(--text); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.pg-main .home-zina-links button:active { transform: translateY(3px); box-shadow: none; }
+.pg-main .home-zina-links span { font-size: 22px; line-height: 1; }

@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
-import { BoostBadge } from '../components/BoostBadge';
 import { useI18n } from '../lib/i18n';
-import { isBoostActive, useAction, useModeProgress, usePlayer, useWords, type WordItem } from '../lib/game';
+import { useAction, useModeProgress, useWords, type WordItem } from '../lib/game';
 import { useSpeak } from '../lib/useSpeak';
 import { haptic } from '../lib/telegram';
 import { noteMistake } from '../lib/mistakes';
@@ -13,7 +12,6 @@ const PER_LEVEL = 5;
 
 export default function Find() {
   const { t } = useI18n();
-  const { data: p } = usePlayer();
   const { level, ready } = useModeProgress('pairs');
   const words = useWords(ready ? level : undefined);
   const { run } = useAction();
@@ -29,7 +27,6 @@ export default function Find() {
   const [matched, setMatched] = useState<string[]>([]);
   const [wrong, setWrong] = useState<string[]>([]);
   const [floatExp, setFloatExp] = useState<number | null>(null);
-  const boosted = isBoostActive(p?.boost_exp_until);
 
   // New level → fresh board.
   useEffect(() => { setMatched([]); setSelL(null); setSelR(null); setFloatExp(null); }, [pool]);
@@ -74,13 +71,12 @@ export default function Find() {
       <div className="bg-pattern" />
       <main id="main-content" className="ready">
         <div className="top-header"><BackLink to="/play" k="back_to_modes" /></div>
-        <BoostBadge until={p?.boost_exp_until} />
         <div className="progress-section">
           <div className="lvl-info">
             <span>LVL {level}</span>
             <span>{matched.length} / {PER_LEVEL}</span>
           </div>
-          <div className="bar-bg"><div className={`bar-fill${boosted ? ' boosted' : ''}`} style={{ width: `${(matched.length / PER_LEVEL) * 100}%` }} /></div>
+          <div className="bar-bg"><div className="bar-fill" style={{ width: `${(matched.length / PER_LEVEL) * 100}%` }} /></div>
         </div>
 
         <div className="game-grid">
@@ -104,7 +100,7 @@ export default function Find() {
           </div>
         </div>
       </main>
-      <div className={`floating-exp${floatExp ? ' show' : ''}${boosted ? ' boosted' : ''}`}>+{floatExp ?? 5} {t('exp_word', 'ОПЫТ')}</div>
+      <div className={`floating-exp${floatExp ? ' show' : ''}`}>+{floatExp ?? 5} {t('exp_word', 'ОПЫТ')}</div>
     </Page>
   );
 }

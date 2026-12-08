@@ -7,10 +7,11 @@ import { rewardIcon, rewardLabel } from '../lib/rewards';
 import { haptic } from '../lib/telegram';
 import { fmt } from '../lib/format';
 
+/** Parcels from Baba Zina (the old cases): Сила or TIME inside. */
 const TYPES = [
-  { id: 'normal', name: 'Обычный Кейс', icon: '📦' },
-  { id: 'stylish', name: 'Стильный Кейс', icon: '🧰' },
-  { id: 'premium', name: 'Премиум Кейс', icon: '💎' },
+  { id: 'normal', name: 'Посылка', icon: '📦' },
+  { id: 'stylish', name: 'Большая посылка', icon: '🧺' },
+  { id: 'premium', name: 'Посылка с пирожками', icon: '🥧' },
 ] as const;
 
 type Loot = { stage: 'opening' | 'reveal'; icon: string; reward?: { kind: string; amount: number }; shown?: boolean };
@@ -46,12 +47,15 @@ export default function Cases() {
     <Page name="cases" back="/shop">
       <main id="main-content" className="ready">
         <div className="top-header"><BackLink to="/shop" k="tab_shop" fb="Магазин" /></div>
-        <div style={{ textAlign: 'center', marginBottom: 25 }}>
-          <h1 className="case-name" style={{ fontSize: 20 }}>{t('cases_title', 'ИНВЕНТАРЬ')}</h1>
+        <div className="zina-head">
+          <img className="zina-head-img" src={`${import.meta.env.BASE_URL}story/zina-cut.png`} alt="" />
+          <div>
+            <h1 className="case-name" style={{ fontSize: 20 }}>{t('parcels_title', 'Посылки от бабы Зины')}</h1>
+            <div className="zina-head-desc">{t('parcels_desc', 'Внутри сила для истории или TIME')}</div>
+          </div>
         </div>
 
         <div className="resources-bar">
-          <div className="res-item"><span className="res-icon">⭐</span><span className="res-val v-exp">{fmt(p?.exp ?? 0)}</span></div>
           <div className="res-item"><span className="res-icon">⏳</span><span className="res-val v-time">{fmt(p?.coins ?? 0)}</span></div>
         </div>
 
@@ -62,7 +66,7 @@ export default function Cases() {
               <div key={type.id} className={`case-card${count === 0 ? ' empty' : ''}`}>
                 <div className="case-img">{type.icon}</div>
                 <div className="case-info">
-                  <div className="case-name">{t(`case_${type.id}`, type.name)}</div>
+                  <div className="case-name">{t(`r_case_${type.id}`, type.name)}</div>
                   <div className="case-count">{t('cases_in_stock', 'В наличии:')} <span>{count} {t('pcs', 'шт.')}</span></div>
                 </div>
                 <button className="open-btn" disabled={count <= 0 || !!loot} onClick={() => open(type)}>

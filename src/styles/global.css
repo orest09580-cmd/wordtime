@@ -284,19 +284,6 @@ img { max-width: 100%; }
 .wt-secondary { margin-top: 12px; background: var(--card) !important; border: 2px solid var(--line) !important; color: var(--text) !important; box-shadow: 0 4px 0 var(--line) !important; }
 .wt-hit-flash { box-shadow: inset 0 0 120px var(--red); }
 
-/* Mascot */
-.wt-mascot { display: block; flex-shrink: 0; }
-.wt-mascot.bob { animation: wt-bob 2.6s ease-in-out infinite; }
-@keyframes wt-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
-.wt-speech {
-  position: relative; background: var(--card); border: 2px solid var(--line); border-radius: var(--r);
-  padding: 12px 14px; font-weight: 800; font-size: 15px; line-height: 1.35;
-}
-.wt-speech::before {
-  content: ''; position: absolute; left: -9px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%) rotate(45deg);
-  background: var(--card); border-left: 2px solid var(--line); border-bottom: 2px solid var(--line);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
@@ -335,45 +322,6 @@ img { max-width: 100%; }
 }
 @keyframes fx-leave { to { opacity: 0; transform: translate(-50%, -110%) scale(0.85); } }
 
-.fx-overlay {
-  position: fixed; inset: 0; z-index: 4500; display: grid; place-items: center; padding: 24px;
-  background: var(--overlay); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  animation: fx-fade 0.25s ease-out;
-}
-.fx-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-.fx-lvl-card {
-  position: relative; z-index: 2; width: 100%; max-width: 360px; text-align: center;
-  background: var(--card); border: 2px solid var(--line); border-radius: 28px; padding: 0 20px 20px;
-  box-shadow: 0 5px 0 var(--line), var(--shadow-lg); animation: fx-card 0.55s cubic-bezier(.2, 1.4, .4, 1) both;
-}
-.fx-lvl-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 8px; border-radius: 26px 26px 0 0; background: var(--stripe); }
-.fx-medal-wrap { position: relative; height: 190px; margin: 0 -20px 4px; display: grid; place-items: center; overflow: hidden; border-radius: 26px 26px 0 0; }
-.fx-rays { position: absolute; width: 340px; height: 340px; fill: var(--yellow-soft); animation: fx-rot 14s linear infinite; }
-[data-theme='light'] .fx-rays { fill: #FFF1C2; }
-.fx-medal {
-  position: relative; width: 120px; height: 120px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: radial-gradient(circle at 35% 30%, #FFE680, #FFC72C 55%, #F0A800);
-  border: 6px solid #FFF4C7; box-shadow: 0 6px 0 #D9A100, 0 0 0 6px rgba(255, 199, 44, 0.25);
-  color: #6B4700; animation: fx-medal 0.7s cubic-bezier(.2, 1.6, .4, 1) 0.15s both;
-}
-.fx-medal-lbl { font-size: 14px; font-weight: 900; letter-spacing: 1px; opacity: 0.8; margin-bottom: -6px; }
-.fx-medal-num { font-size: 52px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
-.fx-mascot { position: absolute; right: 24px; bottom: 6px; animation: fx-pop 0.5s cubic-bezier(.2, 1.6, .4, 1) 0.5s both; }
-.fx-lvl-title { font-size: 28px; font-weight: 900; letter-spacing: -0.4px; }
-.fx-lvl-sub { font-size: 15px; font-weight: 700; color: var(--muted); margin: 4px 0 16px; }
-.fx-unlocks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; text-align: left; }
-.fx-unlock {
-  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r);
-  background: var(--cs); border: 2px solid var(--c); font-weight: 900; font-size: 16px;
-  animation: fx-pop 0.45s cubic-bezier(.2, 1.6, .4, 1) 0.7s both;
-}
-.fx-unlock small { display: block; font-size: 12px; font-weight: 800; color: var(--muted); }
-.fx-unlock-ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: var(--card); }
-.fx-unlock-pet { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--card); }
-@keyframes fx-fade { from { opacity: 0; } }
-@keyframes fx-card { from { opacity: 0; transform: scale(0.7) translateY(40px); } }
-@keyframes fx-medal { from { transform: scale(0) rotate(-120deg); } }
-@keyframes fx-rot { to { transform: rotate(360deg); } }
 
 /* Games used to show their own "+5 EXP" text; the global effect replaces it. */
 .floating-exp, #floating-exp { display: none !important; }
@@ -400,3 +348,10 @@ img { max-width: 100%; }
 @keyframes wt-count-pop { 0% { transform: scale(0.3); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
 .wt-tab .ti { position: relative; }
 .wt-tab .ti .wt-count { top: -4px; right: 2px; border-color: var(--bg); }
+
+.rv-zina { width: 132px; height: auto; display: block; margin: 0 auto 8px; }
+/* Baba Zina at the top of the gifts and parcels screens. */
+.zina-head { display: flex; align-items: center; gap: 12px; text-align: left; margin-bottom: 18px; }
+.zina-head-img { width: 76px; height: 76px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.15)); }
+.zina-head .page-title, .zina-head .case-name { margin: 0; text-transform: none; }
+.zina-head-desc, .zina-head .page-desc { font-size: 13px; font-weight: 700; color: var(--muted); margin-top: 2px; }

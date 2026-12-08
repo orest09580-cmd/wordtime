@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
 import { T, useI18n } from '../lib/i18n';
-import { isBoostActive, useAction, usePlayer, type WordItem } from '../lib/game';
+import { useAction, usePlayer, type WordItem } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { useKnownWords } from './useWordSample';
 import { cssVar, shuffle } from './common';
 
 const GRAVITY = 0.045;
-const REQ_LEVEL = 25;
+const REQ_LEVEL = 25; // kept for players who reached it before levels were retired
+const REQ_EPISODES = 6;
 // Fill and outline come from the theme tokens at draw time.
 const COLORS = {
   neutral: { line: '--blue', fill: '--card', glow: '--blue-soft' },
@@ -42,15 +43,12 @@ export default function Ninja() {
   const { data: p } = usePlayer();
   const words = useKnownWords();
   const { run } = useAction();
-  const boosted = isBoostActive(p?.boost_exp_until);
-  const allowed = (p?.level ?? 0) >= REQ_LEVEL;
+  const allowed = (p?.story_eps ?? 0) >= REQ_EPISODES || (p?.level ?? 0) >= REQ_LEVEL;
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wordsRef = useRef<WordItem[]>([]);
-  const boostRef = useRef(boosted);
   useEffect(() => {
     wordsRef.current = words.data ?? [];
-    boostRef.current = boosted;
   });
   const startRef = useRef<() => void>(() => {});
 
@@ -127,7 +125,7 @@ export default function Ninja() {
       const combo = h.combo + 1;
       maxCombo = Math.max(maxCombo, combo);
       if (current) used.add(current.item_id);
-      push({ score: h.score + 10, exp: h.exp + (boostRef.current ? 4 : 2), combo, miss: 0, showMiss: false, showCombo: combo > 2 });
+      push({ score: h.score + 10, exp: h.exp + 2, combo, miss: 0, showMiss: false, showCombo: combo > 2 });
       if (combo > 2) setTimeout(() => push({ showCombo: false }), 1000);
     }
 
@@ -285,7 +283,6 @@ export default function Ninja() {
           <BackLink to="/play" k="back_to_modes" />
           <div className="rewards-pnl">
             <div className="rew-badge"><span>⭐</span> <b>{hud.exp}</b></div>
-            <div className="rew-badge boost-badge" style={{ display: boosted ? 'flex' : 'none' }}><span>⚡</span> <b>x2 EXP</b></div>
           </div>
         </div>
         <div className="hud-right">
@@ -308,15 +305,15 @@ export default function Ninja() {
 
       <div className={`overlay${phase === 'start' ? ' show' : ''}`}>
         <div className="modal-card">
-          <div className="mod-title">NEON NINJA</div>
+          <div className="mod-title">{t('mode_ninja_title', 'Ниндзя слов')}</div>
           <div className="rule-grid">
             <div className="rule-item"><div className="rule-icon">⚔️</div><T as="div" className="rule-text" k="ninja_rule1" fb="Разрежь фигуру с <span>ПРАВИЛЬНЫМ</span> переводом. Ошибка = минус жизнь." /></div>
             <div className="rule-item"><div className="rule-icon">⚠️</div><T as="div" className="rule-text" k="ninja_rule2" fb="Пропустил 3 правильных слова подряд — <span>КОНЕЦ ИГРЫ</span>." /></div>
-            <div className="rule-item"><div className="rule-icon">🏆</div><T as="div" className="rule-text" k="ninja_rule3_v2" fb="За верный срез: <span>+2 EXP</span>, а за игру ещё TIME." /></div>
+            <div className="rule-item"><div className="rule-icon">🏆</div><T as="div" className="rule-text" k="ninja_rule3_z" fb="За игру: <span>TIME</span> и <span>+15% силы</span> для истории." /></div>
           </div>
           {loading ? <div className="loader" style={{ display: 'block' }} /> : (
             <button className="mod-btn" disabled={!allowed || !enoughWords} onClick={() => { haptic.tap(); startRef.current(); }}>
-              {!allowed ? t('ninja_req_lvl', 'НУЖЕН 25 УРОВЕНЬ') : t('ninja_play', 'ИГРАТЬ')}
+              {!allowed ? t('ninja_req_ep', 'ОТКРОЕТСЯ ПОСЛЕ ЭПИЗОДА 6') : t('ninja_play', 'ИГРАТЬ')}
             </button>
           )}
         </div>

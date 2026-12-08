@@ -3,9 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
-import { BoostBadge } from '../components/BoostBadge';
 import { useI18n } from '../lib/i18n';
-import { isBoostActive, useAction, useModeProgress, usePlayer, useWords, type WordItem } from '../lib/game';
+import { useAction, useModeProgress, useWords, type WordItem } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { noteMistake } from '../lib/mistakes';
 import { shuffle } from './common';
@@ -20,7 +19,6 @@ export default function SpeedRush() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { data: p } = usePlayer();
   const { level: round, ready } = useModeProgress('rush');
   const words = useWords(ready ? (round - 1) * 5 + 1 : undefined, ready ? round * 5 : undefined);
   const { run, busy } = useAction();
@@ -37,7 +35,6 @@ export default function SpeedRush() {
   const deck = useRef<WordItem[]>([]);
   const locked = useRef(false);
   const stats = useRef({ score: 0, maxCombo: 1 });
-  const boosted = isBoostActive(p?.boost_exp_until);
   const pool = words.data ?? [];
 
   const nextTask = useCallback(() => {
@@ -132,7 +129,6 @@ export default function SpeedRush() {
           <div className="lvl-badge"><span>{t('rush_round_label', 'РАУНД')}</span> <span>{round}</span></div>
         </div>
 
-        <BoostBadge until={p?.boost_exp_until} />
 
         <div className="info-panel">
           <div className="stat-box">
@@ -173,8 +169,8 @@ export default function SpeedRush() {
           <div className="end-stat"><span>{t('max_combo', 'МАКС. КОМБО')}</span><strong>x{maxCombo}</strong></div>
           <div className="end-stat">
             <span>{t('exp_plus', 'ПОЛУЧЕНО EXP')}</span>
-            <strong className={boosted ? 'boosted' : ''} style={{ color: 'var(--gold)' }}>
-              {result ? result.exp : '...'}{boosted && result ? ' (x2)' : ''}
+            <strong style={{ color: 'var(--gold)' }}>
+              {result ? result.exp : '...'}
             </strong>
           </div>
         </div>

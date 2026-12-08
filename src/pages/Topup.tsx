@@ -70,7 +70,7 @@ export default function Topup() {
                 <div style={{ fontSize: 50 }}>🚀</div>
                 <div style={{ flex: 1 }}>
                   <div className="pack-name" style={{ color: 'var(--green)', fontSize: 18 }}>{t('topup_starter_title', 'СТАРТОВЫЙ НАБОР')}</div>
-                  <div className="pack-desc" style={{ color: 'var(--muted)' }}>{t('topup_starter_desc', '8000 ⏳ + 2 Стильных Кейса + Буст. ДОСТУПНО ТОЛЬКО 1 РАЗ!')}</div>
+                  <div className="pack-desc" style={{ color: 'var(--muted)' }}>{t('topup_starter_desc', '8000 ⏳ + 2 большие посылки + x2 сила на сутки. ТОЛЬКО 1 РАЗ!')}</div>
                   <button className="stars-btn" style={{ marginTop: 15, background: 'var(--green)', color: '#fff', boxShadow: '0 4px 0 var(--green-d)' }}>
                     <div className="price-row">
                       <span className="old-price" style={{ color: 'rgba(255,255,255,0.7)' }}>299</span>
@@ -99,7 +99,7 @@ export default function Topup() {
             <div className="profit-badge">{t('badge_profitable', 'ВЫГОДНО')}</div>
             <div className="pack-left">
               <div className="pack-name">{t('pack_2_name', 'НАБОР ИГРОКА')}</div>
-              <div className="pack-desc">{t('pack_2_desc', 'Хватает на покупку кейсов и бусты')}</div>
+              <div className="pack-desc">{t('pack_2_desc', 'Хватит на посылки и силу')}</div>
             </div>
             <div className="pack-right">
               <div className="pack-val">6 300 ⏳</div>
@@ -130,7 +130,7 @@ export default function Topup() {
             <div className="profit-badge">{t('badge_sale', 'АКЦИЯ')}</div>
             <div className="pack-left">
               <div className="pack-name">{t('pack_4_name', 'НАБОР ИНВЕСТОРА')}</div>
-              <div className="pack-desc">{t('pack_4_desc', 'Для крутой Фермы и Роли')}</div>
+              <div className="pack-desc">{t('pack_4_desc', 'Для бака 200% и роли')}</div>
             </div>
             <div className="pack-right">
               <div className="pack-val">24 000 ⏳</div>

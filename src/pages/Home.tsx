@@ -2,29 +2,28 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
-import { Mascot } from '../components/Mascot';
 import { IconChevron } from '../components/Icons';
 import { T, useI18n } from '../lib/i18n';
 import { supabase, rpc } from '../lib/supabase';
-import { expToNext, usePlayer, useProgress, wpClaimable, wpLevelInfo } from '../lib/game';
-import { cap, fmt, petEmoji } from '../lib/format';
+import { usePlayer, useProgress, wpClaimable, wpLevelInfo } from '../lib/game';
+import { cap, fmt } from '../lib/format';
 import { ModeGrid, recommendedMode, useStartMode } from './Mode';
 import { askWriteAccess } from '../lib/notify';
-import { tg } from '../lib/telegram';
+import { haptic, tg } from '../lib/telegram';
+import { StoryCard } from '../story/StoryCard';
 import { useAction } from '../lib/game';
 
-interface Leader { username: string; display_name: string | null; title: string | null; role: string; level: number; photo_url: string | null; created_at: string }
+interface Leader { username: string; display_name: string | null; title: string | null; role: string; level: number; story_eps?: number; photo_url: string | null; created_at: string }
 interface FeedEvent { id: number; username: string; event_type: string; event_val: string | null; created_at: string }
 
 const FEED: Record<string, { icon: string; c: string; key: string; fb: string; inline?: boolean }> = {
-  lvl_up: { icon: '⭐', c: 'yellow', key: 'feed_lvl_up', fb: 'Достиг <span class="feed-val">{val}</span> уровня!' },
-  new_pet: { icon: '🐾', c: 'primary', key: 'feed_new_pet', fb: 'Открыл питомца за <span class="feed-val">{val}</span> LVL!' },
   speed_combo: { icon: '🔥', c: 'orange', key: 'feed_speed_combo', fb: 'Сделал комбо <span class="feed-val">x{val}</span> в Speed Rush!' },
   pair_lvl: { icon: '🧩', c: 'green', key: 'feed_pair_lvl', fb: 'Прошел <span class="feed-val">{val}</span> уровень в Найди пару!' },
   tf_lvl: { icon: '⚖️', c: 'blue', key: 'feed_tf_lvl', fb: 'Дошел до <span class="feed-val">{val}</span> уровня в True/False!' },
   tower: { icon: '🏗️', c: 'primary', key: 'feed_tower', fb: 'Построил башню в <span class="feed-val">{val}</span> блоков!' },
-  ninja_combo: { icon: '⚔️', c: 'red', key: 'feed_ninja_combo', fb: 'Оформил комбо <span class="feed-val">x{val}</span> в Neon Ninja!' },
-  echo_lvl: { icon: '🔊', c: 'teal', key: 'feed_echo_lvl', fb: 'Дошел до <span class="feed-val">{val}</span> уровня в Neon Echo!' },
+  ninja_combo: { icon: '⚔️', c: 'red', key: 'feed_ninja_combo_z', fb: 'Оформил комбо <span class="feed-val">x{val}</span> в Ниндзя слов!' },
+  echo_lvl: { icon: '🔊', c: 'teal', key: 'feed_echo_lvl_z', fb: 'Дошёл до <span class="feed-val">{val}</span> уровня в Эхо!' },
+  story_ep: { icon: '📖', c: 'orange', key: 'feed_story_ep', fb: 'Прошёл <span class="feed-val">{val}</span> эпизод истории!' },
   wp_lvl: { icon: '🏆', c: 'yellow', key: 'live_wp_lvl', fb: '<b>{user}</b> достиг <b>{val} уровня</b> Word Pass!', inline: true },
   wp_vip: { icon: '👑', c: 'yellow', key: 'live_wp_vip', fb: '<b>{user}</b> купил VIP Word Pass!', inline: true },
 };
@@ -96,20 +95,11 @@ export default function Home() {
     return () => { void supabase.removeChannel(ch); };
   }, [qc]);
 
-  const level = me?.level ?? 1;
-  const need = expToNext(level);
   const streak = me ? liveStreak(me.streak, me.last_played_date) : 0;
-  const playedToday = !!me?.last_played_date && new Date(me.last_played_date).toDateString() === new Date().toDateString();
-  const next = recommendedMode(level);
+  const next = recommendedMode(me);
   const nextLvl = progress.data?.find((p) => p.mode === next.progress)?.level;
   const target = languages.find((l) => l.code === me?.target_lang);
-  const name = me?.display_name || me?.username || '';
 
-  const hello = playedToday
-    ? t('home_hello_done', 'Отлично, {name}! Сегодня ты уже занимался. Ещё раунд?', { name })
-    : streak > 0
-      ? t('home_hello_streak', '{name}, у тебя серия {n} дн. Сыграй сегодня, чтобы её не потерять!', { name, n: streak })
-      : t('home_hello_new', 'Привет, {name}! Пять минут в день, и слова запомнятся сами.', { name });
 
   return (
     <Page name="main" tab="home">
@@ -124,21 +114,13 @@ export default function Home() {
           </div>
         </div>
 
-        <section className="home-hero">
-          <Mascot size={104} mood={playedToday ? 'cheer' : 'happy'} bob />
-          <div className="wt-speech">{hello}</div>
-        </section>
+        <StoryCard />
 
-        <section className="wt-card home-level">
-          <div className="home-level-row">
-            <div className="home-level-num">{level}</div>
-            <div className="home-level-info">
-              <div className="home-level-title">{t('home_level', 'Уровень {lvl}', { lvl: level })}</div>
-              <div className="wt-progress"><i style={{ width: `${Math.min(100, ((me?.exp ?? 0) / need) * 100)}%` }} /></div>
-              <div className="home-level-sub">{t('home_exp_left', 'Ещё {n} EXP до следующего уровня', { n: Math.max(0, need - (me?.exp ?? 0)) })}</div>
-            </div>
-          </div>
-        </section>
+        <div className="home-zina-links">
+          <button onClick={() => { haptic.tap(); navigate('/calendar'); }}><span>🥧</span>{t('home_gifts', 'Гостинцы')}</button>
+          <button onClick={() => { haptic.tap(); navigate('/quests'); }}><span>🎯</span>{t('home_quests', 'Задания')}</button>
+          <button onClick={() => { haptic.tap(); navigate('/cases'); }}><span>📦</span>{t('home_parcels', 'Посылки')}</button>
+        </div>
 
         <button className="wt-btn green big block home-play" onClick={() => start(next)}>
           <span className="home-play-ico">▶</span>
@@ -173,9 +155,9 @@ export default function Home() {
             return (
               <div key={u.username} className={`lb-row${isMe ? ' me' : ''}`}>
                 <div className={`lb-rank r${i + 1}`}>{i + 1}</div>
-                <div className="lb-pet">{petEmoji(u.level || 1)}</div>
+                <div className="lb-ava">{u.photo_url ? <img src={u.photo_url} alt="" /> : (u.display_name || u.username).slice(0, 1).toUpperCase()}</div>
                 <div className="lb-name">{u.display_name || u.username}{isMe && <span className="lb-you">{t('lb_you_v2', 'вы')}</span>}</div>
-                <div className="lb-lvl">{u.level || 1} <small>LVL</small></div>
+                <div className="lb-lvl">{u.story_eps ?? 0} <small>{t('lb_eps', 'эп.')}</small></div>
               </div>
             );
           })}

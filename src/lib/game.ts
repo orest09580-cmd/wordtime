@@ -1,10 +1,11 @@
 // Player state, typed RPC calls and shared game helpers.
 import { useCallback, useState } from 'react';
+import { LESSON_POWER, story } from '../story/state';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase, rpc, GameError } from './supabase';
 import { useI18n } from './i18n';
 import { toast } from './toast';
-import { emitReward, totalExp } from './fx';
+import { emitReward } from './fx';
 
 export interface Player {
   id: string;
@@ -21,6 +22,11 @@ export interface Player {
   sparks: number;
   exp: number;
   level: number;
+  /** Finished story episodes: the measure of progress now that levels are gone. */
+  story_eps: number;
+  story_power_credit?: number;
+  story_boost_until?: string | null;
+  story_tank?: number;
   wp_exp: number;
   wp_vip: boolean;
   wp_claimed_free: number[];
@@ -48,7 +54,7 @@ export interface Player {
   created_at: string;
 }
 
-export type Mode = 'pairs' | 'rush' | 'echo' | 'tf' | 'ninja' | 'tower' | 'brain';
+export type Mode = 'pairs' | 'rush' | 'echo' | 'tf' | 'ninja' | 'tower';
 
 export interface Progress { mode: Mode; target_lang: string; level: number; best: number; progress: number }
 
@@ -145,7 +151,7 @@ export function useWords(from: number | undefined, to?: number) {
 }
 
 // Actions where gains are already shown by their own screen, or that only spend.
-const QUIET_FX = new Set(['set_languages', 'set_username', 'shop_buy', 'farm_buy', 'wp_buy_vip', 'set_notify', 'review_answer', 'claim_calendar', 'open_case']);
+const QUIET_FX = new Set(['set_languages', 'set_username', 'shop_buy', 'wp_buy_vip', 'set_notify', 'review_answer', 'claim_calendar', 'open_case']);
 
 export interface ActionResult { player?: Player; [k: string]: unknown }
 
@@ -165,19 +171,16 @@ export function useAction() {
           const next = { ...(old ?? {}), ...res.player } as Player;
           qc.setQueryData(['player'], next);
           if (old) {
-            // Quiet actions show their own feedback but still get the level-up celebration.
+            // Quiet actions show their own feedback. Levels are hidden: story episodes mark progress instead.
             const quiet = QUIET_FX.has(fn);
-            emitReward({
-              exp: quiet ? 0 : totalExp(next.level, next.exp) - totalExp(old.level, old.exp),
-              coins: quiet ? 0 : next.coins - old.coins,
-              fromLevel: old.level,
-              toLevel: next.level,
-            });
+            emitReward({ exp: 0, coins: quiet ? 0 : next.coins - old.coins });
           }
         }
         if (fn.startsWith('finish_') || fn === 'set_languages' || fn === 'import_local_progress') {
           qc.invalidateQueries({ queryKey: ['progress'] });
         }
+        // Every finished lesson charges the story's power, also past 100%.
+        if (fn.startsWith('finish_')) { story.addPower(LESSON_POWER); toast(t('story_power_gain', '+{n}% силы для истории 💪', { n: LESSON_POWER })); }
         return res;
       } catch (e) {
         const code = e instanceof GameError ? e.code : 'SERVER';
@@ -216,7 +219,7 @@ export const ERRORS: Record<string, string> = {
   COOLDOWN: 'Ник можно менять раз в 24 ч',
   TOO_FAST: 'Слишком быстро',
   LEVEL_MISMATCH: 'Прогресс обновился, перезагружаю',
-  LEVEL_REQUIRED: 'Нужен более высокий уровень',
+  LEVEL_REQUIRED: 'Пройди больше эпизодов истории',
   MAX_LEVEL: 'Максимальный уровень',
   SAME_LANG: 'Родной и изучаемый язык должны отличаться',
 };
