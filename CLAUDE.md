@@ -77,6 +77,8 @@ WordTime — Telegram Mini App (@WordTimes_bot) для изучения англ
 - Edge Functions деплоятся отдельно (Supabase MCP `deploy_edge_function`).
 - Локальная сборка без .env: `VITE_SUPABASE_URL=http://127.0.0.1:9 VITE_SUPABASE_PUBLISHABLE_KEY=dummy npx vite build`.
 - `/story` открывается и вне Telegram (для тестов в браузере).
+- **Рабочая папка Ореста на компьютере: `E:\Проекты\newwordtime`** (старая папка v9 ушла в архив).
+  Главная версия кода — ветка `main` на GitHub; папку на компьютере сверять с ней.
 
 ## 4. Что дальше
 
@@ -95,3 +97,6 @@ WordTime — Telegram Mini App (@WordTimes_bot) для изучения англ
 - 2026-12-08: Всё выкачено в игру. Миграции 012 (через MCP), 013 и 014 (Орест вставил вручную в SQL Editor,
   поэтому в списке миграций Supabase их нет), `notify-daily` v3, PR 1 смержен, GitHub Pages обновился.
   Фермы вернули одному игроку 750 TIME.
+- 2026-12-08: Орест перенёс работу в новую папку `E:\Проекты\newwordtime` (v9 в архиве). Проверка показала:
+  в папке лежит **старая версия** (до бабы Зины): нет `src/story`, нет CLAUDE.md, нет `.env`, 6 миграций из 20,
+  есть ферма/ивент/Brain/питомцы. Нужно залить туда актуальный `main`.
