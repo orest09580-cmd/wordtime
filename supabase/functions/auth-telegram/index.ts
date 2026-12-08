@@ -26,6 +26,9 @@ const cors = {
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
+// Progress from the old site is no longer carried over (full reset on 2026-12-08).
+const IMPORT_LEGACY = false;
+
 const REF_INVITER_BONUS = 200;
 const REF_NEW_PLAYER_BONUS = 50;
 
@@ -71,7 +74,9 @@ async function createPlayer(tg: TelegramUser, startParam?: string) {
   const authId = await getOrCreateAuthUser(tg);
 
   // 1. Returning player from the old site: import their progress.
-  const { data: legacy } = await admin.from("user_progress").select("*").eq("tg_id", tg.id).maybeSingle();
+  const { data: legacy } = IMPORT_LEGACY
+    ? await admin.from("user_progress").select("*").eq("tg_id", tg.id).maybeSingle()
+    : { data: null };
 
   if (legacy) {
     const row = legacy as LegacyRow;
@@ -206,6 +211,7 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === "link_legacy") {
+      if (!IMPORT_LEGACY) return json({ error: "DISABLED" }, 400);
       return await linkLegacy(playerId, String(body.username ?? "").trim(), String(body.password ?? ""));
     }
 

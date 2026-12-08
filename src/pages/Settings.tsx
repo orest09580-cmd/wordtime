@@ -8,6 +8,8 @@ import { BOT_APP_URL, haptic, tg } from '../lib/telegram';
 import { toast } from '../lib/toast';
 
 const INTERFACE_LANGS = ['ru', 'uk'];
+// Old login/password accounts are no longer carried over (full reset on 2026-12-08).
+const SHOW_LEGACY_LINK = false;
 
 type BtnState = { text: string; kind: 'ok' | 'err' } | null;
 
@@ -251,7 +253,7 @@ export default function Settings() {
             </div>
           </div>
 
-          {p && !p.legacy_username && tg?.initData && (
+          {SHOW_LEGACY_LINK && p && !p.legacy_username && tg?.initData && (
             <div className="settings-group">
               <span className="group-label">{t('link_label', 'СТАРЫЙ АККАУНТ (ЛОГИН/ПАРОЛЬ)')}</span>
               <div className="input-wrapper">
