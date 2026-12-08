@@ -1,68 +1,75 @@
-# WordTime
+# WordTime — «Ба, я доехал!»
 
-Telegram Mini App for learning English and Norwegian (Bokmål) through short games.
-React 19 + TypeScript + Vite on the front, Supabase (Postgres, RLS, Edge Functions) on the back,
-hosted on GitHub Pages.
+Telegram Mini App ([@WordTimes_bot](https://t.me/WordTimes_bot)) для изучения английского через сюжет.
+Внук сел не в тот самолёт, оказался в Порт-Хэппи без чемодана и выкручивается на английском,
+а баба Зина комментирует каждый его шаг. Тексты на русском и украинском, озвучены только английские слова.
 
-## How it fits together
+Подробная концепция, правила работы и журнал решений — в [CLAUDE.md](CLAUDE.md).
 
-- **Login** happens only through Telegram. The app sends Telegram's signed `initData` to the
-  `auth-telegram` Edge Function, which checks the signature with the bot token and returns a
-  Supabase session. Old players are moved over automatically on their first login (matched by
-  Telegram id); players who used a login/password can link that account once in Settings.
-- **All game logic runs in Postgres functions** (`supabase/migrations/*_v2_game_logic.sql`).
-  The browser can read its own player row, but every change (coins, exp, levels, rewards)
-  goes through an RPC that validates it. Direct writes to tables are blocked by RLS and grants.
-- **Words** live in `units → lessons → items → item_texts` (one text per language).
-  `lesson_words(from, to)` returns them in the player's target and native languages.
-- **Payments** go through `telegram-pay`: the price list is on the server, the webhook checks
-  the amount and credits the purchase once per Telegram charge id.
+## Что есть в игре
 
-## Local development
+- **История** — главы по 10 эпизодов (чат-сцены с английскими словами, выбором и мини-заданиями).
+  Глава 1 «Не тот самолёт» готова, глава 2 «Курсы для полиглота» — тизер.
+- **Сила** — «топливо» для эпизодов: эпизод стоит 25%, первый бесплатный, сила копится сама
+  (+10%/мин до бака), уроки дают её сверх бака, в магазине покупается за TIME.
+- **Уроки-игры:** Найди пару, Работа над ошибками, Правда или ложь, Speed Rush, Башня слов,
+  Ниндзя слов, Эхо. Открываются по мере прохождения эпизодов.
+- **Экономика:** TIME-коины, магазин, WordPass, пополнение за Telegram Stars,
+  «Гостинцы» (ежедневный календарь), «Посылки» (кейсы), задания.
+- **Профиль «Мой внук»:** деньги £, еда, здоровье, подозрение бабушки, копилка; топ по пройденным эпизодам.
+- **Напоминания** в Telegram от лица бабы Зины.
+
+## Как устроено
+
+- **Фронт:** React 19 + TypeScript + Vite, HashRouter, react-query. Хостинг — GitHub Pages.
+- **Бэк:** Supabase (проект `byyscovhwjmjbjooqolc`): Postgres, RLS, Edge Functions.
+  Вся игровая логика (монеты, награды, сила, WordPass) — в SQL-функциях, браузер напрямую в таблицы не пишет.
+- **Вход** только через Telegram: подписанные `initData` проверяет функция `auth-telegram` и выдаёт сессию.
+- **Прогресс истории** хранится в браузере (`localStorage`, ключ `wt_story_v2`);
+  с сервером синхронизируются число пройденных эпизодов и сила.
+- **Оплата** через `telegram-pay`: цены на сервере, каждая покупка засчитывается один раз.
+
+## Где что лежит
+
+```
+src/
+  app/          вход и маршруты
+  pages/        экраны: главная, уроки, магазин, профиль, WordPass, гостинцы, посылки, задания, настройки
+  games/        уроки-игры
+  story/        история: content.ts (тексты глав), state.ts (сила и шкалы),
+                StoryApp.tsx (экраны), useStorySync.ts (синк с сервером), progress.ts (размеры глав)
+  components/   общие кнопки, меню, эффекты наград
+  lib/          работа с Supabase, Telegram, озвучка, переводы интерфейса
+  styles/       стили (общие и по экранам)
+public/story/   картинки бабы Зины
+supabase/
+  migrations/   все изменения базы по порядку (20 файлов)
+  functions/    auth-telegram, telegram-pay, notify-daily (напоминания)
+  seed/         словарь курса
+  tests/        SQL-тесты (запускаются на временном Postgres, первым — 00_supabase_stub.sql)
+```
+
+## Запуск на компьютере
 
 ```bash
-cp .env.example .env    # fill in the Supabase URL and publishable key
+cp .env.example .env    # публичные адреса Supabase и бота уже прописаны
 npm install
 npm run dev
 ```
 
-Outside Telegram the app shows an "open in Telegram" screen, because there is no signed
-`initData` to log in with.
+Вне Telegram главная показывает экран «откройте в Telegram», но раздел `/#/story` открывается
+и в обычном браузере — для проверки истории.
 
-## Deploy
+Сборка без `.env`:
+`VITE_SUPABASE_URL=http://127.0.0.1:9 VITE_SUPABASE_PUBLISHABLE_KEY=dummy npx vite build`.
 
-Push to `main`; `.github/workflows/deploy.yml` builds and publishes to GitHub Pages.
-In the repository settings:
+## Выкладка
 
-1. **Pages → Source:** GitHub Actions.
-2. Nothing else is required: the workflow already has the project's public Supabase URL,
-   publishable key and bot link as defaults. To point the build elsewhere, set repository
-   Variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_BOT_APP_URL`.
-3. In BotFather (`/mybots` → bot → Bot Settings → Configure Mini App), set the Mini App URL to
-   the Pages address, e.g. `https://<user>.github.io/<repo>/`.
+- **Сайт:** push в `main` → GitHub Actions собирает и выкладывает на GitHub Pages.
+  Работаем через ветку и PR, мерж в `main` — только после одобрения.
+- **База:** новые миграции применяются в Supabase (через MCP или вручную в SQL Editor).
+- **Edge Functions** выкладываются отдельно.
+- Каждая одобренная версия дополнительно сохраняется копией в `versions/vNNN_дата_что/` рядом с проектом.
 
-No secret ever goes into this repository. The bot token, webhook secret and service-role key live
-only in Supabase → Edge Functions → Secrets.
-
-## Database
-
-```
-supabase/migrations/
-  20261207000001_v2_schema.sql            tables, RLS, grants
-  20261207000002_v2_game_logic.sql        RPCs (game rules, economy, Word Pass, events)
-  20261207000003_v2_copy_legacy_data.sql  copies interface texts and promo codes from v1 tables
-  20261207000004_v2_private_search_path.sql  pins search_path on internal helpers
-  20261207000005_v2_ui_strings.sql        ru/uk texts for the new screens
-  20261207000006_v2_ui_strings_2.sql      ru/uk errors, rewards, shop and event texts
-supabase/seed/vocab_core.sql              course content: 33 units, 150 levels, 750 words/phrases (en, nb; ru, uk)
-supabase/functions/
-  auth-telegram/   Telegram login, legacy account import/linking, referrals
-  telegram-pay/    Stars invoices and the payment webhook
-supabase/tests/    local SQL tests (run against a plain Postgres with tests/00_supabase_stub.sql)
-```
-
-The v1 tables (`user_progress`, `words`, `interface_text`, …) are left untouched, so the old site
-keeps working until the switch.
-
-All migrations, the vocabulary seed and both Edge Functions are already applied to the
-production project; the files are here so the setup can be reproduced.
+Секреты (токен бота, ключ service-role, секрет вебхука) в репозиторий не попадают —
+они лежат только в Supabase → Edge Functions → Secrets. В `.env` только публичные значения.
