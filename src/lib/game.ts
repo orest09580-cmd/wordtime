@@ -1,6 +1,6 @@
 // Player state, typed RPC calls and shared game helpers.
 import { useCallback, useState } from 'react';
-import { LESSON_POWER, story } from '../story/state';
+import { LESSON_KEYS, LESSON_POWER, story } from '../story/state';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase, rpc, GameError } from './supabase';
 import { useI18n } from './i18n';
@@ -180,7 +180,8 @@ export function useAction() {
           qc.invalidateQueries({ queryKey: ['progress'] });
         }
         // Every finished lesson charges the story's power, also past 100%.
-        if (fn.startsWith('finish_')) { story.addPower(LESSON_POWER); toast(t('story_power_gain', '+{n}% силы для истории 💪', { n: LESSON_POWER })); }
+        // It also counts toward the games the next episode asks for.
+        if (fn.startsWith('finish_')) { story.lessonDone(LESSON_POWER); toast(t('story_key_gain', '+{k} 🔑 и +{n}% силы для истории', { n: LESSON_POWER, k: LESSON_KEYS })); }
         return res;
       } catch (e) {
         const code = e instanceof GameError ? e.code : 'SERVER';

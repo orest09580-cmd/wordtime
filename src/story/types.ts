@@ -33,6 +33,8 @@ export interface Episode {
   cost: number;
   /** Money the hero must have before the episode opens. */
   needMoney?: number;
+  /** 🔑 Keys it costs: earned in the games (one per finished lesson), spent like power. */
+  needKeys?: number;
   /** What the episode opens on the hub when finished. */
   unlocks?: ('job' | 'upgrades')[];
   /** Zina's message shown after the episode. */

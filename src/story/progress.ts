@@ -3,6 +3,11 @@ import { PET_LEVELS } from '../lib/format';
 /** Episodes per chapter, in order. Chapter 2 and later are placeholders until they ship. */
 export const CHAPTER_SIZES = [10, 10, 10, 10, 10];
 
+/** Episodes finished before chapter `ch` starts (chapter 1 starts at 0). */
+export const chapterStart = (ch: number) => CHAPTER_SIZES.slice(0, Math.max(0, ch - 1)).reduce((a, b) => a + b, 0)
+  // Chapters past the planned list are 10 episodes each.
+  + Math.max(0, ch - 1 - CHAPTER_SIZES.length) * 10;
+
 /** Where a player is in the story from the number of finished episodes. */
 export function chapterOf(eps: number) {
   let left = eps;

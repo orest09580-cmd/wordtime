@@ -288,6 +288,18 @@
 .pg-story .st-alert b { display: block; font-size: 15px; font-weight: 900; color: var(--red-text); }
 .pg-story .st-alert small { font-size: 12.5px; font-weight: 700; color: var(--muted); }
 .pg-story .st-cost { font-size: 13px; font-weight: 900; background: rgba(255,255,255,.25); padding: 3px 9px; border-radius: 99px; }
+/* Episode gate: games to play before the episode opens. */
+.pg-story .st-ep-games { margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: var(--green-soft); }
+.pg-story .st-ep-games-top { font-size: 13px; font-weight: 800; color: var(--green-d); margin-bottom: 7px; }
+.pg-story .st-ep-games .wt-progress i { background: var(--green); transition: width .4s ease; }
+.pg-story .st-ep-games-btn { background: var(--card); color: var(--green-d); box-shadow: inset 0 0 0 2px var(--green), 0 3px 0 var(--green-d); }
+.pg-story .st-ep-games-btn .st-cost { background: var(--green-soft); }
+.pg-story .st-ep-lockcost { margin-left: 8px; padding: 1px 7px; border-radius: 99px; font-size: 11px; font-weight: 900;
+  background: var(--yellow-soft); color: var(--yellow-d); vertical-align: 2px; }
+.pg-story .st-ep-games-hint { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.pg-story .st-keys { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid var(--line, rgba(0,0,0,.06)); font-size: 14px; font-weight: 800; cursor: pointer; }
+.pg-story .st-keys b { font-size: 16px; font-weight: 900; }
 .pg-story .st-ep-hint { margin-top: 8px; font-size: 13px; font-weight: 800; color: var(--orange-text); }
 .pg-story .st-foot-hint { text-align: center; font-size: 13px; font-weight: 800; color: var(--muted); }
 
