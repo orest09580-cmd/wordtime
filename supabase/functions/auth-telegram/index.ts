@@ -11,7 +11,7 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { validateInitData, type TelegramUser } from "../_shared/telegram.ts";
 import { legacyToPlayer, legacyToProgress, type LegacyRow } from "../_shared/legacy.ts";
 
-const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN")!;
+const BOT_TOKEN = (Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "").trim();
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -182,7 +182,13 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json();
     const valid = await validateInitData(String(body.initData ?? ""), BOT_TOKEN);
-    if (!valid) return json({ error: "BAD_INIT_DATA" }, 401);
+    if (!valid) {
+      // Diagnostics without secrets: which bot the stored token belongs to, and which fields arrived.
+      const keys = [...new URLSearchParams(String(body.initData ?? "")).keys()].join(",");
+      const me = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getMe`).then((r) => r.json()).catch(() => null);
+      console.error("BAD_INIT_DATA", { keys, tokenBot: me?.result?.username ?? `getMe failed: ${me?.description ?? "no response"}` });
+      return json({ error: "BAD_INIT_DATA" }, 401);
+    }
 
     const { data: existing } = await admin.from("players").select("id").eq("tg_id", valid.user.id).maybeSingle();
     let playerId = existing?.id as string | undefined;
