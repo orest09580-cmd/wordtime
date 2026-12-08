@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nProvider } from './lib/i18n';
 import { AuthProvider, AuthGate } from './app/Auth';
 import { Toaster } from './components/Toaster';
+import { RewardFx } from './components/RewardFx';
 import { AppRoutes } from './app/Routes';
 import './styles/global.css';
 import { applyTheme } from './lib/theme';
@@ -30,6 +31,7 @@ createRoot(document.getElementById('root')!).render(
             </AuthGate>
           </HashRouter>
           <Toaster />
+          <RewardFx />
         </AuthProvider>
       </I18nProvider>
     </QueryClientProvider>

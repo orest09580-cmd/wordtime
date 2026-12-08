@@ -300,3 +300,80 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Reward effects ---------- */
+.fx-burst {
+  position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 4000; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  animation: fx-leave 0.45s ease-in 1.25s forwards;
+}
+.fx-chip {
+  display: flex; align-items: center; gap: 8px; padding: 8px 18px 8px 8px; border-radius: var(--pill);
+  background: var(--card); border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line), var(--shadow-lg);
+  animation: fx-pop 0.5s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.fx-chip-ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--yellow-soft); }
+.fx-chip-ico svg { width: 28px; height: 28px; animation: fx-spin 0.9s cubic-bezier(.2, .8, .2, 1) both; }
+.fx-coins .fx-chip-ico { background: var(--orange-soft); }
+.fx-sparks .fx-chip-ico, .fx-chip.fx-sparks .fx-chip-ico { background: var(--primary-soft); }
+.fx-chip-num { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+.fx-exp .fx-chip-num { color: var(--yellow-text); }
+.fx-coins .fx-chip-num { color: var(--orange-text); }
+.fx-chip.fx-sparks .fx-chip-num { color: var(--primary-text); }
+.fx-chip-label { font-size: 14px; font-weight: 900; color: var(--muted); }
+.fx-sparks { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.fx-burst > .fx-sparks i {
+  position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 3px; background: var(--c);
+  animation: fx-fly 0.8s cubic-bezier(.1, .7, .3, 1) forwards;
+}
+.fx-burst > .fx-sparks i:nth-child(3n) { border-radius: 50%; }
+@keyframes fx-pop { 0% { opacity: 0; transform: scale(0.3) translateY(20px); } 100% { opacity: 1; transform: none; } }
+@keyframes fx-spin { 0% { transform: rotate(-180deg) scale(0.3); } 100% { transform: none; } }
+@keyframes fx-fly {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(0.4); }
+}
+@keyframes fx-leave { to { opacity: 0; transform: translate(-50%, -110%) scale(0.85); } }
+
+.fx-overlay {
+  position: fixed; inset: 0; z-index: 4500; display: grid; place-items: center; padding: 24px;
+  background: var(--overlay); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: fx-fade 0.25s ease-out;
+}
+.fx-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.fx-lvl-card {
+  position: relative; z-index: 2; width: 100%; max-width: 360px; text-align: center;
+  background: var(--card); border: 2px solid var(--line); border-radius: 28px; padding: 0 20px 20px;
+  box-shadow: 0 5px 0 var(--line), var(--shadow-lg); animation: fx-card 0.55s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.fx-lvl-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 8px; border-radius: 26px 26px 0 0; background: var(--stripe); }
+.fx-medal-wrap { position: relative; height: 190px; margin: 0 -20px 4px; display: grid; place-items: center; overflow: hidden; border-radius: 26px 26px 0 0; }
+.fx-rays { position: absolute; width: 340px; height: 340px; fill: var(--yellow-soft); animation: fx-rot 14s linear infinite; }
+[data-theme='light'] .fx-rays { fill: #FFF1C2; }
+.fx-medal {
+  position: relative; width: 120px; height: 120px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #FFE680, #FFC72C 55%, #F0A800);
+  border: 6px solid #FFF4C7; box-shadow: 0 6px 0 #D9A100, 0 0 0 6px rgba(255, 199, 44, 0.25);
+  color: #6B4700; animation: fx-medal 0.7s cubic-bezier(.2, 1.6, .4, 1) 0.15s both;
+}
+.fx-medal-lbl { font-size: 14px; font-weight: 900; letter-spacing: 1px; opacity: 0.8; margin-bottom: -6px; }
+.fx-medal-num { font-size: 52px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+.fx-mascot { position: absolute; right: 24px; bottom: 6px; animation: fx-pop 0.5s cubic-bezier(.2, 1.6, .4, 1) 0.5s both; }
+.fx-lvl-title { font-size: 28px; font-weight: 900; letter-spacing: -0.4px; }
+.fx-lvl-sub { font-size: 15px; font-weight: 700; color: var(--muted); margin: 4px 0 16px; }
+.fx-unlocks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; text-align: left; }
+.fx-unlock {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r);
+  background: var(--cs); border: 2px solid var(--c); font-weight: 900; font-size: 16px;
+  animation: fx-pop 0.45s cubic-bezier(.2, 1.6, .4, 1) 0.7s both;
+}
+.fx-unlock small { display: block; font-size: 12px; font-weight: 800; color: var(--muted); }
+.fx-unlock-ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: var(--card); }
+.fx-unlock-pet { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--card); }
+@keyframes fx-fade { from { opacity: 0; } }
+@keyframes fx-card { from { opacity: 0; transform: scale(0.7) translateY(40px); } }
+@keyframes fx-medal { from { transform: scale(0) rotate(-120deg); } }
+@keyframes fx-rot { to { transform: rotate(360deg); } }
+
+/* Games used to show their own "+5 EXP" text; the global effect replaces it. */
+.floating-exp, #floating-exp { display: none !important; }

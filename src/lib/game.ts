@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase, rpc, GameError } from './supabase';
 import { useI18n } from './i18n';
 import { toast } from './toast';
+import { emitReward, totalExp } from './fx';
 
 export interface Player {
   id: string;
@@ -122,6 +123,9 @@ export function useWords(from: number | undefined, to?: number) {
   });
 }
 
+// Actions where gains are already shown by their own screen, or that only spend.
+const QUIET_FX = new Set(['set_languages', 'set_username', 'shop_buy', 'farm_buy', 'wp_buy_vip']);
+
 export interface ActionResult { player?: Player; [k: string]: unknown }
 
 /** Runs a game RPC, puts the returned player into the cache and shows a translated error on failure. */
@@ -136,7 +140,18 @@ export function useAction() {
       try {
         const res = await rpc<R>(fn, args);
         if (res && typeof res === 'object' && 'player' in res && res.player) {
-          qc.setQueryData(['player'], (old: Player | undefined) => ({ ...(old ?? {}), ...res.player }) as Player);
+          const old = qc.getQueryData<Player>(['player']);
+          const next = { ...(old ?? {}), ...res.player } as Player;
+          qc.setQueryData(['player'], next);
+          if (old && !QUIET_FX.has(fn)) {
+            emitReward({
+              exp: totalExp(next.level, next.exp) - totalExp(old.level, old.exp),
+              coins: next.coins - old.coins,
+              sparks: next.sparks - old.sparks,
+              fromLevel: old.level,
+              toLevel: next.level,
+            });
+          }
         }
         if (fn.startsWith('finish_') || fn === 'set_languages' || fn === 'import_local_progress') {
           qc.invalidateQueries({ queryKey: ['progress'] });
