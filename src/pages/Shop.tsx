@@ -5,6 +5,14 @@ import { useI18n } from '../lib/i18n';
 import { useAction, usePlayer, wpClaimable } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { fmt } from '../lib/format';
+import { BIG_TANK, BOOST_PRICE, POWER_PRICE, TANK_PRICE, story, useStory } from '../story/state';
+
+/** Power for the story mode «Ба, я доехал!». Charged on the server, applied to the local story save. */
+const POWER_ITEMS = [
+  { id: 'story_power', price: POWER_PRICE, icon: '💪', name: 'Сила +100%', name_uk: 'Сила +100%', desc: 'Сразу пройти ещё эпизоды', desc_uk: 'Одразу пройти ще епізоди', done: 'Сила +100%!', apply: () => story.addPower(100) },
+  { id: 'story_boost', price: BOOST_PRICE, icon: '⚡', name: 'Буст силы x2', name_uk: 'Буст сили x2', desc: 'Сила копится вдвое быстрее 30 минут', desc_uk: 'Сила накопичується вдвічі швидше 30 хвилин', done: 'Сила копится x2 на 30 минут', apply: () => story.boost() },
+  { id: 'story_tank', price: TANK_PRICE, icon: '🛢️', name: `Бак ${BIG_TANK}%`, name_uk: `Бак ${BIG_TANK}%`, desc: `Сила сама копится до ${BIG_TANK}%. Навсегда`, desc_uk: `Сила сама накопичується до ${BIG_TANK}%. Назавжди`, done: `Теперь бак ${BIG_TANK}%!`, apply: () => story.bigTank() },
+] as const;
 
 const ITEMS = [
   { id: 'case_normal', price: 200, icon: '📦', name: 'case_normal', descKey: 'shop_desc_case_normal', desc: '+1 Обычный Кейс', theme: 'blue', done: 'shop_ok_case|ДОБАВЛЕН {icon} В ИНВЕНТАРЬ' },
@@ -26,7 +34,9 @@ const SHOP_LINKS = [
 
 export default function Shop() {
   const navigate = useNavigate();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const uk = lang === 'uk';
+  const st = useStory();
   const { data: p } = usePlayer();
   const { run, busy } = useAction();
   const [success, setSuccess] = useState<{ icon: string; text: string } | null>(null);
@@ -41,6 +51,17 @@ export default function Shop() {
       haptic.success();
       const [k, fb] = item.done.split('|');
       setSuccess({ icon: item.icon, text: t(k, fb, { icon: item.icon, min: 'min' in item ? item.min : 0, role: 'role' in item ? item.role : '' }) });
+    } catch { /* toast shown */ }
+  }
+
+  async function buyPower(item: (typeof POWER_ITEMS)[number]) {
+    if (busy || coins < item.price) return;
+    haptic.tap();
+    try {
+      await run('shop_buy', { p_item: item.id });
+      item.apply();
+      haptic.success();
+      setSuccess({ icon: item.icon, text: item.done });
     } catch { /* toast shown */ }
   }
 
@@ -60,6 +81,24 @@ export default function Shop() {
               {l.to === '/wordpass' && wpReady > 0 && <span className="wt-count">{wpReady}</span>}
             </button>
           ))}
+        </div>
+
+        <h2 className="wt-section-title">💪 {uk ? 'Сила для історії' : 'Сила для истории'}</h2>
+        <div className="shop-grid">
+          {POWER_ITEMS.map((item) => {
+            const owned = item.id === 'story_tank' && st.tank >= BIG_TANK;
+            const locked = owned || coins < item.price;
+            return (
+              <div key={item.id} className="shop-item green">
+                <div className="item-icon">{item.icon}</div>
+                <div className="item-name">{uk ? item.name_uk : item.name}</div>
+                <div className="item-desc">{uk ? item.desc_uk : item.desc}</div>
+                <button className={`buy-btn${locked ? ' locked' : ''}`} disabled={busy} onClick={() => !locked && buyPower(item)}>
+                  {owned ? t('shop_owned', 'КУПЛЕНО') : `${item.price} ⏳`}
+                </button>
+              </div>
+            );
+          })}
         </div>
 
         <h2 className="wt-section-title">{t('shop_boosts_title', 'Бусты и статусы')}</h2>

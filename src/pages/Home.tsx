@@ -2,15 +2,15 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
-import { Mascot } from '../components/Mascot';
 import { IconChevron } from '../components/Icons';
 import { T, useI18n } from '../lib/i18n';
 import { supabase, rpc } from '../lib/supabase';
-import { expToNext, usePlayer, useProgress, wpClaimable, wpLevelInfo } from '../lib/game';
+import { usePlayer, useProgress, wpClaimable, wpLevelInfo } from '../lib/game';
 import { cap, fmt, petEmoji } from '../lib/format';
 import { ModeGrid, recommendedMode, useStartMode } from './Mode';
 import { askWriteAccess } from '../lib/notify';
 import { tg } from '../lib/telegram';
+import { StoryCard } from '../story/StoryCard';
 import { useAction } from '../lib/game';
 
 interface Leader { username: string; display_name: string | null; title: string | null; role: string; level: number; photo_url: string | null; created_at: string }
@@ -51,8 +51,7 @@ export function liveStreak(streak: number, last: string | null) {
 }
 
 export default function Home() {
-  const { t, languages, lang } = useI18n();
-  const uk = lang === 'uk';
+  const { t, languages } = useI18n();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data: me } = usePlayer();
@@ -98,19 +97,11 @@ export default function Home() {
   }, [qc]);
 
   const level = me?.level ?? 1;
-  const need = expToNext(level);
   const streak = me ? liveStreak(me.streak, me.last_played_date) : 0;
-  const playedToday = !!me?.last_played_date && new Date(me.last_played_date).toDateString() === new Date().toDateString();
   const next = recommendedMode(level);
   const nextLvl = progress.data?.find((p) => p.mode === next.progress)?.level;
   const target = languages.find((l) => l.code === me?.target_lang);
-  const name = me?.display_name || me?.username || '';
 
-  const hello = playedToday
-    ? t('home_hello_done', 'Отлично, {name}! Сегодня ты уже занимался. Ещё раунд?', { name })
-    : streak > 0
-      ? t('home_hello_streak', '{name}, у тебя серия {n} дн. Сыграй сегодня, чтобы её не потерять!', { name, n: streak })
-      : t('home_hello_new', 'Привет, {name}! Пять минут в день, и слова запомнятся сами.', { name });
 
   return (
     <Page name="main" tab="home">
@@ -125,31 +116,7 @@ export default function Home() {
           </div>
         </div>
 
-        <section className="home-hero">
-          <Mascot size={104} mood={playedToday ? 'cheer' : 'happy'} bob />
-          <div className="wt-speech">{hello}</div>
-        </section>
-
-        <section className="wt-card home-level">
-          <div className="home-level-row">
-            <div className="home-level-num">{level}</div>
-            <div className="home-level-info">
-              <div className="home-level-title">{t('home_level', 'Уровень {lvl}', { lvl: level })}</div>
-              <div className="wt-progress"><i style={{ width: `${Math.min(100, ((me?.exp ?? 0) / need) * 100)}%` }} /></div>
-              <div className="home-level-sub">{t('home_exp_left', 'Ещё {n} EXP до следующего уровня', { n: Math.max(0, need - (me?.exp ?? 0)) })}</div>
-            </div>
-          </div>
-        </section>
-
-        <div className="wt-card tap home-story" onClick={() => navigate('/story')}>
-          <img src={`${import.meta.env.BASE_URL}story/zina-cut.png`} alt="" />
-          <div className="home-story-text">
-            <small>{uk ? 'Новий режим · Розділ 1' : 'Новый режим · Глава 1'}</small>
-            <b>{uk ? 'Ба, я доїхав!' : 'Ба, я доехал!'}</b>
-            <span>{uk ? 'Онук-«поліглот» полетів не туди. Рятуй!' : 'Внук-«полиглот» улетел не туда. Выручай!'}</span>
-          </div>
-          <IconChevron />
-        </div>
+        <StoryCard />
 
         <button className="wt-btn green big block home-play" onClick={() => start(next)}>
           <span className="home-play-ico">▶</span>

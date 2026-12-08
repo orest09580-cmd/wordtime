@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useAction } from '../lib/game';
 import { Page } from '../components/Page';
 import { IconBack, IconLock } from '../components/Icons';
 import { useI18n } from '../lib/i18n';
@@ -8,15 +9,15 @@ import { speak } from '../lib/tts';
 import { shuffle } from '../games/common';
 import { CHAPTER_1, CHAPTER_2, JOB_WORDS } from './content';
 import {
-  TICKET_PRICE, UPGRADES, clientPay, liveEnergy, maxEnergy, stallEarned, stallRate, story, upgradePrice, useStory,
+  LESSON_POWER, POWER_CAP, POWER_PRICE, boosted, TICKET_PRICE, UPGRADES, clientPay, livePower, mealFood, stallEarned, stallRate, story,
+  upgradePrice, useStory, waitFor,
   type StoryState,
 } from './state';
 import type { Effects, Episode, L, Step, Who } from './types';
 
 const IMG = `${import.meta.env.BASE_URL}story/`;
 const CH = CHAPTER_1;
-const JOB_COST = 5;
-const KEBAB = { price: 5, food: 40 };
+const KEBAB = 5;
 const HOSTEL = 8;
 
 /* ── language ─────────────────────────────────────────────── */
@@ -81,7 +82,7 @@ const UI = {
   reset: r('Начать историю заново', 'Почати історію заново'),
   resetSure: r('Точно? Нажми ещё раз', 'Точно? Натисни ще раз'),
   learnTap: r('Нажми на слово, чтобы послушать', 'Натисни на слово, щоб послухати'),
-  shiftStart: r('Начать смену · ⚡{n}', 'Почати зміну · ⚡{n}'),
+  shiftStart: r('Начать смену', 'Почати зміну'),
   shiftIntro: r('Клиенты заказывают по-английски. Выбери, что им дать. Быстро: очередь ждёт!', 'Клієнти замовляють англійською. Обери, що їм дати. Швидко: черга чекає!'),
   shiftOver: r('Смена окончена!', 'Зміну завершено!'),
   shiftRes: r('Правильно: {c} из {n}', 'Правильно: {c} з {n}'),
@@ -91,11 +92,42 @@ const UI = {
   tip: r('Комбо! +1 £ чаевых', 'Комбо! +1 £ чайових'),
   intro: r('Внучек, ты же в Лондорфе? Позвони бабушке!', 'Онучку, ти ж у Лондорфі? Подзвони бабусі!'),
   other: r('Другие игры', 'Інші ігри'),
+  home: r('Главная', 'Головна'),
+  power: r('Сила', 'Сила'),
+  powerFull: r('Полная! Можно играть', 'Повна! Можна грати'),
+  powerOver: r('Больше 100%: это бонус за уроки', 'Понад 100%: це бонус за уроки'),
+  powerNext: r('+10% через {t}', '+10% через {t}'),
+  chapterProg: r('Пройдено {n} из {m}', 'Пройдено {n} з {m}'),
+  start: r('Начать', 'Почати'),
+  free: r('бесплатно', 'безкоштовно'),
+  earnHint: r('Заработай фунты у Эша, внизу экрана', 'Зароби фунти в Еша, внизу екрана'),
+  lessonHint: r('Каждый урок в обычных играх даёт +{n}% силы', 'Кожен урок у звичайних іграх дає +{n}% сили'),
+  needPower: r('Для эпизода нужно {n}% силы', 'Для епізоду потрібно {n}% сили'),
+  wayWait: r('Подождать', 'Зачекати'),
+  wayWaitDesc: r('Сила наберётся через {t}', 'Сила набереться через {t}'),
+  wayLesson: r('Пройти урок', 'Пройти урок'),
+  wayLessonDesc: r('+{n}% силы за каждую игру', '+{n}% сили за кожну гру'),
+  wayBuy: r('Купить силу 100%', 'Купити силу 100%'),
+  wayBuyDesc: r('Сразу полный бак', 'Одразу повний бак'),
+  wayBuyErr: r('Покупка пока не работает: скоро включим', 'Покупка поки не працює: скоро ввімкнемо'),
+  alertHungry: r('Внук голодный', 'Онук голодний'),
+  alertSick: r('Внук заболел', 'Онук захворів'),
+  alertGo: r('Открой «Мой внук» и накорми его', 'Відкрий «Мій онук» і нагодуй його'),
+  me: r('Мой внук', 'Мій онук'),
+  meWhere: r('Порт-Хэппи. Мечтает о Лондорфе', 'Порт-Хепі. Мріє про Лондорф'),
+  meZina: r('Это мой внук! Полиглот! Ну... почти.', 'Це мій онук! Поліглот! Ну... майже.'),
+  upsLocked: r('Откроется в эпизоде «Совет Альберта»', 'Відкриється в епізоді «Порада Альберта»'),
+  chapterComplete: r('Глава пройдена!', 'Розділ пройдено!'),
+  nextChapter: r('Следующая глава', 'Наступний розділ'),
+  toChapter: r('Вернуться к главе', 'Повернутися до розділу'),
 };
 
 /* ── Zina everywhere ─────────────────────────────────────── */
 
 const ZINA = {
+  noPower: r('Внучек, ты еле на ногах стоишь! Отдохни или поучи слова, а потом дальше.', 'Онучку, ти ледве на ногах стоїш! Відпочинь або повчи слова, а потім далі.'),
+  chapterSmart: r('Мне Эш написал, что ты жулика по-английски раскусил! Горжусь!', 'Мені Еш написав, що ти шахрая англійською розкусив! Пишаюся!'),
+  chapterScammed: r('Сало дошло? Ешь и учи английский. И никому больше денег не давай!', 'Сало дійшло? Їж і вчи англійську. І нікому більше грошей не давай!'),
   hungry: r('Внучек, ты там не голодаешь? Голос какой-то худой. Сходи к этому своему Эшу, поешь!', 'Онучку, ти там не голодуєш? Голос якийсь худий. Сходи до того свого Еша, поїж!'),
   sick: r('Ты бледный какой-то! Ляг поспи, а то я сама приеду лечить. С банками!', 'Ти якийсь блідий! Ляж поспи, а то я сама приїду лікувати. З банками!'),
   tired: r('Опять до ночи сидишь? Спать надо, полиглот!', 'Знову до ночі сидиш? Спати треба, поліглоте!'),
@@ -115,11 +147,10 @@ const ZINA = {
 };
 
 /** Zina's line for the hub: what worries her most right now. */
-function zinaMood(s: StoryState, energy: number, fallback: L): { text: L; mood?: 'angry' | 'shock' } {
+function zinaMood(s: StoryState, fallback: L): { text: L; mood?: 'angry' | 'shock' } {
   if (s.health <= 30) return { text: ZINA.sick, mood: 'shock' };
   if (s.food <= 20) return { text: ZINA.hungry, mood: 'shock' };
   if (s.sus >= 60) return { text: ZINA.sus, mood: 'angry' };
-  if (energy <= 5) return { text: ZINA.tired };
   return { text: fallback };
 }
 
@@ -198,28 +229,25 @@ function fmtTime(ms: number) {
 }
 
 function useNow(every = 1000) {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), every); return () => window.clearInterval(id); }, [every]);
   return now;
 }
 
-function Stats({ s, now }: { s: StoryState; now: number }) {
+/** The power tank: fills to 100% by waiting, glows when lessons pushed it past 100%. */
+export function PowerBar({ s, now, compact }: { s: StoryState; now: number; compact?: boolean }) {
   const tx = useTx();
-  const en = liveEnergy(s, now);
-  const items: { k: string; ico: string; v: ReactNode; pct?: number; c: string; label: L }[] = [
-    { k: 'money', ico: '£', v: s.money, c: 'green', label: UI.money },
-    { k: 'health', ico: '❤', v: s.health, pct: s.health, c: 'red', label: UI.health },
-    { k: 'food', ico: '🍗', v: s.food, pct: s.food, c: 'orange', label: UI.food },
-    { k: 'energy', ico: '⚡', v: en.value, pct: (en.value / maxEnergy(s)) * 100, c: 'yellow', label: UI.energy },
-  ];
+  const p = livePower(s, now);
+  const over = p.value > p.cap;
+  const fast = boosted(s, now);
   return (
-    <div className="st-stats">
-      {items.map((i) => (
-        <div key={i.k} className={`st-stat c-${i.c}${i.pct !== undefined && i.pct <= 20 ? ' low' : ''}`} title={tx(i.label)}>
-          <div className="st-stat-top"><span className="st-stat-ico">{i.ico}</span><b>{i.v}</b></div>
-          {i.pct !== undefined ? <div className="st-mini"><i style={{ width: `${Math.max(0, Math.min(100, i.pct))}%` }} /></div> : <div className="st-stat-lbl">{tx(i.label)}</div>}
-        </div>
-      ))}
+    <div className={`st-power${over ? ' over' : ''}${compact ? ' compact' : ''}`}>
+      <div className="st-power-top">
+        <span className="st-power-lbl">💪 {tx(UI.power)}</span>
+        {fast && <span className="st-boost">x2 · {fmtTime(s.boostUntil - now)}</span>}<b>{p.value}%{p.cap > POWER_CAP ? <small> / {p.cap}</small> : null}</b>
+      </div>
+      <div className="st-power-bar"><i style={{ width: `${Math.min(100, (p.value / p.cap) * 100)}%` }} />{over && <em style={{ width: `${Math.min(100, ((p.value - p.cap) / p.cap) * 100)}%` }} />}</div>
+      {!compact && <div className="st-power-sub">{p.full ? (over ? tx(UI.powerOver) : tx(UI.powerFull)) : tx(UI.powerNext, { t: fmtTime(p.nextIn) })}</div>}
     </div>
   );
 }
@@ -229,7 +257,7 @@ function Fx({ fx }: { fx: Effects }) {
   if (fx.money) parts.push(['£', fx.money, 'green']);
   if (fx.health) parts.push(['❤', fx.health, 'red']);
   if (fx.food) parts.push(['🍗', fx.food, 'orange']);
-  if (fx.energy) parts.push(['⚡', fx.energy, 'yellow']);
+  if (fx.energy) parts.push(['💪', fx.energy, 'yellow']);
   if (fx.bank) parts.push(['🫙', fx.bank, 'teal']);
   if (fx.sus) parts.push(['👵', fx.sus, 'pink']);
   if (!parts.length) return null;
@@ -243,31 +271,74 @@ function Fx({ fx }: { fx: Effects }) {
   );
 }
 
-/* ── hub ──────────────────────────────────────────────────── */
+/** Shown when an episode costs more power than the player has: three plain ways out. */
+function PowerSheet({ s, now, need, onClose }: { s: StoryState; now: number; need: number; onClose: () => void }) {
+  const tx = useTx();
+  const navigate = useNavigate();
+  const wait = waitFor(s, need, now);
+  const { run, busy } = useAction();
+  const [err, setErr] = useState(false);
+  useEffect(() => { if (livePower(s, now).value >= need) onClose(); }, [s, now, need, onClose]);
+  const buy = async () => {
+    try { await run('shop_buy', { p_item: 'story_power' }, { silent: true }); story.addPower(100); haptic.success(); onClose(); }
+    catch { haptic.error(); setErr(true); }
+  };
+  return (
+    <div className="st-sheet-bg" onClick={onClose}>
+      <div className="st-sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="st-sheet-handle" />
+        <ZinaSays text={ZINA.noPower} />
+        <PowerBar s={s} now={now} />
+        <div className="st-sheet-need">{tx(UI.needPower, { n: need })}</div>
+        <button className="st-way" disabled>
+          <span className="st-way-ico">⏳</span>
+          <span className="st-way-text"><b>{tx(UI.wayWait)}</b><small>{tx(UI.wayWaitDesc, { t: fmtTime(wait) })}</small></span>
+        </button>
+        <button className="st-way" onClick={() => { haptic.tap(); navigate('/play'); }}>
+          <span className="st-way-ico green">📚</span>
+          <span className="st-way-text"><b>{tx(UI.wayLesson)}</b><small>{tx(UI.wayLessonDesc, { n: LESSON_POWER })}</small></span>
+          <span className="st-tag">›</span>
+        </button>
+        <button className="st-way" disabled={busy} onClick={buy}>
+          <span className="st-way-ico gold">💪</span>
+          <span className="st-way-text"><b>{tx(UI.wayBuy)}</b><small>{err ? tx(UI.wayBuyErr) : tx(UI.wayBuyDesc)}</small></span>
+          <span className="st-price">{POWER_PRICE} ⏳</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ── chapter screen ───────────────────────────────────────── */
 
 function Hub() {
   const s = useStory();
   const tx = useTx();
   const navigate = useNavigate();
+  const location = useLocation();
   const now = useNow();
-  const [resetArm, setResetArm] = useState(false);
-  const en = liveEnergy(s, now);
+  const justDone = (location.state as { justDone?: string } | null)?.justDone;
+  const [sheetNeed, setSheetNeed] = useState(0);
+  const p = livePower(s, now);
   const has = (id: string) => s.done.includes(id);
   const jobOpen = has('c1e6');
-  const upsOpen = has('c1e7');
   const lastDone = [...CH.episodes].reverse().find((e) => has(e.id));
   const chapterDone = CH.episodes.every((e) => has(e.id));
-  const goalDone = has('c1e9');
   const current = CH.episodes.find((e) => !has(e.id));
-  const stallGot = stallEarned(s, now);
-  const heroLine = zinaMood(s, en.value, lastDone ? lastDone.zinaAfter : UI.intro);
-  const [showDone, setShowDone] = useState(false);
-  const [said, setSaid] = useState<L | null>(null);
-  useEffect(() => { if (!said) return; const id = window.setTimeout(() => setSaid(null), 4000); return () => window.clearTimeout(id); }, [said]);
+  const doneCount = CH.episodes.filter((e) => has(e.id)).length;
+  const heroLine = zinaMood(s, lastDone ? lastDone.zinaAfter : UI.intro);
+  const closeSheet = useCallback(() => setSheetNeed(0), []);
+
+  // The checkmark animation plays once; clear the flag so a reload does not replay it.
+  useEffect(() => {
+    if (!justDone) return;
+    const id = window.setTimeout(() => navigate('/story', { replace: true, state: null }), 2600);
+    return () => window.clearTimeout(id);
+  }, [justDone, navigate]);
 
   const open = (ep: Episode) => {
     if (ep.needMoney && s.money < ep.needMoney) { haptic.error(); return; }
-    if (!story.spend(ep.cost)) { haptic.error(); return; }
+    if (!story.spend(ep.cost)) { haptic.error(); setSheetNeed(ep.cost); return; }
     haptic.tap();
     navigate(`/story/ep/${ep.id}`);
   };
@@ -276,136 +347,86 @@ function Hub() {
     <Page name="story" back="/">
       <main className="st-hub">
         <div className="wt-header">
-          <div className="wt-back" role="button" onClick={() => navigate('/')}><IconBack /> <span>{tx(UI.other)}</span></div>
-          <div className="wt-pill st-money">£ {s.money}</div>
+          <div className="wt-back" role="button" onClick={() => navigate('/')}><IconBack /> <span>{tx(UI.home)}</span></div>
+          <button className="st-me-btn" onClick={() => { haptic.tap(); navigate('/story/me'); }}>
+            <Grandson size={30} /><span>£ {s.money}</span>
+          </button>
         </div>
 
         <section className="st-hero">
           <div className="st-hero-bg" />
           <img className="st-hero-zina" src={`${IMG}zina-cut.png`} alt="" />
           <div className="st-hero-text">
-            <div className="st-kicker">{tx(UI.chapter, { n: CH.n })} · {tx(CH.title)}</div>
-            <h1>{tx(UI.title)}</h1>
+            <div className="st-kicker">{tx(UI.chapter, { n: CH.n })}</div>
+            <h1>{tx(CH.title)}</h1>
             <div className={`st-hero-bubble${heroLine.mood ? ` mood-${heroLine.mood}` : ''}`} key={heroLine.text.ru}>{tx(heroLine.text)}</div>
           </div>
         </section>
 
-        <div className="st-sus">
-          <span>👵 {tx(UI.sus)}</span>
-          <div className="st-sus-bar"><i style={{ width: `${s.sus}%` }} /></div>
-          <b>{s.sus}%</b>
+        <div className="wt-card st-chapter-meta">
+          <PowerBar s={s} now={now} />
+          <div className="st-chapter-prog">
+            <span>{tx(UI.chapterProg, { n: doneCount, m: CH.episodes.length })}</span>
+            <div className="wt-progress"><i style={{ width: `${(doneCount / CH.episodes.length) * 100}%` }} /></div>
+          </div>
         </div>
 
-        <Stats s={s} now={now} />
-        {en.nextIn > 0 && <div className="st-regen">⚡ +1 · {fmtTime(en.nextIn)}</div>}
-
-        <section className="st-goals">
-          <div className={`wt-card st-goal${goalDone ? ' done' : ''}`}>
-            <div className="st-goal-lbl">{tx(UI.goal)}</div>
-            <div className="st-goal-title">{goalDone ? tx(UI.goalDone) : tx(CH.goal)}</div>
-            <div className="wt-progress"><i style={{ width: `${goalDone ? 100 : Math.min(100, (s.money / CH.goalMoney) * 100)}%` }} /></div>
-            <div className="st-goal-num">{goalDone ? '✓' : `${Math.min(s.money, CH.goalMoney)} / ${CH.goalMoney} £`}</div>
-          </div>
-          <div className={`wt-card st-goal bank${s.flags.includes('dream') ? '' : ' locked'}`}>
-            <div className="st-goal-lbl">🫙 {tx(UI.bank)}</div>
-            <div className="wt-progress"><i style={{ width: `${Math.min(100, (s.bank / TICKET_PRICE) * 100)}%` }} /></div>
-            <div className="st-goal-row">
-              <div className="st-goal-num">{s.bank} / {TICKET_PRICE} £</div>
-              {s.flags.includes('dream') && goalDone && (
-                <button className="wt-btn sm ghost" disabled={s.money < 10} onClick={() => { story.toBank(10); haptic.success(); setSaid(ZINA.bank); }}>{tx(UI.toBank)}</button>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {stallGot > 0 && (
-          <div className="wt-card st-stall">
-            <span className="st-ico-big">🫖</span>
-            <div><div className="st-row-title">{tx(UI.stall)}</div><div className="st-row-sub">+{stallGot} £ · {stallRate(s)} £/h</div></div>
-            <button className="wt-btn green sm" onClick={() => { story.collectStall(); haptic.success(); }}>{tx(UI.collect)}</button>
+        {(s.food <= 20 || s.health <= 30) && (
+          <div className="wt-card tap st-alert" onClick={() => navigate('/story/me')}>
+            <span>{s.health <= 30 ? '🤒' : '🍗'}</span>
+            <div className="st-row-main"><b>{s.health <= 30 ? tx(UI.alertSick) : tx(UI.alertHungry)}</b><small>{tx(UI.alertGo)}</small></div>
+            <span className="st-tag">›</span>
           </div>
         )}
 
         {chapterDone && (
-          <>
-            <div className="wt-card st-chapter-next">
-              <div className="st-kicker">{tx(UI.chapter, { n: 2 })} · {tx(UI.soon)}</div>
-              <div className="st-chapter-next-title">{tx(CHAPTER_2.title)}</div>
-              <div className="st-row-sub">{tx(CHAPTER_2.goal)}</div>
-              <ZinaSays text={CHAPTER_2.zina} />
-            </div>
-            <div className="wt-card tap st-chapter-closed" onClick={() => setShowDone(!showDone)}>
-              <span className="st-ep-num done-num">✓</span>
-              <div className="st-row-main"><div className="st-row-title">{tx(UI.chapter, { n: CH.n })} · {tx(CH.title)}</div><div className="st-row-sub">{tx(UI.closedEps, { n: CH.episodes.length })}</div></div>
-              <span className="st-tag">{showDone ? '▴' : '▾'}</span>
-            </div>
-          </>
+          <div className="wt-card st-chapter-next">
+            <div className="st-kicker">{tx(UI.chapter, { n: 2 })} · {tx(UI.soon)}</div>
+            <div className="st-chapter-next-title">{tx(CHAPTER_2.title)}</div>
+            <div className="st-row-sub">{tx(CHAPTER_2.goal)}</div>
+            <ZinaSays text={CHAPTER_2.zina} />
+          </div>
         )}
-        {(!chapterDone || showDone) && <h2 className="wt-section-title">{tx(UI.episodes)}</h2>}
-        {(!chapterDone || showDone) && <div className="st-path">
+
+        <div className="st-path">
           {CH.episodes.map((ep, i) => {
             const done = has(ep.id);
             const isCur = ep === current;
             const locked = !done && !isCur;
             const short = isCur && ep.needMoney && s.money < ep.needMoney;
-            const tired = isCur && en.value < ep.cost;
+            const anim = justDone === ep.id ? ' just' : isCur && justDone ? ' unlocking' : '';
             return (
-              <div key={ep.id} className={`st-ep${done ? ' done' : ''}${isCur ? ' cur' : ''}${locked ? ' locked' : ''}${ep.needMoney ? ' boss' : ''}`}>
-                <div className="st-ep-num">{done ? '✓' : locked ? <IconLock /> : i + 1}</div>
+              <div key={ep.id} className={`st-ep${done ? ' done' : ''}${isCur ? ' cur' : ''}${locked ? ' locked' : ''}${ep.needMoney ? ' boss' : ''}${anim}`}>
+                <div className="st-ep-num">{done ? <span className="st-check">✓</span> : locked ? <IconLock /> : i + 1}</div>
                 <div className="st-ep-body">
                   <div className="st-ep-title">{tx(ep.title)}</div>
                   <div className="st-ep-teaser">{tx(ep.teaser)}</div>
                   {isCur && (
-                    <>
-                      <button className="wt-btn green block st-ep-play" disabled={!!short || tired} onClick={() => open(ep)}>
-                        {short ? tx(UI.needMoney, { n: ep.needMoney! }) : tired ? tx(UI.noEnergy, { t: fmtTime(en.nextIn) }) : `${tx(UI.play)}${ep.cost ? ` · ⚡${ep.cost}` : ''}`}
-                      </button>
-                    </>
+                    <button className="wt-btn green block big st-ep-play" disabled={!!short} onClick={() => open(ep)}>
+                      {short ? tx(UI.needMoney, { n: ep.needMoney! }) : doneCount === 0 ? tx(UI.start) : tx(UI.play)}
+                      {!short && <small className="st-cost">{ep.cost ? `💪 ${ep.cost}%` : tx(UI.free)}</small>}
+                    </button>
                   )}
+                  {short && <div className="st-ep-hint">{tx(UI.earnHint)}</div>}
                 </div>
               </div>
             );
           })}
-        </div>}
+        </div>
 
-        {(jobOpen || upsOpen) && <h2 className="wt-section-title">{tx(UI.sideJobs)}</h2>}
         {jobOpen && (
-          <div className="wt-card tap st-row" onClick={() => { haptic.tap(); navigate('/story/job'); }}>
-            <span className="st-ico-big" style={{ background: 'var(--green-soft)' }}>🥙</span>
-            <div className="st-row-main"><div className="st-row-title">{tx(UI.job)}</div><div className="st-row-sub">{tx(UI.jobDesc, { n: clientPay(s) * 8 + 4 })}</div></div>
-            <span className="st-tag">⚡{JOB_COST}</span>
-          </div>
+          <>
+            <h2 className="wt-section-title">{tx(UI.sideJobs)}</h2>
+            <div className="wt-card tap st-row" onClick={() => { haptic.tap(); navigate('/story/job'); }}>
+              <span className="st-ico-big" style={{ background: 'var(--green-soft)' }}>🥙</span>
+              <div className="st-row-main"><div className="st-row-title">{tx(UI.job)}</div><div className="st-row-sub">{tx(UI.jobDesc, { n: clientPay(s) * 8 + 4 })}</div></div>
+              <span className="st-tag">›</span>
+            </div>
+          </>
         )}
-        {upsOpen && (
-          <div className="wt-card tap st-row" onClick={() => { haptic.tap(); navigate('/story/up'); }}>
-            <span className="st-ico-big" style={{ background: 'var(--primary-soft)' }}>📈</span>
-            <div className="st-row-main"><div className="st-row-title">{tx(UI.ups)}</div><div className="st-row-sub">{tx(UI.upsDesc)}</div></div>
-            <span className="st-tag">›</span>
-          </div>
-        )}
-        {jobOpen && (
-          <div className="st-row-pair">
-            <button className="wt-card st-small" disabled={s.money < KEBAB.price || s.food >= 100} onClick={() => { if (story.eat(KEBAB.price, KEBAB.food)) { haptic.success(); setSaid(ZINA.eat); } }}>
-              <span>🥙</span><b>{tx(UI.eat)}</b><small>{tx(UI.eatDesc, { n: KEBAB.food })} · {KEBAB.price} £</small>
-            </button>
-            {s.money >= HOSTEL || s.health > 30 ? (
-              <button className="wt-card st-small" disabled={s.money < HOSTEL || s.health >= 100} onClick={() => { if (story.rest(HOSTEL)) haptic.success(); }}>
-                <span>🛏️</span><b>{tx(UI.hostel)}</b><small>{tx(UI.hostelDesc)} · {HOSTEL} £</small>
-              </button>
-            ) : (
-              <button className="wt-card st-small" onClick={() => { story.apply({ health: 50 - s.health, sus: 10 }); haptic.tap(); }}>
-                <span>🌙</span><b>{tx(UI.bench)}</b><small>{tx(UI.benchDesc)}</small>
-              </button>
-            )}
-          </div>
-        )}
-
-        {said && <div className="st-toast"><ZinaSays text={said} /></div>}
-
-        <button className="st-reset" onClick={() => { if (resetArm) { story.reset(); setResetArm(false); } else setResetArm(true); }}>
-          {resetArm ? tx(UI.resetSure) : tx(UI.reset)}
-        </button>
+        {p.value < p.cap && <div className="st-foot-hint">{tx(UI.lessonHint, { n: LESSON_POWER })}</div>}
       </main>
+      {sheetNeed > 0 && <PowerSheet s={s} now={now} need={sheetNeed} onClose={closeSheet} />}
     </Page>
   );
 }
@@ -562,7 +583,7 @@ function Player() {
           <img src={`${IMG}zina.png`} alt="" />
           <div><div className="st-who">{tx(UI.zinaWrites)}</div>{tx(ep.zinaAfter)}</div>
         </div>
-        <button className="wt-btn green big block" onClick={() => navigate('/story')}>{tx(UI.toHub)}</button>
+        <button className="wt-btn green big block" onClick={() => navigate(last ? '/story/complete' : '/story', { state: { justDone: ep.id } })}>{tx(UI.next)}</button>
       </div>
     );
   } else if (!head) {
@@ -672,7 +693,6 @@ function Job() {
   const [orders, setOrders] = useState<{ word: (typeof JOB_WORDS)[number]; opts: string[]; who: string }[]>([]);
 
   const begin = () => {
-    if (!story.spend(JOB_COST)) { haptic.error(); return; }
     const picks = shuffle(JOB_WORDS).slice(0, ROUNDS);
     setOrders(picks.map((w) => ({
       word: w,
@@ -704,7 +724,6 @@ function Job() {
     }, ok ? 450 : 900);
   };
 
-  const en = liveEnergy(s, now);
   return (
     <Page name="story" back="/story">
       <main className="st-job">
@@ -719,9 +738,7 @@ function Job() {
             <div className="st-msg"><Face who="ash" /><div className="st-bubble"><div className="st-who">{tx(WHO.ash.name)}</div>{tx(UI.shiftIntro)}</div></div>
             <ZinaSays text={ZINA.jobIntro} />
             <div className="st-job-pay">£ {clientPay(s)} / 1 · 🔥 3 = +1 £</div>
-            <button className="wt-btn green big block" disabled={en.value < JOB_COST} onClick={begin}>
-              {en.value < JOB_COST ? tx(UI.noEnergy, { t: fmtTime(en.nextIn) }) : tx(UI.shiftStart, { n: JOB_COST })}
-            </button>
+            <button className="wt-btn green big block" onClick={begin}>{tx(UI.shiftStart)}</button>
           </div>
         )}
 
@@ -748,7 +765,7 @@ function Job() {
             <div className="st-job-res">{tx(UI.shiftRes, { c: score.c, n: ROUNDS })}</div>
             <div className="st-job-earn"><small>{tx(UI.earned)}</small><b>+{score.earned} £</b></div>
             <ZinaSays text={score.c >= 7 ? ZINA.jobGreat : score.c >= 4 ? ZINA.jobOk : ZINA.jobBad} mood={score.c < 4 ? 'angry' : undefined} />
-            <button className="wt-btn green big block" disabled={en.value < JOB_COST} onClick={begin}>{tx(UI.again)} · ⚡{JOB_COST}</button>
+            <button className="wt-btn green big block" onClick={begin}>{tx(UI.again)}</button>
             <button className="wt-btn ghost block" onClick={() => navigate('/story')}>{tx(UI.toHub)}</button>
           </div>
         )}
@@ -757,55 +774,146 @@ function Job() {
   );
 }
 
-/* ── upgrades (idle) ──────────────────────────────────────── */
+/* ── my grandson: everything about the hero in one place ──── */
 
-const UP_ICON: Record<string, string> = { phrasebook: '📖', thermos: '☕', stall: '🫖', sneakers: '👟' };
+const UP_ICON: Record<string, string> = { phrasebook: '📖', stall: '🫖', thermos: '☕' };
 
-function Upgrades() {
+function Me() {
   const s = useStory();
   const tx = useTx();
   const navigate = useNavigate();
   const now = useNow();
   const got = stallEarned(s, now);
   const [said, setSaid] = useState<L | null>(null);
+  const [resetArm, setResetArm] = useState(false);
+  const has = (id: string) => s.done.includes(id);
+  const upsOpen = has('c1e7');
+  const shopOpen = has('c1e6');
+  const stats: { ico: string; v: string | number; label: L; pct?: number; c: string }[] = [
+    { ico: '£', v: s.money, label: UI.money, c: 'green' },
+    { ico: '❤', v: s.health, label: UI.health, pct: s.health, c: 'red' },
+    { ico: '🍗', v: s.food, label: UI.food, pct: s.food, c: 'orange' },
+    { ico: '👵', v: `${s.sus}%`, label: UI.sus, pct: s.sus, c: 'pink' },
+  ];
   return (
     <Page name="story" back="/story">
-      <main className="st-ups">
+      <main className="st-me">
         <div className="wt-header">
-          <div className="wt-back" role="button" onClick={() => navigate('/story')}><IconBack /> <span>{tx(UI.title)}</span></div>
-          <div className="wt-pill st-money">£ {s.money}</div>
+          <div className="wt-back" role="button" onClick={() => navigate('/story')}><IconBack /> <span>{tx(CH.title)}</span></div>
         </div>
-        <div className="st-job-head"><span className="st-ico-big">📈</span><h1>{tx(UI.ups)}</h1></div>
-        <ZinaSays text={said ?? ZINA.upsIntro} />
 
-        {s.up.stall > 0 && (
+        <section className="st-me-head">
+          <Grandson size={84} />
+          <div>
+            <div className="st-kicker">{tx(UI.me)}</div>
+            <h1>{s.name || tx(r('Внучок', 'Онучок'))}</h1>
+            <div className="st-row-sub">{tx(UI.meWhere)}</div>
+          </div>
+        </section>
+
+        <ZinaSays text={said ?? zinaMood(s, UI.meZina).text} />
+
+        <div className="st-stats">
+          {stats.map((i) => (
+            <div key={i.ico} className={`st-stat c-${i.c}${i.pct !== undefined && i.c !== 'pink' && i.pct <= 20 ? ' low' : ''}`}>
+              <div className="st-stat-top"><span className="st-stat-ico">{i.ico}</span><b>{i.v}</b></div>
+              <div className="st-stat-lbl">{tx(i.label)}</div>
+              {i.pct !== undefined && <div className="st-mini"><i style={{ width: `${Math.max(0, Math.min(100, i.pct))}%` }} /></div>}
+            </div>
+          ))}
+        </div>
+
+        <div className={`wt-card st-goal bank${s.flags.includes('dream') ? '' : ' locked'}`}>
+          <div className="st-goal-lbl">🫙 {tx(UI.bank)}</div>
+          <div className="wt-progress"><i style={{ width: `${Math.min(100, (s.bank / TICKET_PRICE) * 100)}%` }} /></div>
+          <div className="st-goal-row">
+            <div className="st-goal-num">{s.bank} / {TICKET_PRICE} £</div>
+            {s.flags.includes('dream') && (
+              <button className="wt-btn sm ghost" disabled={s.money < 10} onClick={() => { story.toBank(10); haptic.success(); setSaid(ZINA.bank); }}>{tx(UI.toBank)}</button>
+            )}
+          </div>
+        </div>
+
+        {shopOpen && (
+          <div className="st-row-pair">
+            <button className="wt-card st-small" disabled={s.money < KEBAB || s.food >= 100} onClick={() => { if (story.eat(KEBAB)) { haptic.success(); setSaid(ZINA.eat); } }}>
+              <span>🥙</span><b>{tx(UI.eat)}</b><small>{tx(UI.eatDesc, { n: mealFood(s) })} · {KEBAB} £</small>
+            </button>
+            {s.money >= HOSTEL || s.health > 30 ? (
+              <button className="wt-card st-small" disabled={s.money < HOSTEL || s.health >= 100} onClick={() => { if (story.rest(HOSTEL)) haptic.success(); }}>
+                <span>🛏️</span><b>{tx(UI.hostel)}</b><small>{tx(UI.hostelDesc)} · {HOSTEL} £</small>
+              </button>
+            ) : (
+              <button className="wt-card st-small" onClick={() => { story.apply({ health: 50 - s.health, sus: 10 }); haptic.tap(); }}>
+                <span>🌙</span><b>{tx(UI.bench)}</b><small>{tx(UI.benchDesc)}</small>
+              </button>
+            )}
+          </div>
+        )}
+
+        <h2 className="wt-section-title">{tx(UI.ups)}</h2>
+        {!upsOpen && <div className="wt-card st-locked-note"><IconLock /> {tx(UI.upsLocked)}</div>}
+        {upsOpen && s.up.stall > 0 && (
           <div className="wt-card st-stall">
             <span className="st-ico-big">🫖</span>
             <div><div className="st-row-title">{tx(UI.stall)}</div><div className="st-row-sub">+{got} £ · {stallRate(s)} £/h</div></div>
             <button className="wt-btn green sm" disabled={got <= 0} onClick={() => { story.collectStall(); haptic.success(); }}>{tx(UI.collect)}</button>
           </div>
         )}
-
-        <div className="st-up-list">
-          {UPGRADES.map((u) => {
-            const lvl = s.up[u.id];
-            const maxed = lvl >= u.max;
-            const price = upgradePrice(u, lvl);
-            return (
-              <div key={u.id} className="wt-card st-up">
-                <span className="st-ico-big">{UP_ICON[u.id]}</span>
-                <div className="st-row-main">
-                  <div className="st-row-title">{tx(u.title)} <span className="st-lvl">{tx(UI.lvl, { n: lvl })}</span></div>
-                  <div className="st-row-sub">{tx(u.desc)}</div>
-                  <div className="st-pips">{Array.from({ length: u.max }, (_, i) => <i key={i} className={i < lvl ? 'on' : ''} />)}</div>
+        {upsOpen && (
+          <div className="st-up-list">
+            {UPGRADES.map((u) => {
+              const lvl = s.up[u.id];
+              const maxed = lvl >= u.max;
+              const price = upgradePrice(u, lvl);
+              return (
+                <div key={u.id} className="wt-card st-up">
+                  <span className="st-ico-big">{UP_ICON[u.id]}</span>
+                  <div className="st-row-main">
+                    <div className="st-row-title">{tx(u.title)}</div>
+                    <div className="st-row-sub">{tx(u.desc)}</div>
+                    <div className="st-pips">{Array.from({ length: u.max }, (_, i) => <i key={i} className={i < lvl ? 'on' : ''} />)}</div>
+                  </div>
+                  <button className="wt-btn green sm st-buy" disabled={maxed || s.money < price} onClick={() => { if (story.buy(u.id, price)) { haptic.success(); setSaid(ZINA[`buy_${u.id}`]); } }}>
+                    {maxed ? tx(UI.max) : `${price} £`}
+                  </button>
                 </div>
-                <button className="wt-btn green sm st-buy" disabled={maxed || s.money < price} onClick={() => { if (story.buy(u.id, price)) { haptic.success(); setSaid(ZINA[`buy_${u.id}`]); } }}>
-                  {maxed ? tx(UI.max) : `${price} £`}
-                </button>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
+        )}
+
+        <button className="st-reset" onClick={() => { if (resetArm) { story.reset(); setResetArm(false); navigate('/story'); } else setResetArm(true); }}>
+          {resetArm ? tx(UI.resetSure) : tx(UI.reset)}
+        </button>
+      </main>
+    </Page>
+  );
+}
+
+/* ── chapter finished ─────────────────────────────────────── */
+
+function Complete() {
+  const tx = useTx();
+  const navigate = useNavigate();
+  const s = useStory();
+  return (
+    <Page name="story" back="/story" className="st-complete-page">
+      <main className="st-complete">
+        <div className="st-confetti" aria-hidden>{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--i': i } as React.CSSProperties} />)}</div>
+        <div className="st-complete-badge">✓</div>
+        <div className="st-kicker">{tx(UI.chapter, { n: CH.n })}</div>
+        <h1>{tx(UI.chapterComplete)}</h1>
+        <div className="st-complete-title">«{tx(CH.title)}»</div>
+        <img className="st-complete-zina" src={`${IMG}zina-cut.png`} alt="" />
+        <ZinaSays text={s.flags.includes('smart') ? ZINA.chapterSmart : ZINA.chapterScammed} />
+        <div className="wt-card st-chapter-next">
+          <div className="st-kicker">{tx(UI.nextChapter)}</div>
+          <div className="st-chapter-next-title">{tx(CHAPTER_2.title)}</div>
+          <div className="st-row-sub">{tx(CHAPTER_2.goal)} · {tx(UI.soon)}</div>
         </div>
+        <button className="wt-btn green big block" onClick={() => navigate('/')}>{tx(UI.home)}</button>
+        <button className="wt-btn ghost block" onClick={() => navigate('/story')}>{tx(UI.toChapter)}</button>
       </main>
     </Page>
   );
@@ -817,7 +925,9 @@ export default function StoryApp() {
       <Route index element={<Hub />} />
       <Route path="ep/:id" element={<Player />} />
       <Route path="job" element={<Job />} />
-      <Route path="up" element={<Upgrades />} />
+      <Route path="me" element={<Me />} />
+      <Route path="complete" element={<Complete />} />
+      <Route path="up" element={<Navigate to="/story/me" replace />} />
     </Routes>
   );
 }

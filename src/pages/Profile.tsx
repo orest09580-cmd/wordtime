@@ -8,6 +8,7 @@ import { expToNext, usePlayer } from '../lib/game';
 import { cap, daysSince, fmt, petImage, PET_LEVELS } from '../lib/format';
 import { haptic } from '../lib/telegram';
 import { liveStreak } from './Home';
+import { StoryMeCard } from '../story/StoryCard';
 
 const AVATAR_NAMES: [number, string][] = [
   [1, 'Котенок-Новичок'], [10, 'Любопытный Бродяга'], [25, 'Уверенный Кот'], [50, 'Деловой Хищник'], [75, 'Босс Района'],
@@ -73,6 +74,8 @@ export default function Profile() {
             <span>{p.exp} / {need} EXP</span>
           </div>
         </section>
+
+        <StoryMeCard />
 
         <div className="pf-stats">
           <div className="pf-stat"><span className="pf-stat-ico"><FlameIcon off={!streak} /></span><b>{streak}</b><small>{t('pf_streak', 'дней подряд')}</small></div>

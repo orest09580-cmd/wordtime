@@ -62,15 +62,22 @@
 .pg-main .home-wp-bar i { display: block; height: 100%; background: var(--blue); border-radius: 4px; }
 .pg-main .home-wp-lvl { color: var(--blue-text); }
 
-/* Story mode banner */
+/* Story mode: Zina's chapter card, the first thing on Home */
 .pg-main .home-story {
-  display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 6px; margin-bottom: 12px; overflow: hidden; position: relative;
-  background: linear-gradient(120deg, #FF9A1F 0%, #FF5C6C 100%); color: #fff; border: none;
-  box-shadow: 0 4px 0 #D9573A, 0 12px 26px rgba(255, 92, 108, 0.3);
+  position: relative; display: flex; align-items: flex-end; gap: 4px; min-height: 168px; padding: 16px 16px 0 0; overflow: hidden; cursor: pointer;
+  border-radius: var(--r-lg); color: #fff; background: linear-gradient(135deg, #FFB03A 0%, #FF7A3D 45%, #FF4F6E 100%);
+  box-shadow: 0 5px 0 #D9573A, 0 16px 30px rgba(255, 92, 108, .28); transition: transform .08s;
 }
-.pg-main .home-story img { width: 74px; height: auto; margin: -2px 0 -14px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.18)); }
-.pg-main .home-story-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.pg-main .home-story-text small { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px; opacity: .85; }
-.pg-main .home-story-text b { font-size: 20px; font-weight: 900; line-height: 1.1; }
-.pg-main .home-story-text span { font-size: 13px; font-weight: 700; opacity: .92; }
-.pg-main .home-story svg { width: 20px; height: 20px; color: #fff; }
+.pg-main .home-story:active { transform: translateY(4px); box-shadow: 0 1px 0 #D9573A; }
+.pg-main .home-story-bg { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 18% 105%, rgba(255,255,255,.35) 0 34%, transparent 35%), radial-gradient(circle at 92% 8%, rgba(255,255,255,.18) 0 16%, transparent 17%); }
+.pg-main .home-story-zina { position: relative; width: 124px; flex-shrink: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,.18)); }
+.pg-main .home-story-body { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-bottom: 16px; }
+.pg-main .home-story-body small { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .7px; opacity: .9; }
+.pg-main .home-story-body b { font-size: 24px; font-weight: 900; line-height: 1.05; letter-spacing: -.3px; }
+.pg-main .home-story-prog { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 900; }
+.pg-main .home-story-bar { flex: 1; height: 8px; border-radius: 99px; background: rgba(255,255,255,.3); overflow: hidden; }
+.pg-main .home-story-bar i { display: block; height: 100%; background: #fff; border-radius: inherit; }
+.pg-main .home-story-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.pg-main .home-story-power { font-size: 13px; font-weight: 900; background: rgba(255,255,255,.22); padding: 5px 9px; border-radius: 99px; white-space: nowrap; }
+.pg-main .home-story-power.over { background: #FFE14D; color: #7A4B00; }
+.pg-main .home-story-btn { background: #fff; color: #E5533D; font-weight: 900; font-size: 15px; padding: 9px 16px; border-radius: 99px; box-shadow: 0 3px 0 rgba(0,0,0,.12); white-space: nowrap; }

@@ -63,3 +63,11 @@
 .pg-profile .pf-link-ico { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 21px; }
 .pg-profile .pf-link-text { flex: 1; font-size: 16px; font-weight: 800; }
 .pg-profile .pf-link svg { width: 20px; height: 20px; color: var(--faint); }
+
+/* Story mode: «Мой внук» entry */
+.pg-profile .home-story-me { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--orange-soft); border-color: transparent; }
+.pg-profile .home-story-me img { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; }
+.pg-profile .home-story-me-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pg-profile .home-story-me-body b { font-size: 16px; font-weight: 900; }
+.pg-profile .home-story-me-body span { font-size: 13px; font-weight: 800; color: var(--muted); }
+.pg-profile .home-story-me-go { font-size: 22px; font-weight: 900; color: var(--orange-text); }
