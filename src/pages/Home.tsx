@@ -9,6 +9,9 @@ import { supabase, rpc } from '../lib/supabase';
 import { expToNext, usePlayer, useProgress } from '../lib/game';
 import { cap, fmt, petEmoji } from '../lib/format';
 import { ModeGrid, recommendedMode, useStartMode } from './Mode';
+import { askWriteAccess } from '../lib/notify';
+import { tg } from '../lib/telegram';
+import { useAction } from '../lib/game';
 
 interface Leader { username: string; display_name: string | null; title: string | null; role: string; level: number; photo_url: string | null; created_at: string }
 interface FeedEvent { id: number; username: string; event_type: string; event_val: string | null; created_at: string }
@@ -56,6 +59,20 @@ export default function Home() {
   const progress = useProgress();
   const start = useStartMode();
   const timeAgo = useTimeAgo();
+  const { run } = useAction();
+
+  // Reminders: ask once for permission to write, and re-enable a player who allowed it after blocking the bot.
+  useEffect(() => {
+    if (!me || !tg?.initData || me.notify_enabled === false) return;
+    const allowed = tg.initDataUnsafe.user?.allows_write_to_pm;
+    if (allowed) { if (me.bot_blocked) void run('set_notify', { p_on: true }, { silent: true }).catch(() => {}); return; }
+    if (localStorage.getItem('wt_wa_asked')) return;
+    const id = window.setTimeout(async () => {
+      localStorage.setItem('wt_wa_asked', '1');
+      if (await askWriteAccess()) void run('set_notify', { p_on: true }, { silent: true }).catch(() => {});
+    }, 2500);
+    return () => window.clearTimeout(id);
+  }, [me?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const leaders = useQuery({ queryKey: ['leaderboard', 5], queryFn: () => rpc<Leader[]>('leaderboard', { p_limit: 5 }) });
   const feed = useQuery({

@@ -32,3 +32,7 @@
 
 .pg-settings .settings-title { font-size: 26px; font-weight: 900; letter-spacing: -0.3px; }
 .pg-settings .wt-seg button { font-size: 14px; }
+.pg-settings .notify-row { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.pg-settings .notify-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.pg-settings .notify-text b { font-size: 16px; font-weight: 900; }
+.pg-settings .notify-text small { font-size: 13px; font-weight: 700; color: var(--muted); }

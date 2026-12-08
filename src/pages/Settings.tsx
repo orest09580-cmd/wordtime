@@ -8,6 +8,7 @@ import { useAction, usePlayer } from '../lib/game';
 import { supabase } from '../lib/supabase';
 import { BOT_APP_URL, haptic, tg } from '../lib/telegram';
 import { toast } from '../lib/toast';
+import { askWriteAccess } from '../lib/notify';
 
 const INTERFACE_LANGS = ['ru', 'uk'];
 // Old login/password accounts are no longer carried over (full reset on 2026-12-08).
@@ -127,6 +128,15 @@ export default function Settings() {
     } catch { /* toast shown */ }
   }
 
+  async function toggleNotify(on: boolean) {
+    haptic.tap();
+    if (on && tg?.initData && !(await askWriteAccess())) {
+      toast(t('notify_denied', 'Разреши боту писать тебе, чтобы получать напоминания'), 'error');
+      return;
+    }
+    try { await run('set_notify', { p_on: on }); } catch { /* toast shown */ }
+  }
+
   async function linkLegacy() {
     if (!tg?.initData || !legacyUser.trim() || !legacyPass || linking) return;
     setLinking(true);
@@ -168,6 +178,16 @@ export default function Settings() {
         <h1 className="settings-title">{t('settings_title_v2', 'Настройки')}</h1>
 
         <div className="settings-container">
+          <div className="settings-group">
+            <label className="notify-row">
+              <span className="notify-text">
+                <b>{t('settings_notify_label', 'Напоминания в Telegram')}</b>
+                <small>{t('settings_notify_hint', 'Раз в день вечером: серия, подарок дня, ферма')}</small>
+              </span>
+              <input type="checkbox" className="wt-switch" checked={p?.notify_enabled !== false && !p?.bot_blocked} disabled={busy} onChange={(e) => toggleNotify(e.target.checked)} />
+            </label>
+          </div>
+
           <div className="settings-group">
             <span className="group-label">{t('settings_theme_label', 'Оформление')}</span>
             <div className="wt-seg">

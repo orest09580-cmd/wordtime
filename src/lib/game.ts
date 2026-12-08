@@ -41,6 +41,8 @@ export interface Player {
   event_state: Record<string, number>;
   starter_bought: boolean;
   referrals_count: number;
+  notify_enabled?: boolean;
+  bot_blocked?: boolean;
   legacy_username: string | null;
   username_changed_at: string | null;
   created_at: string;

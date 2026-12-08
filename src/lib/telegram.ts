@@ -2,7 +2,7 @@
 
 export interface TgWebApp {
   initData: string;
-  initDataUnsafe: { user?: { id: number; username?: string; first_name?: string; language_code?: string }; start_param?: string };
+  initDataUnsafe: { user?: { id: number; username?: string; first_name?: string; language_code?: string; allows_write_to_pm?: boolean }; start_param?: string };
   platform: string;
   colorScheme: 'light' | 'dark';
   ready(): void;
@@ -14,6 +14,7 @@ export interface TgWebApp {
   setHeaderColor?(color: string): void;
   setBackgroundColor?(color: string): void;
   disableVerticalSwipes?(): void;
+  requestWriteAccess?(cb?: (granted: boolean) => void): void;
   BackButton: { show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void };
   HapticFeedback?: {
     impactOccurred(style: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft'): void;
