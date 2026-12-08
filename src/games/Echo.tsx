@@ -8,6 +8,7 @@ import { isBoostActive, useAction, useModeProgress, usePlayer, useWords, type Wo
 import { useBoostTimer } from '../components/useBoost';
 import { useSpeak } from '../lib/useSpeak';
 import { haptic } from '../lib/telegram';
+import { noteMistake } from '../lib/mistakes';
 import { NoWords, shuffle } from './common';
 
 export default function Echo() {
@@ -74,6 +75,7 @@ export default function Echo() {
       setTimeout(() => { setBusy(false); nextRound(rest); }, 1200);
     } else {
       haptic.error();
+      noteMistake(target?.item_id);
       setMarks({ [o.item_id]: 'wrong' });
       setTimeout(() => { setBusy(false); nextRound(left); }, 800);
     }

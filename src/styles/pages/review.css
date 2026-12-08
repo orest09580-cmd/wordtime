@@ -1,0 +1,30 @@
+/* Review mistakes mode. */
+.pg-review .rv-star svg { width: 20px; height: 20px; display: block; }
+.pg-review .rv-progress { display: flex; align-items: center; gap: 12px; }
+.pg-review .rv-progress .wt-progress { flex: 1; }
+.pg-review .rv-progress span { font-size: 14px; font-weight: 900; color: var(--muted); white-space: nowrap; }
+.pg-review .rv-word {
+  width: 100%; position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 28px 16px 22px; color: var(--text); cursor: pointer;
+}
+.pg-review .rv-label { font-size: 14px; font-weight: 800; color: var(--muted); }
+.pg-review .rv-emoji { font-size: 44px; line-height: 1.1; }
+.pg-review .rv-target { font-size: 34px; font-weight: 900; letter-spacing: -0.5px; text-align: center; }
+.pg-review .rv-speak { position: absolute; top: 12px; right: 14px; font-size: 20px; }
+.pg-review .rv-misses { display: flex; gap: 4px; margin-top: 4px; }
+.pg-review .rv-misses i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); opacity: 0.7; }
+.pg-review .rv-options { display: grid; grid-template-columns: 1fr; gap: var(--gap); }
+.pg-review .rv-opt {
+  min-height: 58px; padding: 10px 16px; border-radius: var(--r-lg); background: var(--card); color: var(--text);
+  border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); font-size: 18px; font-weight: 800;
+  transition: transform 0.08s, background 0.15s, border-color 0.15s, opacity 0.2s;
+}
+.pg-review .rv-opt:active { transform: translateY(4px); box-shadow: none; }
+.pg-review .rv-opt.correct { background: var(--green-soft); border-color: var(--green); box-shadow: 0 4px 0 var(--green-d); color: var(--green-text); animation: rv-pop 0.35s cubic-bezier(.2, 1.6, .4, 1); }
+.pg-review .rv-opt.wrong { background: var(--red-soft); border-color: var(--red); box-shadow: 0 4px 0 var(--red-d); color: var(--red-text); animation: rv-shake 0.35s; }
+.pg-review .rv-opt.dim { opacity: 0.45; }
+@keyframes rv-pop { 50% { transform: scale(1.04); } }
+@keyframes rv-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.pg-review .rv-done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding-top: 24px; }
+.pg-review .rv-done h1 { font-size: 26px; font-weight: 900; }
+.pg-review .rv-done p { font-size: 16px; font-weight: 700; color: var(--muted); max-width: 320px; margin-bottom: 8px; }

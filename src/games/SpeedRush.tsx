@@ -7,6 +7,7 @@ import { BoostBadge } from '../components/BoostBadge';
 import { useI18n } from '../lib/i18n';
 import { isBoostActive, useAction, useModeProgress, usePlayer, useWords, type WordItem } from '../lib/game';
 import { haptic } from '../lib/telegram';
+import { noteMistake } from '../lib/mistakes';
 import { shuffle } from './common';
 
 const ROUND_SEC = 60;
@@ -94,6 +95,7 @@ export default function SpeedRush() {
       setTimeout(nextTask, 300);
     } else {
       haptic.error();
+      noteMistake(task?.word.item_id);
       setMarks({ [opt.item_id]: 'wrong' });
       setCombo(1);
       setTime((x) => Math.max(0, x - 2));

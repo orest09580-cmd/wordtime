@@ -126,7 +126,7 @@ export function useWords(from: number | undefined, to?: number) {
 }
 
 // Actions where gains are already shown by their own screen, or that only spend.
-const QUIET_FX = new Set(['set_languages', 'set_username', 'shop_buy', 'farm_buy', 'wp_buy_vip']);
+const QUIET_FX = new Set(['set_languages', 'set_username', 'shop_buy', 'farm_buy', 'wp_buy_vip', 'set_notify', 'review_answer']);
 
 export interface ActionResult { player?: Player; [k: string]: unknown }
 
@@ -145,11 +145,13 @@ export function useAction() {
           const old = qc.getQueryData<Player>(['player']);
           const next = { ...(old ?? {}), ...res.player } as Player;
           qc.setQueryData(['player'], next);
-          if (old && !QUIET_FX.has(fn)) {
+          if (old) {
+            // Quiet actions show their own feedback but still get the level-up celebration.
+            const quiet = QUIET_FX.has(fn);
             emitReward({
-              exp: totalExp(next.level, next.exp) - totalExp(old.level, old.exp),
-              coins: next.coins - old.coins,
-              sparks: next.sparks - old.sparks,
+              exp: quiet ? 0 : totalExp(next.level, next.exp) - totalExp(old.level, old.exp),
+              coins: quiet ? 0 : next.coins - old.coins,
+              sparks: quiet ? 0 : next.sparks - old.sparks,
               fromLevel: old.level,
               toLevel: next.level,
             });

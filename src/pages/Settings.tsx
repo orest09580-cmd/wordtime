@@ -202,7 +202,7 @@ export default function Settings() {
           <div className="ref-card">
             <div className="ref-header">
               <span className="ref-title">{t('settings_ref_label', 'ПРИГЛАСИ ДРУГА')}</span>
-              <span className="ref-reward">+200 ⏳</span>
+              <span className="ref-reward">+300 ⏳</span>
             </div>
             <div className="ref-stats">
               <div className="r-stat">
@@ -211,7 +211,7 @@ export default function Settings() {
               </div>
               <div className="r-stat" style={{ alignItems: 'flex-end' }}>
                 <span>{t('ref_stat_earned', 'ЗАРАБОТАНО:')}</span>
-                <strong className="earned">{(p?.referrals_count ?? 0) * 200} ⏳</strong>
+                <strong className="earned">{(p?.referrals_count ?? 0) * 300} ⏳</strong>
               </div>
             </div>
             <div className="input-wrapper">
@@ -224,7 +224,7 @@ export default function Settings() {
               {tg && (
                 <button className="save-btn wt-share-btn" onClick={shareRef}>{t('settings_share_btn', 'ОТПРАВИТЬ ДРУГУ')}</button>
               )}
-              <div className="input-hint">{t('settings_ref_hint', 'Отправь ссылку другу и получи 200 TIME за его регистрацию!')}</div>
+              <div className="input-hint">{t('settings_ref_hint', 'Отправь ссылку другу и получи 300 TIME за его регистрацию!')}</div>
             </div>
           </div>
 

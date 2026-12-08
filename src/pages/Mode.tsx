@@ -8,11 +8,12 @@ import { cap } from '../lib/format';
 
 export interface GameMode {
   id: string; path: string; req: number; icon: string; key: string; title: string; desc: string;
-  color: string; progress: ProgressMode; badge?: 'NEW' | 'X2';
+  color: string; progress?: ProgressMode; badge?: 'NEW' | 'X2';
 }
 
 export const MODES: GameMode[] = [
   { id: 'find', path: '/game/find', req: 1, icon: '🧩', key: 'mode_find', title: 'Найди пару', desc: 'Соединяй слова и их переводы', color: 'green', progress: 'pairs' },
+  { id: 'review', path: '/game/review', req: 1, icon: '🔁', key: 'mode_review', title: 'Работа над ошибками', desc: 'Повтори слова, в которых ошибся', color: 'yellow', badge: 'NEW' },
   { id: 'true', path: '/game/tf', req: 5, icon: '⚖️', key: 'mode_true', title: 'Правда или ложь', desc: 'Определи, верный ли перевод', color: 'blue', progress: 'tf' },
   { id: 'rush', path: '/game/rush', req: 10, icon: '⚡', key: 'mode_speed', title: 'Speed Rush', desc: 'Угадай как можно больше слов за 60 секунд', color: 'orange', progress: 'rush' },
   { id: 'brain', path: '/game/brain', req: 15, icon: '🧠', key: 'mode_brain', title: 'Brain Clicker', desc: 'Кликай и сражайся с боссами', color: 'pink', progress: 'brain' },

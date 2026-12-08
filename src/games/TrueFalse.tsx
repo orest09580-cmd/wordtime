@@ -6,6 +6,7 @@ import { T, useI18n } from '../lib/i18n';
 import { isBoostActive, useAction, useModeProgress, usePlayer, useWords, type WordItem } from '../lib/game';
 import { useSpeak } from '../lib/useSpeak';
 import { haptic } from '../lib/telegram';
+import { noteMistake } from '../lib/mistakes';
 import { NoWords } from './common';
 
 const PER_LEVEL = 5;
@@ -62,6 +63,7 @@ export default function TrueFalse() {
       }, 600);
     } else {
       haptic.error();
+      noteMistake(shown.word.item_id);
       setCard('wrong');
       setTimeout(() => { setCard(''); setLocked(false); }, 500);
     }

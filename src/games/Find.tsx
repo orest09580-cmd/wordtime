@@ -6,6 +6,7 @@ import { useI18n } from '../lib/i18n';
 import { isBoostActive, useAction, useModeProgress, usePlayer, useWords, type WordItem } from '../lib/game';
 import { useSpeak } from '../lib/useSpeak';
 import { haptic } from '../lib/telegram';
+import { noteMistake } from '../lib/mistakes';
 import { NoWords, shuffle } from './common';
 
 const PER_LEVEL = 5;
@@ -43,6 +44,7 @@ export default function Find() {
       if (next.length === pool.length) void complete();
     } else {
       haptic.error();
+      noteMistake(selL);
       const pair = [`l:${selL}`, `r:${selR}`];
       setWrong(pair);
       setTimeout(() => { setWrong([]); setSelL(null); setSelR(null); }, 400);

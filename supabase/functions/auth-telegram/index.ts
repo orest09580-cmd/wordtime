@@ -29,8 +29,9 @@ const json = (data: unknown, status = 200) =>
 // Progress from the old site is no longer carried over (full reset on 2026-12-08).
 const IMPORT_LEGACY = false;
 
-const REF_INVITER_BONUS = 200;
-const REF_NEW_PLAYER_BONUS = 50;
+const REF_INVITER_BONUS = 300;
+const REF_NEW_PLAYER_BONUS = 100;
+const APP_URL = Deno.env.get("BOT_APP_URL") ?? "https://t.me/WordTimes_bot/app";
 
 const emailFor = (tgId: number) => `tg${tgId}@telegram.wordtime.app`;
 
@@ -105,15 +106,15 @@ async function createPlayer(tg: TelegramUser, startParam?: string) {
   const nativeLang = code === "uk" ? "uk" : code === "en" ? "en" : "ru";
   const targetLang = nativeLang === "en" ? "nb" : "en";
 
-  let inviter: { id: string } | null = null;
+  let inviter: Inviter | null = null;
   // Referral links: "r<telegram id>" (new, survives nickname changes) or legacy "ref_<username>".
   const byTg = startParam?.match(/^r(\d+)$/);
   if (byTg && Number(byTg[1]) !== tg.id) {
-    const { data } = await admin.from("players").select("id").eq("tg_id", Number(byTg[1])).maybeSingle();
+    const { data } = await admin.from("players").select("id, tg_id, ui_lang, referrals_count, notify_enabled").eq("tg_id", Number(byTg[1])).maybeSingle();
     inviter = data;
   } else if (startParam?.startsWith("ref_")) {
     const refName = startParam.slice(4);
-    const { data } = await admin.from("players").select("id").eq("username", refName).maybeSingle();
+    const { data } = await admin.from("players").select("id, tg_id, ui_lang, referrals_count, notify_enabled").eq("username", refName).maybeSingle();
     inviter = data;
   }
 
@@ -132,8 +133,28 @@ async function createPlayer(tg: TelegramUser, startParam?: string) {
 
   if (inviter) {
     await admin.rpc("internal_reward_referral", { p_inviter: inviter.id, p_amount: REF_INVITER_BONUS, p_new_player: authId });
+    // Tell the inviter right away; a failure here must never block the new player's login.
+    await notifyInviter(inviter, tg.first_name || tg.username || "").catch((e) => console.error("REF_NOTIFY_FAILED", String(e)));
   }
   return { id: authId, imported: false };
+}
+
+interface Inviter { id: string; tg_id: number | null; ui_lang: string; referrals_count: number; notify_enabled: boolean }
+
+async function notifyInviter(inv: Inviter, friend: string) {
+  if (!inv.tg_id || inv.notify_enabled === false) return;
+  const n = inv.referrals_count + 1;
+  const uk = inv.ui_lang === "uk";
+  const who = friend ? (uk ? `${friend} прийшов` : `${friend} пришёл`) : (uk ? "Друг прийшов" : "Друг пришёл");
+  const text = uk
+    ? `🎉 Вітаємо! ${who} за твоїм посиланням.\n+${REF_INVITER_BONUS} TIME вже на балансі. Запрошено друзів: ${n}.`
+    : `🎉 Поздравляем! ${who} по твоей ссылке.\n+${REF_INVITER_BONUS} TIME уже на балансе. Приглашено друзей: ${n}.`;
+  const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: inv.tg_id, text, reply_markup: { inline_keyboard: [[{ text: uk ? "▶ Грати" : "▶ Играть", url: APP_URL }]] } }),
+  });
+  if (!res.ok) console.error("REF_NOTIFY_STATUS", res.status);
 }
 
 async function issueSession(tgId: number) {
