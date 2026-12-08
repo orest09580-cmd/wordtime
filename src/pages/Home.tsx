@@ -155,10 +155,10 @@ export default function Home() {
         <ModeGrid />
 
         <div className="wt-card tap home-wp" onClick={() => navigate('/wordpass')}>
-          <div className="home-wp-ico">🏆</div>
+          <div className="home-wp-ico">❄️</div>
           <div className="home-wp-text">
-            <div className="home-wp-title">Word Pass <span className="home-wp-lvl">· {wp.level}</span></div>
-            <div className="home-wp-desc">{wpReady > 0 ? t('wp_ready', 'Награды ждут: {n}', { n: wpReady }) : cap(t('wp_main_desc', 'Забирай награды сезона!'))}</div>
+            <div className="home-wp-title">WordPass 2027 <span className="home-wp-lvl">· {wp.level}</span></div>
+            <div className="home-wp-desc">{wpReady > 0 ? t('wp_ready', 'Награды ждут: {n}', { n: wpReady }) : t('wp_home_desc', 'Зимний сезон до 2 января')}</div>
             <div className="home-wp-bar"><i style={{ width: `${Math.min(100, (wp.inLevel / wp.need) * 100)}%` }} /></div>
           </div>
           <IconChevron />

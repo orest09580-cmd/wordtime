@@ -65,9 +65,11 @@ export interface WordItem {
 
 export const expToNext = (level: number) => Math.max(level, 1) * 10;
 
-/** XP needed to go from Word Pass level l to l+1: 30, 40, 50 … up to 300. Kept in step with wt_private.wp_need. */
-export const wpNeed = (l: number) => Math.min(20 + 10 * Math.max(l, 1), 300);
+/** XP needed to go from Word Pass level l to l+1: 30, 50, 70 … (+20 a level, 8 990 in total). Kept in step with wt_private.wp_need. */
+export const wpNeed = (l: number) => Math.min(10 + 20 * Math.max(l, 1), 600);
 export const WP_MAX = 30;
+/** WordPass 2027 (winter season) ends at the end of 2 January 2027, Berlin time. Same as wt_private.wp_season_end. */
+export const WP_SEASON_END = Date.parse('2027-01-02T23:00:00Z');
 
 export function wpLevelInfo(wpExp: number) {
   let lvl = 1;
@@ -78,7 +80,7 @@ export function wpLevelInfo(wpExp: number) {
 
 /** How many Word Pass rewards are reached but not yet taken (VIP track counts only with VIP). */
 export function wpClaimable(p: Pick<Player, 'wp_exp' | 'wp_vip' | 'wp_claimed_free' | 'wp_claimed_vip'> | undefined) {
-  if (!p) return 0;
+  if (!p || Date.now() >= WP_SEASON_END) return 0;
   const lvl = wpLevelInfo(p.wp_exp ?? 0).level;
   const free = new Set(p.wp_claimed_free ?? []);
   const vip = new Set(p.wp_claimed_vip ?? []);
@@ -196,6 +198,7 @@ export const ERRORS: Record<string, string> = {
   NOT_AUTHENTICATED: 'Нужно войти через Telegram',
   NOT_ENOUGH_COINS: 'Не хватает TIME',
   NOT_ENOUGH_EXP: 'Не хватает опыта',
+  SEASON_OVER: 'Сезон WordPass завершён',
   NOT_ENOUGH_PULSE: 'Не хватает пульса',
   ALREADY_CLAIMED: 'Награда уже получена',
   ALREADY_OWNED: 'Уже куплено',

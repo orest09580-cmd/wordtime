@@ -27,13 +27,13 @@
 
 .pg-main .wt-section-title small { cursor: pointer; color: var(--primary-text); }
 
-.pg-main .home-wp { position: relative; display: flex; align-items: center; gap: 14px; background: var(--yellow-soft); border-color: var(--yellow); box-shadow: 0 3px 0 var(--yellow-d); }
+.pg-main .home-wp { position: relative; display: flex; align-items: center; gap: 14px; background: var(--blue-soft); border-color: var(--blue); box-shadow: 0 3px 0 var(--blue-d); }
 .pg-main .home-wp:active { box-shadow: none; }
 .pg-main .home-wp-ico { font-size: 34px; }
 .pg-main .home-wp-text { flex: 1; }
 .pg-main .home-wp-title { font-size: 18px; font-weight: 900; }
 .pg-main .home-wp-desc { font-size: 14px; font-weight: 700; color: var(--muted); }
-.pg-main .home-wp svg { width: 22px; height: 22px; color: var(--yellow-text); }
+.pg-main .home-wp svg { width: 22px; height: 22px; color: var(--blue-text); }
 
 .pg-main .home-list { padding: 6px 14px; }
 .pg-main .lb-row, .pg-main .feed-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
@@ -59,5 +59,5 @@
 .pg-main .feed-text b, .pg-main .feed-val { color: var(--text); font-weight: 900; }
 .pg-main .feed-time { font-size: 12px; font-weight: 800; color: var(--faint); flex-shrink: 0; }
 .pg-main .home-wp-bar { margin-top: 6px; height: 8px; border-radius: 4px; background: var(--card); overflow: hidden; }
-.pg-main .home-wp-bar i { display: block; height: 100%; background: var(--yellow); border-radius: 4px; }
-.pg-main .home-wp-lvl { color: var(--yellow-text); }
+.pg-main .home-wp-bar i { display: block; height: 100%; background: var(--blue); border-radius: 4px; }
+.pg-main .home-wp-lvl { color: var(--blue-text); }

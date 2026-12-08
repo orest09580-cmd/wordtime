@@ -20,7 +20,7 @@ const NAMES: Record<string, string> = {"case_normal": "Обычный Кейс",
 const SHOP_LINKS = [
   { to: '/topup', icon: '💎', key: 'shop_link_topup', fb: 'Пополнить', c: 'blue' },
   { to: '/cases', icon: '🎁', key: 'shop_link_cases', fb: 'Кейсы', c: 'pink' },
-  { to: '/wordpass', icon: '🏆', key: 'shop_link_wp', fb: 'Word Pass', c: 'yellow' },
+  { to: '/wordpass', icon: '❄️', key: 'shop_link_wp', fb: 'Word Pass', c: 'blue' },
   { to: '/farm', icon: '⚡', key: 'shop_link_farm', fb: 'Ферма', c: 'primary' },
 ];
 

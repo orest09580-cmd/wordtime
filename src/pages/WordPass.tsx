@@ -1,7 +1,8 @@
 import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
 import { useI18n } from '../lib/i18n';
-import { useAction, usePlayer, wpLevelInfo } from '../lib/game';
+import { useEffect, useState } from 'react';
+import { useAction, usePlayer, wpLevelInfo, WP_SEASON_END } from '../lib/game';
 import { rewardIcon, rewardLabel, wpReward } from '../lib/rewards';
 import { haptic } from '../lib/telegram';
 import { toast } from '../lib/toast';
@@ -9,6 +10,7 @@ import { fmt } from '../lib/format';
 
 const VIP_PRICE = 9999;
 const LEVELS = Array.from({ length: 30 }, (_, i) => i + 1);
+const FLAKES = Array.from({ length: 18 }, (_, i) => i);
 
 export default function WordPass() {
   const { t } = useI18n();
@@ -16,6 +18,12 @@ export default function WordPass() {
   const { run, busy } = useAction();
   const info = wpLevelInfo(p?.wp_exp ?? 0);
   const vip = !!p?.wp_vip;
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(id); }, []);
+  const leftMs = Math.max(0, WP_SEASON_END - now);
+  const over = leftMs === 0;
+  const days = Math.floor(leftMs / 86_400_000);
+  const hours = Math.floor((leftMs % 86_400_000) / 3_600_000);
 
   async function buyVip() {
     if (!p || busy || vip) return;
@@ -25,7 +33,7 @@ export default function WordPass() {
   }
 
   async function claim(level: number, track: 'free' | 'vip') {
-    if (busy) return;
+    if (busy || over) return;
     haptic.tap();
     try {
       const r = await run<{ rewardType: string; amount: number }>('wp_claim', { p_level: level, p_track: track });
@@ -46,8 +54,13 @@ export default function WordPass() {
         </div>
 
         <div className="wp-banner">
-          <div className="wp-title">{t('wp_title', 'WORD PASS')}</div>
-          <div className="wp-desc">{t('wp_season_desc', 'СЕЗОН 1: НЕОНОВЫЙ РАССВЕТ')}</div>
+          <div className="wp-snow" aria-hidden>{FLAKES.map((i) => <i key={i} />)}</div>
+          <div className="wp-winter-ico">❄️</div>
+          <div className="wp-title">WordPass 2027</div>
+          <div className="wp-desc">{t('wp_winter_desc', 'Зимний сезон')}</div>
+          <div className="wp-timer">
+            {over ? t('wp_season_over', 'Сезон завершён') : t('wp_season_left', 'До конца сезона: {d} д {h} ч', { d: days, h: hours })}
+          </div>
           <div className="wp-prog-info">
             <span>{t('wp_level_label', 'WP УРОВЕНЬ')} <span>{info.level}</span></span>
             <span>{info.inLevel} / {info.need} EXP</span>
@@ -81,8 +94,8 @@ export default function WordPass() {
             const unlocked = info.level >= lvl;
             const freeClaimed = p?.wp_claimed_free.includes(lvl) ?? false;
             const vipClaimed = p?.wp_claimed_vip.includes(lvl) ?? false;
-            const freeCan = unlocked && !freeClaimed;
-            const vipCan = unlocked && vip && !vipClaimed;
+            const freeCan = unlocked && !freeClaimed && !over;
+            const vipCan = unlocked && vip && !vipClaimed && !over;
             const btn = (claimed: boolean, can: boolean, vipSide: boolean) =>
               claimed ? t('wp_claimed_btn', 'ПОЛУЧЕНО')
                 : can ? t('wp_claim_btn', 'ЗАБРАТЬ')
