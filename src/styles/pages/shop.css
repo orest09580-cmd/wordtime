@@ -44,7 +44,7 @@
 .pg-shop .shop-plus { width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 15px; line-height: 1; }
 .pg-shop .shop-links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .pg-shop .shop-link {
-  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border-radius: var(--r);
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border-radius: var(--r);
   background: var(--card); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--line); font-size: 13px; font-weight: 800; color: var(--text);
 }
 .pg-shop .shop-link:active { transform: translateY(3px); box-shadow: none; }

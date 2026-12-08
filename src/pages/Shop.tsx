@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Page } from '../components/Page';
 import { useNavigate } from 'react-router-dom';
 import { useI18n } from '../lib/i18n';
-import { useAction, usePlayer } from '../lib/game';
+import { useAction, usePlayer, wpClaimable } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { fmt } from '../lib/format';
 
@@ -32,6 +32,7 @@ export default function Shop() {
   const { run, busy } = useAction();
   const [success, setSuccess] = useState<{ icon: string; text: string } | null>(null);
   const coins = p?.coins ?? 0;
+  const wpReady = wpClaimable(p);
 
   async function buy(item: (typeof ITEMS)[number]) {
     if (busy || coins < item.price) return;
@@ -57,6 +58,7 @@ export default function Shop() {
             <button key={l.to} className="shop-link" style={{ '--c': `var(--${l.c})`, '--cs': `var(--${l.c}-soft)` } as React.CSSProperties} onClick={() => navigate(l.to)}>
               <span className="shop-link-ico">{l.icon}</span>
               <span>{t(l.key, l.fb)}</span>
+              {l.to === '/wordpass' && wpReady > 0 && <span className="wt-count">{wpReady}</span>}
             </button>
           ))}
         </div>

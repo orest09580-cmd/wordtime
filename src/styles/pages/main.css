@@ -27,7 +27,7 @@
 
 .pg-main .wt-section-title small { cursor: pointer; color: var(--primary-text); }
 
-.pg-main .home-wp { display: flex; align-items: center; gap: 14px; background: var(--yellow-soft); border-color: var(--yellow); box-shadow: 0 3px 0 var(--yellow-d); }
+.pg-main .home-wp { position: relative; display: flex; align-items: center; gap: 14px; background: var(--yellow-soft); border-color: var(--yellow); box-shadow: 0 3px 0 var(--yellow-d); }
 .pg-main .home-wp:active { box-shadow: none; }
 .pg-main .home-wp-ico { font-size: 34px; }
 .pg-main .home-wp-text { flex: 1; }
@@ -58,3 +58,6 @@
 .pg-main .feed-text { font-size: 14px; font-weight: 700; color: var(--muted); line-height: 1.35; }
 .pg-main .feed-text b, .pg-main .feed-val { color: var(--text); font-weight: 900; }
 .pg-main .feed-time { font-size: 12px; font-weight: 800; color: var(--faint); flex-shrink: 0; }
+.pg-main .home-wp-bar { margin-top: 6px; height: 8px; border-radius: 4px; background: var(--card); overflow: hidden; }
+.pg-main .home-wp-bar i { display: block; height: 100%; background: var(--yellow); border-radius: 4px; }
+.pg-main .home-wp-lvl { color: var(--yellow-text); }

@@ -65,12 +65,29 @@ export interface WordItem {
 
 export const expToNext = (level: number) => Math.max(level, 1) * 10;
 
+/** XP needed to go from Word Pass level l to l+1: 30, 40, 50 … up to 300. Kept in step with wt_private.wp_need. */
+export const wpNeed = (l: number) => Math.min(20 + 10 * Math.max(l, 1), 300);
+export const WP_MAX = 30;
+
 export function wpLevelInfo(wpExp: number) {
-  const req = (l: number) => (l < 10 ? 100 : l < 20 ? 200 : 300);
   let lvl = 1;
   let rest = wpExp;
-  while (lvl < 30 && rest >= req(lvl)) { rest -= req(lvl); lvl++; }
-  return { level: lvl, inLevel: lvl >= 30 ? req(30) : rest, need: req(lvl) };
+  while (lvl < WP_MAX && rest >= wpNeed(lvl)) { rest -= wpNeed(lvl); lvl++; }
+  return { level: lvl, inLevel: lvl >= WP_MAX ? wpNeed(WP_MAX) : rest, need: wpNeed(lvl) };
+}
+
+/** How many Word Pass rewards are reached but not yet taken (VIP track counts only with VIP). */
+export function wpClaimable(p: Pick<Player, 'wp_exp' | 'wp_vip' | 'wp_claimed_free' | 'wp_claimed_vip'> | undefined) {
+  if (!p) return 0;
+  const lvl = wpLevelInfo(p.wp_exp ?? 0).level;
+  const free = new Set(p.wp_claimed_free ?? []);
+  const vip = new Set(p.wp_claimed_vip ?? []);
+  let n = 0;
+  for (let l = 1; l <= lvl; l++) {
+    if (!free.has(l)) n++;
+    if (p.wp_vip && !vip.has(l)) n++;
+  }
+  return n;
 }
 
 export function usePlayer() {

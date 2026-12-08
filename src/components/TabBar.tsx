@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useI18n } from '../lib/i18n';
 import { haptic } from '../lib/telegram';
+import { usePlayer, wpClaimable } from '../lib/game';
 import { IconLearn, IconProfile, IconQuests, IconShop } from './Icons';
 
 /** 'play' and 'settings' are kept as aliases so older screens still highlight the right tab. */
@@ -20,6 +21,8 @@ export function TabBar({ active }: { active: Tab }) {
   const navigate = useNavigate();
   const { t } = useI18n();
   const current = ALIAS[active] ?? active;
+  const { data: p } = usePlayer();
+  const badges: Partial<Record<Tab, number>> = { shop: wpClaimable(p) };
   return (
     <div className="wt-tabbar">
       <nav>
@@ -35,7 +38,7 @@ export function TabBar({ active }: { active: Tab }) {
               navigate(tab.path);
             }}
           >
-            <span className="ti">{tab.icon}</span>
+            <span className="ti">{tab.icon}{!!badges[tab.id] && <span className="wt-count">{badges[tab.id]}</span>}</span>
             <span>{t(tab.key, tab.fb)}</span>
           </a>
         ))}

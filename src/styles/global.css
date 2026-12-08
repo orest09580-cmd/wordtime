@@ -390,3 +390,13 @@ img { max-width: 100%; }
 .wt-switch:checked { background: var(--green); }
 .wt-switch:checked::after { transform: translateX(24px); }
 .wt-switch:disabled { opacity: 0.6; }
+
+/* Red counter for "there is something to claim". Parent needs position: relative. */
+.wt-count {
+  position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px;
+  background: var(--red); color: #fff; font-size: 12px; font-weight: 900; line-height: 22px; text-align: center;
+  border: 2px solid var(--card); box-shadow: 0 2px 0 var(--red-d); animation: wt-count-pop 0.35s ease-out;
+}
+@keyframes wt-count-pop { 0% { transform: scale(0.3); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.wt-tab .ti { position: relative; }
+.wt-tab .ti .wt-count { top: -4px; right: 2px; border-color: var(--bg); }

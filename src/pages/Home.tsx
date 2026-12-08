@@ -6,7 +6,7 @@ import { Mascot } from '../components/Mascot';
 import { IconChevron } from '../components/Icons';
 import { T, useI18n } from '../lib/i18n';
 import { supabase, rpc } from '../lib/supabase';
-import { expToNext, usePlayer, useProgress } from '../lib/game';
+import { expToNext, usePlayer, useProgress, wpClaimable, wpLevelInfo } from '../lib/game';
 import { cap, fmt, petEmoji } from '../lib/format';
 import { ModeGrid, recommendedMode, useStartMode } from './Mode';
 import { askWriteAccess } from '../lib/notify';
@@ -56,6 +56,8 @@ export default function Home() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data: me } = usePlayer();
+  const wp = wpLevelInfo(me?.wp_exp ?? 0);
+  const wpReady = wpClaimable(me);
   const progress = useProgress();
   const start = useStartMode();
   const timeAgo = useTimeAgo();
@@ -156,10 +158,12 @@ export default function Home() {
         <div className="wt-card tap home-wp" onClick={() => navigate('/wordpass')}>
           <div className="home-wp-ico">🏆</div>
           <div className="home-wp-text">
-            <div className="home-wp-title">Word Pass</div>
-            <div className="home-wp-desc">{cap(t('wp_main_desc', 'Забирай награды сезона!'))}</div>
+            <div className="home-wp-title">Word Pass <span className="home-wp-lvl">· {wp.level}</span></div>
+            <div className="home-wp-desc">{wpReady > 0 ? t('wp_ready', 'Награды ждут: {n}', { n: wpReady }) : cap(t('wp_main_desc', 'Забирай награды сезона!'))}</div>
+            <div className="home-wp-bar"><i style={{ width: `${Math.min(100, (wp.inLevel / wp.need) * 100)}%` }} /></div>
           </div>
           <IconChevron />
+          {wpReady > 0 && <span className="wt-count">{wpReady}</span>}
         </div>
 
         <h2 className="wt-section-title">{t('home_leaders', 'Лучшие игроки')}</h2>
