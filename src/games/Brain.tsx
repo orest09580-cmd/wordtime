@@ -4,17 +4,17 @@ import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
 import { useI18n } from '../lib/i18n';
 import { rpc } from '../lib/supabase';
-import { isBoostActive, useAction, usePlayer, type Player, type WordItem } from '../lib/game';
-import { useBoostTimer } from '../components/useBoost';
+import { useAction, usePlayer, type Player, type WordItem } from '../lib/game';
 import { haptic } from '../lib/telegram';
-import { fmt } from '../lib/format';
 import { useKnownWords } from './useWordSample';
 import { shuffle } from './common';
 
-const TAPS_TO_BOSS = 50;
-const EXCHANGE_PRICE = 1000;
+const TAPS_TO_BOSS = 100;
+const DAILY_EXP_CAP = 150;
+/** Same formula as brain_boss on the server. */
+const bossExp = (power: number) => 4 + Math.floor(power / 5);
 
-type Float = { id: number; x: number; y: number; text: string; boosted: boolean };
+type Float = { id: number; x: number; y: number; text: string };
 type Boss = { word: WordItem; options: WordItem[]; answered?: { id: string; ok: boolean } };
 
 export default function Brain() {
@@ -22,9 +22,7 @@ export default function Brain() {
   const qc = useQueryClient();
   const { data: p } = usePlayer();
   const words = useKnownWords();
-  const { run, busy } = useAction();
-  const boostLeft = useBoostTimer(p?.boost_sparks_until);
-  const boosted = isBoostActive(p?.boost_sparks_until);
+  const { run } = useAction();
 
   const [pending, setPending] = useState(0);
   const pendingRef = useRef(0);
@@ -33,8 +31,6 @@ export default function Brain() {
   const [countdown, setCountdown] = useState<number | null>(null);
   const [boss, setBoss] = useState<Boss | null>(null);
   const [bossTimer, setBossTimer] = useState(false);
-  const [shop, setShop] = useState(false);
-  const [shopMsg, setShopMsg] = useState<string | null>(null);
   const clickTimes = useRef<number[]>([]);
   const lastPos = useRef<{ x: number; y: number; same: number }>({ x: -1, y: -1, same: 0 });
   const lastTap = useRef(0);
@@ -46,8 +42,10 @@ export default function Brain() {
   const power = Math.max(1, Number(p?.stats.click_power ?? 1));
   const serverLeft = Number(p?.stats.clicks_to_boss ?? TAPS_TO_BOSS);
   const tapsLeft = Math.max(0, serverLeft - pending);
-  const perTap = power * (boosted ? 2 : 1);
-  const sparks = (p?.sparks ?? 0) + pending * perTap;
+  const today = Number(new Date().toISOString().slice(0, 10).replace(/-/g, ''));
+  const usedToday = Number(p?.stats.brain_day) === today ? Number(p?.stats.brain_exp ?? 0) : 0;
+  const capLeft = Math.max(0, DAILY_EXP_CAP - usedToday);
+  const reward = Math.min(bossExp(power), capLeft);
 
   const flush = useCallback(async () => {
     const taps = pendingRef.current;
@@ -95,7 +93,7 @@ export default function Brain() {
     setPending(pendingRef.current);
     const rect = e.currentTarget.getBoundingClientRect();
     const f: Float = {
-      id: Math.random(), text: `+${perTap}`, boosted,
+      id: Math.random(), text: '+1',
       x: rect.left + rect.width / 2 + (Math.random() - 0.5) * 80 - 10,
       y: rect.top + rect.height / 2 + (Math.random() - 0.5) * 80 - 20,
     };
@@ -147,37 +145,18 @@ export default function Brain() {
     setTimeout(() => setBoss(null), 800);
   }
 
-  async function exchange() {
-    if (busy || sparks < EXCHANGE_PRICE) return;
-    await flush();
-    try {
-      const r = await run<{ exp: number }>('brain_exchange');
-      haptic.success();
-      setShopMsg(t('shop_success', 'УСПЕШНО (+{expReward} EXP)!', { expReward: r.exp }));
-      setTimeout(() => setShopMsg(null), 1500);
-    } catch { /* toast shown */ }
-  }
-
-  const packs = Math.floor(sparks / EXCHANGE_PRICE);
-  const exchangeLabel = shopMsg ?? (busy ? t('shop_processing', 'ОБРАБОТКА...')
-    : packs > 0 ? t('shop_exchange_format', 'ОБМЕНЯТЬ {cost} ИСКР НА {expReward} EXP', { cost: packs * EXCHANGE_PRICE, expReward: packs * 10 })
-      : t('shop_not_enough', 'НЕ ХВАТАЕТ ({diff} Искр)', { diff: EXCHANGE_PRICE - sparks }));
-
   return (
     <Page name="brain" back="/play">
       <div className="bg-pattern" />
       <main id="main-content" className="ready">
         <div className="top-header">
           <BackLink to="/play" k="back_to_modes" />
-          <button className="shop-btn" onClick={() => { haptic.tap(); setShop(true); }}>
-            <span>🏦</span> <span>{t('shop_btn', 'ОБМЕННИК')}</span>
-          </button>
         </div>
 
         <div className="stats-panel">
           <div className="stat-block">
-            <div className="stat-label">{t('stat_sparks', 'ИСКРЫ')}</div>
-            <div className="stat-val">{fmt(sparks)}</div>
+            <div className="stat-label">{t('stat_boss_reward', 'ЗА БОССА')}</div>
+            <div className="stat-val">{capLeft > 0 ? `+${reward} ⭐` : '✓'}</div>
           </div>
           <div className="stat-divider" />
           <div className="stat-block">
@@ -186,10 +165,7 @@ export default function Brain() {
           </div>
         </div>
 
-        <div className={`clicker-area${boosted ? ' boosted' : ''}`}>
-          <div className={`boost-badge${boostLeft ? '' : ' hidden'}`}>
-            ⚡ {t('boost_sparks_badge', 'x2 ИСКРЫ')} (<span className="boost-timer">{boostLeft ?? '00:00'}</span>)
-          </div>
+        <div className="clicker-area">
           <div className="reactor-core">
             <div className="reactor-ring" />
             <div className="brain-btn" onPointerDown={tap}>🧠</div>
@@ -202,7 +178,7 @@ export default function Brain() {
       </main>
 
       {floats.map((f) => (
-        <div key={f.id} className={`floating-text${f.boosted ? ' boosted' : ''}`} style={{ left: f.x, top: f.y }}>{f.text}</div>
+        <div key={f.id} className="floating-text" style={{ left: f.x, top: f.y }}>{f.text}</div>
       ))}
 
       <div className={`anti-clicker-overlay${locked ? ' show' : ''}`}>
@@ -230,14 +206,6 @@ export default function Brain() {
         </div>
       </div>
 
-      <div className={`shop-overlay${shop ? ' show' : ''}`}>
-        <div className="shop-card">
-          <div className="shop-title">{t('shop_title', 'ОБМЕННИК')}</div>
-          <div className="shop-desc">{t('shop_desc', 'Обменяй накопленные искры на глобальный опыт для профиля!')}</div>
-          <button className="exchange-btn" disabled={busy || packs < 1 || !!shopMsg} onClick={exchange}>{exchangeLabel}</button>
-          <button className="close-shop" onClick={() => { haptic.tap(); setShop(false); }}>{t('close_btn', 'ЗАКРЫТЬ')}</button>
-        </div>
-      </div>
     </Page>
   );
 }

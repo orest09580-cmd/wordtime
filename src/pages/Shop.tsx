@@ -11,12 +11,11 @@ const ITEMS = [
   { id: 'case_stylish', price: 600, icon: '🧰', name: 'case_stylish', descKey: 'shop_desc_case_stylish', desc: '+1 Стильный Кейс', theme: 'blue', done: 'shop_ok_case|ДОБАВЛЕН {icon} В ИНВЕНТАРЬ' },
   { id: 'case_premium', price: 1500, icon: '💎', name: 'case_premium', descKey: 'shop_desc_case_premium', desc: '+1 Премиум Кейс', theme: 'premium', done: 'shop_ok_case|ДОБАВЛЕН {icon} В ИНВЕНТАРЬ' },
   { id: 'boost_exp', price: 250, icon: '🧪', name: 'item_boost_exp', descKey: 'shop_desc_boost_exp', desc: 'x2 ОПЫТ на 30 минут', theme: 'green', done: 'shop_ok_boost|БУСТЕР АКТИВИРОВАН НА {min} МИН', min: 30 },
-  { id: 'boost_sparks', price: 150, icon: '⚡', name: 'item_boost_sparks', descKey: 'shop_desc_boost_sparks', desc: 'x2 ИСКРЫ на 15 минут', theme: 'blue', done: 'shop_ok_boost|БУСТЕР АКТИВИРОВАН НА {min} МИН', min: 15 },
   { id: 'role_vip', price: 3000, icon: '👑', name: 'item_role_vip', descKey: 'shop_desc_role_vip', desc: 'Золотой цвет статуса', theme: 'gold', done: 'shop_ok_role|РОЛЬ ОБНОВЛЕНА НА {role}', role: 'VIP' },
   { id: 'role_legend', price: 7500, icon: '🔥', name: 'item_role_legend', descKey: 'shop_desc_role_legend', desc: 'Неоновый цвет статуса', theme: 'premium', done: 'shop_ok_role|РОЛЬ ОБНОВЛЕНА НА {role}', role: 'LEGEND' },
 ] as const;
 
-const NAMES: Record<string, string> = {"case_normal": "Обычный Кейс", "case_stylish": "Стильный Кейс", "case_premium": "Премиум Кейс", "item_boost_exp": "Буст Опыта", "item_boost_sparks": "Буст Искр", "item_role_vip": "Роль VIP", "item_role_legend": "Роль LEGEND"};
+const NAMES: Record<string, string> = {"case_normal": "Обычный Кейс", "case_stylish": "Стильный Кейс", "case_premium": "Премиум Кейс", "item_boost_exp": "Буст Опыта", "item_role_vip": "Роль VIP", "item_role_legend": "Роль LEGEND"};
 
 const SHOP_LINKS = [
   { to: '/topup', icon: '💎', key: 'shop_link_topup', fb: 'Пополнить', c: 'blue' },

@@ -20,7 +20,6 @@ const FEED: Record<string, { icon: string; c: string; key: string; fb: string; i
   lvl_up: { icon: '⭐', c: 'yellow', key: 'feed_lvl_up', fb: 'Достиг <span class="feed-val">{val}</span> уровня!' },
   new_pet: { icon: '🐾', c: 'primary', key: 'feed_new_pet', fb: 'Открыл питомца за <span class="feed-val">{val}</span> LVL!' },
   speed_combo: { icon: '🔥', c: 'orange', key: 'feed_speed_combo', fb: 'Сделал комбо <span class="feed-val">x{val}</span> в Speed Rush!' },
-  brain_exchange: { icon: '🧠', c: 'pink', key: 'feed_brain_exchange', fb: 'Обменял искры на <span class="feed-val">{val} EXP</span> в Brain!' },
   pair_lvl: { icon: '🧩', c: 'green', key: 'feed_pair_lvl', fb: 'Прошел <span class="feed-val">{val}</span> уровень в Найди пару!' },
   tf_lvl: { icon: '⚖️', c: 'blue', key: 'feed_tf_lvl', fb: 'Дошел до <span class="feed-val">{val}</span> уровня в True/False!' },
   tower: { icon: '🏗️', c: 'primary', key: 'feed_tower', fb: 'Построил башню в <span class="feed-val">{val}</span> блоков!' },

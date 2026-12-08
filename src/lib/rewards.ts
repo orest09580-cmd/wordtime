@@ -4,7 +4,6 @@ type T = (key: string, fb?: string, vars?: Record<string, string | number>) => s
 const DEF: Record<string, { icon: string; key: string; fb: string; counted?: boolean }> = {
   coins: { icon: '⏳', key: 'r_coins', fb: '{n} TIME' },
   time: { icon: '⏳', key: 'r_coins', fb: '{n} TIME' },
-  sparks: { icon: '🧠', key: 'r_sparks', fb: '{n} ИСКР' },
   exp: { icon: '⭐', key: 'r_exp', fb: '{n} EXP' },
   case_normal: { icon: '📦', key: 'r_case_normal', fb: 'ОБЫЧНЫЙ КЕЙС', counted: true },
   case_stylish: { icon: '🧰', key: 'r_case_stylish', fb: 'СТИЛЬНЫЙ КЕЙС', counted: true },
@@ -14,7 +13,6 @@ const DEF: Record<string, { icon: string; key: string; fb: string; counted?: boo
   farm_v3: { icon: '⚛️', key: 'r_farm_v3', fb: 'ФЕРМА V-3', counted: true },
   farm_v4: { icon: '🌌', key: 'r_farm_v4', fb: 'ФЕРМА V-4', counted: true },
   boost_exp_hours: { icon: '🧪', key: 'r_boost_exp', fb: 'x2 ОПЫТ {n} Ч' },
-  boost_sparks_hours: { icon: '⚡', key: 'r_boost_sparks', fb: 'x2 ИСКРЫ {n} Ч' },
 };
 
 export function rewardIcon(kind: string) {
@@ -30,8 +28,8 @@ export function rewardLabel(t: T, kind: string, amount: number) {
 
 /** Word Pass rewards, same table as wt_private.wp_reward on the server. */
 export function wpReward(level: number) {
-  let free = { kind: 'sparks', amount: 100 };
-  let vip = { kind: 'sparks', amount: 300 };
+  let free = { kind: 'coins', amount: 25 };
+  let vip = { kind: 'coins', amount: 75 };
   if (level % 2 === 0) { free = { kind: 'coins', amount: 50 }; vip = { kind: 'coins', amount: 150 }; }
   if (level % 3 === 0) free = { kind: 'case_normal', amount: 1 };
   if (level % 4 === 0) vip = level % 8 === 0 ? { kind: 'case_premium', amount: 2 } : { kind: 'case_stylish', amount: 3 };

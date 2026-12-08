@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Page } from '../components/Page';
 import { Badge, ACHIEVEMENTS } from '../components/Badge';
-import { CalendarIcon, CoinIcon, FlameIcon, IconChevron, IconGear, SparkIcon } from '../components/Icons';
+import { CalendarIcon, CoinIcon, FlameIcon, IconChevron, IconGear} from '../components/Icons';
 import { useI18n } from '../lib/i18n';
 import { expToNext, usePlayer } from '../lib/game';
 import { cap, daysSince, fmt, petImage, PET_LEVELS } from '../lib/format';
@@ -77,7 +77,7 @@ export default function Profile() {
         <div className="pf-stats">
           <div className="pf-stat"><span className="pf-stat-ico"><FlameIcon off={!streak} /></span><b>{streak}</b><small>{t('pf_streak', 'дней подряд')}</small></div>
           <div className="pf-stat" onClick={() => navigate('/topup')}><span className="pf-stat-ico"><CoinIcon /></span><b>{fmt(p.coins)}</b><small>TIME</small></div>
-          <div className="pf-stat"><span className="pf-stat-ico"><SparkIcon /></span><b>{fmt(p.sparks)}</b><small>{t('pf_sparks', 'искр')}</small></div>
+          <div className="pf-stat"><span className="pf-stat-ico">⭐</span><b>{fmt(p.wp_exp)}</b><small>{t('pf_wp_xp', 'опыт Word Pass')}</small></div>
           <div className="pf-stat"><span className="pf-stat-ico"><CalendarIcon /></span><b>{daysSince(p.created_at)}</b><small>{t('pf_days', 'дней в игре')}</small></div>
         </div>
 

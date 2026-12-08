@@ -53,7 +53,6 @@ export default function Cases() {
         <div className="resources-bar">
           <div className="res-item"><span className="res-icon">⭐</span><span className="res-val v-exp">{fmt(p?.exp ?? 0)}</span></div>
           <div className="res-item"><span className="res-icon">⏳</span><span className="res-val v-time">{fmt(p?.coins ?? 0)}</span></div>
-          <div className="res-item"><span className="res-icon">🧠</span><span className="res-val v-sparks">{fmt(p?.sparks ?? 0)}</span></div>
         </div>
 
         <div className="inventory-grid">

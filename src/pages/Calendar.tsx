@@ -11,14 +11,12 @@ function dayConfig(day: number) {
   if (day === 7) return { kind: 'case_normal', icon: '📦', key: 'case_normal', isCase: true };
   if (day === 14 || day === 21) return { kind: 'case_stylish', icon: '🧰', key: 'case_stylish', isCase: true };
   if (day === 28 || day === 30 || day === 31) return { kind: 'case_premium', icon: '💎', key: 'case_premium', isCase: true };
-  const rot = day % 3;
-  if (rot === 1) return { kind: 'exp', icon: '⭐', key: 'reward_exp', isCase: false };
-  if (rot === 2) return { kind: 'coins', icon: '⏳', key: 'reward_time', isCase: false };
-  return { kind: 'sparks', icon: '🧠', key: 'reward_sparks', isCase: false };
+  if (day % 2 === 1) return { kind: 'exp', icon: '⭐', key: 'reward_exp', isCase: false };
+  return { kind: 'coins', icon: '⏳', key: 'reward_time', isCase: false };
 }
 const FALLBACK: Record<string, string> = {
   case_normal: 'ОБЫЧНЫЙ КЕЙС', case_stylish: 'СТИЛЬНЫЙ КЕЙС', case_premium: 'ПРЕМИУМ КЕЙС',
-  reward_exp: 'ОПЫТ', reward_time: 'TIME', reward_sparks: 'ИСКРЫ',
+  reward_exp: 'ОПЫТ', reward_time: 'TIME',
 };
 
 export default function Calendar() {
@@ -40,7 +38,7 @@ export default function Calendar() {
       const r = await run<{ rewardType: string; amount: number }>('claim_calendar');
       haptic.success();
       const isCase = r.rewardType.startsWith('case_');
-      const key = isCase ? r.rewardType : r.rewardType === 'exp' ? 'reward_exp' : r.rewardType === 'coins' ? 'reward_time' : 'reward_sparks';
+      const key = isCase ? r.rewardType : r.rewardType === 'exp' ? 'reward_exp' : 'reward_time';
       setReward({
         icon: rewardIcon(r.rewardType),
         title: t(key, FALLBACK[key]),

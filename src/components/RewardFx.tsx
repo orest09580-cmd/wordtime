@@ -5,7 +5,7 @@ import { haptic } from '../lib/telegram';
 import { cap, petImage, PET_LEVELS } from '../lib/format';
 import { MODES } from '../pages/Mode';
 import { Mascot } from './Mascot';
-import { CoinIcon, SparkIcon, StarIcon } from './Icons';
+import { CoinIcon, StarIcon } from './Icons';
 
 /** Counts from `from` to `to` with an ease-out, starting after `delay` ms. */
 function useCountUp(to: number, from = 0, ms = 700, delay = 0) {
@@ -24,13 +24,12 @@ function useCountUp(to: number, from = 0, ms = 700, delay = 0) {
   return v;
 }
 
-function Chip({ kind, value, i }: { kind: 'exp' | 'coins' | 'sparks'; value: number; i: number }) {
-  const { t } = useI18n();
+function Chip({ kind, value, i }: { kind: 'exp' | 'coins'; value: number; i: number }) {
   const n = useCountUp(value, 0, 650, 120 + i * 90);
-  const label = kind === 'exp' ? 'EXP' : kind === 'coins' ? 'TIME' : t('reward_sparks_v2', 'искр');
+  const label = kind === 'exp' ? 'EXP' : 'TIME';
   return (
     <div className={`fx-chip fx-${kind}`} style={{ animationDelay: `${i * 90}ms` }}>
-      <span className="fx-chip-ico">{kind === 'exp' ? <StarIcon /> : kind === 'coins' ? <CoinIcon /> : <SparkIcon />}</span>
+      <span className="fx-chip-ico">{kind === 'exp' ? <StarIcon /> : <CoinIcon />}</span>
       <span className="fx-chip-num">+{n.toLocaleString('ru-RU')}</span>
       <span className="fx-chip-label">{label}</span>
     </div>
@@ -40,7 +39,7 @@ function Chip({ kind, value, i }: { kind: 'exp' | 'coins' | 'sparks'; value: num
 const SPARKS = Array.from({ length: 12 }, (_, i) => i);
 
 function Burst({ e }: { e: RewardEvent }) {
-  const chips = ([['exp', e.exp], ['coins', e.coins], ['sparks', e.sparks]] as const).filter(([, v]) => v > 0);
+  const chips = ([['exp', e.exp], ['coins', e.coins]] as const).filter(([, v]) => v > 0);
   if (!chips.length) return null;
   return (
     <div className="fx-burst" key={e.id}>

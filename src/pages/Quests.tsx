@@ -24,7 +24,7 @@ const QUESTS: Quest[] = [
   { id: 'rush_rounds', icon: '🔥', key: 'q_rush', title: 'СПИДРАННЕР', desc: 'Пройди уровни на время в режиме Speed Rush.', task: 'quest_task_rush|Пройти {goal} раундов в Speed Rush', stages: [s(10, 75, 150), s(20, 200, 400), s(30, 500, 1000)] },
   { id: 'tower_height', icon: '🏢', key: 'q_tower', title: 'НЕОНОВЫЙ АРХИТЕКТОР', desc: 'Строй самую высокую башню в Neon Stacker.', task: 'quest_task_tower|Построить башню из {goal} блоков', stages: [s(10, 50, 100), s(25, 125, 250), s(50, 300, 600), s(75, 600, 1200)] },
   { id: 'ninja_combo', icon: '⚔️', key: 'q_ninja', title: 'МАСТЕР КАТАНЫ', desc: 'Делай безумные комбо в Neon Ninja.', task: 'quest_task_ninja|Сделать комбо x{goal} в Neon Ninja', stages: [s(20, 50, 100), s(40, 150, 300), s(60, 400, 800)] },
-  { id: 'sparks_farm', icon: '🧠', key: 'q_sparks', title: 'ГЕНЕРАТОР ИДЕЙ', desc: 'Накопи искры на балансе в Brain Clicker.', task: 'quest_task_sparks|Накопить {goal} искр в Brain Clicker', stages: [s(10000, 50, 100), s(50000, 250, 500), s(100000, 750, 1500)] },
+  { id: 'sparks_farm', icon: '⚡', key: 'q_farm_time', title: 'ФЕРМЕР', desc: 'Собирай TIME с ферм.', task: 'quest_task_farm_time|Собрать {goal} TIME с ферм', stages: [s(100, 50, 100), s(500, 250, 500), s(1000, 750, 1500)] },
   { id: 'invite_friends', icon: '🤝', key: 'q_invite', title: 'АМБАССАДОР', desc: 'Приглашай друзей по своей ссылке.', task: 'quest_task_invite|Пригласить {goal} друзей', stages: [s(1, 100, 200), s(5, 250, 500), s(10, 500, 1000), s(25, 1250, 2500)] },
 ];
 

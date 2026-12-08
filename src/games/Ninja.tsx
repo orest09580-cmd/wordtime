@@ -26,8 +26,8 @@ interface Fruit {
 }
 interface Particle { x: number; y: number; vx: number; vy: number; size: number; color: string; life: number; decay: number }
 
-interface Hud { score: number; sparks: number; exp: number; lives: number; combo: number; showCombo: boolean; miss: number; showMiss: boolean; quest: string; questKey: number }
-const EMPTY_HUD: Hud = { score: 0, sparks: 0, exp: 0, lives: 5, combo: 0, showCombo: false, miss: 0, showMiss: false, quest: '...', questKey: 0 };
+interface Hud { score: number; exp: number; lives: number; combo: number; showCombo: boolean; miss: number; showMiss: boolean; quest: string; questKey: number }
+const EMPTY_HUD: Hud = { score: 0, exp: 0, lives: 5, combo: 0, showCombo: false, miss: 0, showMiss: false, quest: '...', questKey: 0 };
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   if (w < 2 * r) r = w / 2;
@@ -57,7 +57,7 @@ export default function Ninja() {
   const [phase, setPhase] = useState<'start' | 'playing' | 'over'>('start');
   const [hud, setHud] = useState<Hud>(EMPTY_HUD);
   const [flash, setFlash] = useState(false);
-  const [saved, setSaved] = useState<{ sparks: number; exp: number } | null>(null);
+  const [saved, setSaved] = useState<{ exp: number } | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
@@ -127,7 +127,7 @@ export default function Ninja() {
       const combo = h.combo + 1;
       maxCombo = Math.max(maxCombo, combo);
       if (current) used.add(current.item_id);
-      push({ score: h.score + 10, sparks: h.sparks + 10, exp: h.exp + (boostRef.current ? 4 : 2), combo, miss: 0, showMiss: false, showCombo: combo > 2 });
+      push({ score: h.score + 10, exp: h.exp + (boostRef.current ? 4 : 2), combo, miss: 0, showMiss: false, showCombo: combo > 2 });
       if (combo > 2) setTimeout(() => push({ showCombo: false }), 1000);
     }
 
@@ -156,9 +156,9 @@ export default function Ninja() {
       setSaved(null);
       const duration = Math.round((Date.now() - startedAt) / 1000);
       try {
-        const r = await run<{ exp: number; sparks: number }>('finish_ninja', { p_hits: hits, p_max_combo: maxCombo, p_duration_sec: duration });
-        setSaved({ sparks: r.sparks, exp: r.exp });
-      } catch { setSaved({ sparks: 0, exp: 0 }); }
+        const r = await run<{ exp: number }>('finish_ninja', { p_hits: hits, p_max_combo: maxCombo, p_duration_sec: duration });
+        setSaved({ exp: r.exp });
+      } catch { setSaved({ exp: 0 }); }
     }
 
     function pos(e: MouseEvent | TouchEvent) {
@@ -284,7 +284,6 @@ export default function Ninja() {
         <div className="hud-left">
           <BackLink to="/play" k="back_to_modes" />
           <div className="rewards-pnl">
-            <div className="rew-badge"><span>🧠</span> <b>{hud.sparks}</b></div>
             <div className="rew-badge"><span>⭐</span> <b>{hud.exp}</b></div>
             <div className="rew-badge boost-badge" style={{ display: boosted ? 'flex' : 'none' }}><span>⚡</span> <b>x2 EXP</b></div>
           </div>
@@ -313,7 +312,7 @@ export default function Ninja() {
           <div className="rule-grid">
             <div className="rule-item"><div className="rule-icon">⚔️</div><T as="div" className="rule-text" k="ninja_rule1" fb="Разрежь фигуру с <span>ПРАВИЛЬНЫМ</span> переводом. Ошибка = минус жизнь." /></div>
             <div className="rule-item"><div className="rule-icon">⚠️</div><T as="div" className="rule-text" k="ninja_rule2" fb="Пропустил 3 правильных слова подряд — <span>КОНЕЦ ИГРЫ</span>." /></div>
-            <div className="rule-item"><div className="rule-icon">🏆</div><T as="div" className="rule-text" k="ninja_rule3" fb="За верный срез: <span>+10 ИСКР</span> и <span>+2 EXP</span>." /></div>
+            <div className="rule-item"><div className="rule-icon">🏆</div><T as="div" className="rule-text" k="ninja_rule3_v2" fb="За верный срез: <span>+2 EXP</span>, а за игру ещё TIME." /></div>
           </div>
           {loading ? <div className="loader" style={{ display: 'block' }} /> : (
             <button className="mod-btn" disabled={!allowed || !enoughWords} onClick={() => { haptic.tap(); startRef.current(); }}>
@@ -329,7 +328,7 @@ export default function Ninja() {
           <div className="res-score-label" style={{ fontSize: 10, color: 'var(--muted)', fontWeight: 800, marginBottom: 5 }}>{t('ninja_your_score', 'ТВОЙ СЧЕТ')}</div>
           <div className="res-score-val">{hud.score}</div>
           <div className="res-farmed">
-            <div style={{ color: 'var(--blue)' }}>+<span>{saved?.sparks ?? hud.sparks}</span> 🧠</div>
+            <div style={{ color: 'var(--blue)' }}>+<span>{Math.ceil((saved?.exp ?? hud.exp) * 0.4)}</span> ⏳</div>
             <div style={{ color: 'var(--gold)' }}>+<span>{saved?.exp ?? hud.exp}</span> ⭐</div>
           </div>
           <button className="mod-btn" disabled={!saved} onClick={() => { haptic.tap(); startRef.current(); }}>

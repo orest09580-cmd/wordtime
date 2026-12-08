@@ -168,7 +168,6 @@ export function useAction() {
             emitReward({
               exp: quiet ? 0 : totalExp(next.level, next.exp) - totalExp(old.level, old.exp),
               coins: quiet ? 0 : next.coins - old.coins,
-              sparks: quiet ? 0 : next.sparks - old.sparks,
               fromLevel: old.level,
               toLevel: next.level,
             });
@@ -196,7 +195,6 @@ export const ERRORS: Record<string, string> = {
   SERVER: 'Ошибка сети. Попробуй ещё раз',
   NOT_AUTHENTICATED: 'Нужно войти через Telegram',
   NOT_ENOUGH_COINS: 'Не хватает TIME',
-  NOT_ENOUGH_SPARKS: 'Не хватает искр',
   NOT_ENOUGH_EXP: 'Не хватает опыта',
   NOT_ENOUGH_PULSE: 'Не хватает пульса',
   ALREADY_CLAIMED: 'Награда уже получена',
