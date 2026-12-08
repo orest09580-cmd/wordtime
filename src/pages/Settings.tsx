@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
+import { BackLink } from '../components/BackLink';
+import { useTheme, type ThemeChoice } from '../lib/theme';
 import { useI18n } from '../lib/i18n';
 import { useAction, usePlayer } from '../lib/game';
 import { supabase } from '../lib/supabase';
@@ -10,6 +12,12 @@ import { toast } from '../lib/toast';
 const INTERFACE_LANGS = ['ru', 'uk'];
 // Old login/password accounts are no longer carried over (full reset on 2026-12-08).
 const SHOW_LEGACY_LINK = false;
+
+const THEMES: { id: ThemeChoice; icon: string; key: string; fb: string }[] = [
+  { id: 'light', icon: '☀️', key: 'theme_light', fb: 'Светлая' },
+  { id: 'dark', icon: '🌙', key: 'theme_dark', fb: 'Тёмная' },
+  { id: 'auto', icon: '📱', key: 'theme_auto', fb: 'Авто' },
+];
 
 type BtnState = { text: string; kind: 'ok' | 'err' } | null;
 
@@ -29,6 +37,7 @@ export default function Settings() {
   const { t, lang, setLang, languages } = useI18n();
   const { data: p } = usePlayer();
   const { run, busy } = useAction();
+  const { choice, setTheme } = useTheme();
   const qc = useQueryClient();
 
   const [name, setName] = useState('');
@@ -151,13 +160,25 @@ export default function Settings() {
   }
 
   return (
-    <Page name="settings" tab="settings">
-      <main id="main-content" className="ready">
-        <div className="brand-header">
-          <h1 className="brand-logo">{t('tab_settings', 'НАСТРОЙКИ')}</h1>
+    <Page name="settings" tab="settings" back="/profile">
+      <main id="main-content">
+        <div className="wt-header">
+          <BackLink to="/profile" k="tab_profile_v2" fb="Профиль" />
         </div>
+        <h1 className="settings-title">{t('settings_title_v2', 'Настройки')}</h1>
 
         <div className="settings-container">
+          <div className="settings-group">
+            <span className="group-label">{t('settings_theme_label', 'Оформление')}</span>
+            <div className="wt-seg">
+              {THEMES.map((th) => (
+                <button key={th.id} className={choice === th.id ? 'active' : ''} onClick={() => { haptic.tap(); setTheme(th.id); }}>
+                  <span>{th.icon}</span> {t(th.key, th.fb)}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="ref-card">
             <div className="ref-header">
               <span className="ref-title">{t('settings_ref_label', 'ПРИГЛАСИ ДРУГА')}</span>

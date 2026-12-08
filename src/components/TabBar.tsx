@@ -1,37 +1,42 @@
 import { useNavigate } from 'react-router-dom';
+import type { ReactNode } from 'react';
 import { useI18n } from '../lib/i18n';
 import { haptic } from '../lib/telegram';
+import { IconLearn, IconProfile, IconQuests, IconShop } from './Icons';
 
-export type Tab = 'home' | 'play' | 'profile' | 'quests' | 'settings';
+/** 'play' and 'settings' are kept as aliases so older screens still highlight the right tab. */
+export type Tab = 'home' | 'play' | 'quests' | 'shop' | 'profile' | 'settings';
 
-const TABS: { id: Tab; path: string; icon: string; key: string; fb: string }[] = [
-  { id: 'home', path: '/', icon: '🏠', key: 'tab_home', fb: 'Главная' },
-  { id: 'play', path: '/play', icon: '🎮', key: 'tab_play', fb: 'Играть' },
-  { id: 'profile', path: '/profile', icon: '👤', key: 'tab_profile', fb: 'Профиль' },
-  { id: 'quests', path: '/quests', icon: '📜', key: 'tab_quests', fb: 'Квесты' },
-  { id: 'settings', path: '/settings', icon: '⚙️', key: 'tab_settings', fb: 'Настройки' },
+const TABS: { id: Tab; path: string; icon: ReactNode; key: string; fb: string; c: string }[] = [
+  { id: 'home', path: '/', icon: <IconLearn />, key: 'tab_learn', fb: 'Учить', c: 'green' },
+  { id: 'quests', path: '/quests', icon: <IconQuests />, key: 'tab_quests', fb: 'Задания', c: 'orange' },
+  { id: 'shop', path: '/shop', icon: <IconShop />, key: 'tab_shop', fb: 'Магазин', c: 'pink' },
+  { id: 'profile', path: '/profile', icon: <IconProfile />, key: 'tab_profile', fb: 'Профиль', c: 'blue' },
 ];
+
+const ALIAS: Partial<Record<Tab, Tab>> = { play: 'home', settings: 'profile' };
 
 export function TabBar({ active }: { active: Tab }) {
   const navigate = useNavigate();
   const { t } = useI18n();
+  const current = ALIAS[active] ?? active;
   return (
-    <div className="tab-bar-container">
-      <nav className="tab-bar ready" id="tab-bar">
+    <div className="wt-tabbar">
+      <nav>
         {TABS.map((tab) => (
           <a
             key={tab.id}
             href={`#${tab.path}`}
-            className={`tab-item${tab.id === active ? ' active' : ''}`}
+            className={`wt-tab${tab.id === current ? ' active' : ''}`}
+            style={{ '--tab-c': `var(--${tab.c})`, '--tab-soft': `var(--${tab.c}-soft)` } as React.CSSProperties}
             onClick={(e) => {
               e.preventDefault();
-              if (tab.id === active) return;
               haptic.tap();
               navigate(tab.path);
             }}
           >
-            <span className="tab-icon">{tab.icon}</span>
-            <span className="tab-label">{t(tab.key, tab.fb)}</span>
+            <span className="ti">{tab.icon}</span>
+            <span>{t(tab.key, tab.fb)}</span>
           </a>
         ))}
       </nav>

@@ -1,0 +1,28 @@
+/* Game tiles, shared by the home screen and the full games list. */
+.mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.mode-list { display: flex; flex-direction: column; gap: var(--gap); }
+
+.mode-tile {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; text-align: left;
+  padding: 14px; border-radius: var(--r-lg); background: var(--card); border: 2px solid var(--line);
+  box-shadow: 0 4px 0 var(--line); color: var(--text); transition: transform 0.08s, box-shadow 0.08s;
+}
+.mode-tile:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 var(--line); }
+.mode-ico {
+  width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 28px;
+  background: var(--cs); border: 3px solid var(--c); box-shadow: 0 3px 0 var(--cd);
+}
+.mode-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mode-title { font-size: 16px; font-weight: 900; line-height: 1.2; }
+.mode-desc { font-size: 14px; font-weight: 700; color: var(--muted); line-height: 1.35; }
+.mode-meta { font-size: 13px; font-weight: 800; color: var(--muted); margin-top: 2px; }
+.mode-tile:not(.locked) .mode-meta { color: var(--c); }
+.mode-badge { position: absolute; top: 10px; right: 10px; }
+.mode-tile.locked { background: var(--bg-2); box-shadow: none; cursor: default; }
+.mode-tile.locked .mode-ico { background: var(--fill); border-color: var(--line-strong); box-shadow: none; color: var(--faint); }
+.mode-tile.locked .mode-ico svg { width: 24px; height: 24px; }
+.mode-tile.locked .mode-title { color: var(--muted); }
+
+.mode-list .mode-tile { flex-direction: row; align-items: center; gap: 14px; padding: 14px 16px; }
+.mode-list .mode-ico { width: 60px; height: 60px; font-size: 30px; flex-shrink: 0; }
+.mode-list .mode-title { font-size: 17px; }

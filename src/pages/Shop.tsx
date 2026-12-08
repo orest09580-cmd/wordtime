@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Page } from '../components/Page';
-import { BackLink } from '../components/BackLink';
+import { useNavigate } from 'react-router-dom';
 import { useI18n } from '../lib/i18n';
 import { useAction, usePlayer } from '../lib/game';
 import { haptic } from '../lib/telegram';
@@ -18,7 +18,15 @@ const ITEMS = [
 
 const NAMES: Record<string, string> = {"case_normal": "Обычный Кейс", "case_stylish": "Стильный Кейс", "case_premium": "Премиум Кейс", "item_boost_exp": "Буст Опыта", "item_boost_sparks": "Буст Искр", "item_role_vip": "Роль VIP", "item_role_legend": "Роль LEGEND"};
 
+const SHOP_LINKS = [
+  { to: '/topup', icon: '💎', key: 'shop_link_topup', fb: 'Пополнить', c: 'blue' },
+  { to: '/cases', icon: '🎁', key: 'shop_link_cases', fb: 'Кейсы', c: 'pink' },
+  { to: '/wordpass', icon: '🏆', key: 'shop_link_wp', fb: 'Word Pass', c: 'yellow' },
+  { to: '/farm', icon: '⚡', key: 'shop_link_farm', fb: 'Ферма', c: 'primary' },
+];
+
 export default function Shop() {
+  const navigate = useNavigate();
   const { t } = useI18n();
   const { data: p } = usePlayer();
   const { run, busy } = useAction();
@@ -37,20 +45,23 @@ export default function Shop() {
   }
 
   return (
-    <Page name="shop" back="/quests">
-      <div className="bg-pattern" />
-      <main id="main-content" className="ready">
-        <div className="top-header"><BackLink to="/quests" k="back_to_quests" /></div>
-
-        <div className="header-title">
-          <div className="page-title">{t('shop_page_title', 'МАГАЗИН')}</div>
-          <div className="page-desc">{t('shop_page_desc', 'Трать TIME-коины с умом!')}</div>
+    <Page name="shop" tab="shop">
+      <main id="main-content">
+        <div className="wt-header">
+          <h1>{t('tab_shop', 'Магазин')}</h1>
+          <button className="wt-pill" onClick={() => navigate('/topup')}><span className="ico">⏳</span>{fmt(coins)} <b className="shop-plus">+</b></button>
         </div>
 
-        <div className="balance-bar">
-          <div className="bal-label">{t('shop_balance', 'ТВОЙ БАЛАНС:')}</div>
-          <div className="bal-val"><span>{fmt(coins)}</span> ⏳</div>
+        <div className="shop-links">
+          {SHOP_LINKS.map((l) => (
+            <button key={l.to} className="shop-link" style={{ '--c': `var(--${l.c})`, '--cs': `var(--${l.c}-soft)` } as React.CSSProperties} onClick={() => navigate(l.to)}>
+              <span className="shop-link-ico">{l.icon}</span>
+              <span>{t(l.key, l.fb)}</span>
+            </button>
+          ))}
         </div>
+
+        <h2 className="wt-section-title">{t('shop_boosts_title', 'Бусты и статусы')}</h2>
 
         <div className="shop-grid">
           {ITEMS.map((item) => {

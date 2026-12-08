@@ -1,111 +1,44 @@
-/* Scoped from legacy wordpass.html. */
-.pg-wordpass {
-            --bg: #050505; --gold: #D4AF37; --gold-light: #FFD700;
-            --glass: rgba(255, 255, 255, 0.03); --glass-border: rgba(212, 175, 55, 0.2);
-            --green: #00ff88; --blue: #00bfff; --purple: #b026ff; --red: #ff4b4b;
-        }
-        .pg-wordpass, .pg-wordpass * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-        .pg-wordpass { 
-            background-color: var(--bg); color: #fff; font-family: 'Montserrat', sans-serif; 
-            min-height: 100dvh; overflow-x: hidden; padding-bottom: 110px; 
-        }
-
-        .pg-wordpass main { 
-            width: 100%; max-width: 480px; margin: 0 auto; padding: 20px; 
-            opacity: 0; transform: translateY(15px); transition: 0.4s; visibility: hidden;
-            display: flex; flex-direction: column;
-        }
-        .pg-wordpass main.ready { opacity: 1; transform: translateY(0); visibility: visible; }
-
-        .pg-wordpass .bg-pattern { position: fixed; inset: 0; background-image: radial-gradient(circle at 2px 2px, rgba(212, 175, 55, 0.05) 1px, transparent 0); background-size: 32px 32px; z-index: -1; pointer-events: none;}
-
-        /* --- ШАПКА --- */
-        .pg-wordpass .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .pg-wordpass .back-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--glass); border: 1px solid var(--glass-border); padding: 8px 14px; border-radius: 14px; color: #aaa; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; text-decoration: none; transition: 0.3s; cursor: pointer; }
-        .pg-wordpass .back-btn:active { transform: scale(0.95); background: rgba(212, 175, 55, 0.1); color: #fff; border-color: var(--gold); }
-
-        /* --- БАННЕР СЕЗОНА --- */
-        .pg-wordpass .wp-banner {
-            background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(10, 10, 10, 0.9));
-            border: 1px solid var(--gold); border-radius: 20px; padding: 25px 20px;
-            text-align: center; margin-bottom: 25px; position: relative; overflow: hidden;
-            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.15);
-        }
-        .pg-wordpass .wp-banner::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 60%); animation: wordpass__rotateGlow 15s linear infinite; pointer-events: none; }
-        @keyframes wordpass__rotateGlow { 100% { transform: rotate(360deg); } }
-
-        .pg-wordpass .wp-title { font-size: 26px; font-weight: 900; color: #fff; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 5px; text-shadow: 0 0 15px rgba(212, 175, 55, 0.5); position: relative; z-index: 1; }
-        .pg-wordpass .wp-desc { font-size: 10px; color: var(--gold); font-weight: 800; text-transform: uppercase; letter-spacing: 2px; position: relative; z-index: 1; margin-bottom: 20px; }
-
-        /* Прогресс Батл Пасса */
-        .pg-wordpass .wp-prog-info { display: flex; justify-content: space-between; font-size: 10px; font-weight: 900; color: #aaa; margin-bottom: 8px; text-transform: uppercase; position: relative; z-index: 1; letter-spacing: 1px;}
-        .pg-wordpass .wp-prog-info span:last-child { color: var(--gold-light); }
-        .pg-wordpass .wp-bar-bg { width: 100%; height: 8px; background: rgba(0,0,0,0.6); border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); overflow: hidden; position: relative; z-index: 1; }
-        .pg-wordpass .wp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), #fff); width: 0%; transition: width 0.5s; box-shadow: 0 0 10px var(--gold); }
-
-        .pg-wordpass .buy-vip-btn {
-            background: linear-gradient(45deg, var(--gold), var(--gold-light)); border: none;
-            color: #000; font-size: 12px; font-weight: 900; padding: 12px 0; width: 100%;
-            border-radius: 14px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
-            transition: 0.2s; box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4); margin-top: 20px; position: relative; z-index: 1;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-        }
-        .pg-wordpass .buy-vip-btn:active { transform: scale(0.97); box-shadow: 0 2px 10px rgba(212, 175, 55, 0.4); }
-        .pg-wordpass .buy-vip-btn.active { background: rgba(212, 175, 55, 0.1); border: 1px solid var(--gold); color: var(--gold); box-shadow: none; pointer-events: none; padding: 16px 0; }
-
-        /* --- ЛЕНТА НАГРАД --- */
-        .pg-wordpass .track-headers { display: flex; justify-content: space-between; padding: 0 20px; margin-bottom: 15px; font-size: 10px; font-weight: 900; letter-spacing: 2px; }
-        .pg-wordpass .track-h-free { color: #888; flex: 1; text-align: left; }
-        .pg-wordpass .track-h-vip { color: var(--gold); flex: 1; text-align: right; text-shadow: 0 0 10px rgba(212, 175, 55, 0.4); }
-
-        .pg-wordpass .wp-track { display: flex; flex-direction: column; gap: 10px; position: relative; padding-bottom: 20px;}
-        .pg-wordpass .wp-track::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: 2px; background: rgba(255,255,255,0.05); z-index: 0; }
-
-        .pg-wordpass .wp-row { display: flex; align-items: center; position: relative; z-index: 1; width: 100%; }
-        
-        .pg-wordpass .wp-lvl-marker { 
-            width: 34px; height: 34px; background: #111; border: 2px solid #333; 
-            border-radius: 50%; display: flex; justify-content: center; align-items: center; 
-            font-size: 12px; font-weight: 900; color: #666; margin: 0 15px; flex-shrink: 0; z-index: 2; transition: 0.3s;
-        }
-        .pg-wordpass .wp-row.unlocked .wp-lvl-marker { border-color: var(--gold); color: #fff; background: rgba(212, 175, 55, 0.2); box-shadow: 0 0 15px rgba(212, 175, 55, 0.3); }
-
-        .pg-wordpass .reward-card {
-            flex: 1; background: rgba(20,20,20,0.8); border: 1px solid var(--glass-border);
-            border-radius: 16px; padding: 12px 10px; display: flex; flex-direction: column; 
-            align-items: center; text-align: center; gap: 6px; backdrop-filter: blur(5px);
-            transition: 0.3s; opacity: 0.5; filter: grayscale(1);
-        }
-        .pg-wordpass .reward-card.vip-side { border-color: rgba(212, 175, 55, 0.3); background: linear-gradient(145deg, rgba(30,25,10,0.8), rgba(15,12,5,0.9)); }
-        
-        .pg-wordpass .wp-row.unlocked .reward-card { opacity: 1; filter: grayscale(0); }
-        .pg-wordpass .reward-card.can-claim { border-color: var(--green); box-shadow: 0 0 15px rgba(0, 255, 136, 0.2); }
-        .pg-wordpass .reward-card.vip-side.can-claim { border-color: var(--gold-light); box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); }
-        .pg-wordpass .reward-card.claimed { border-color: #333; background: rgba(10,10,10,0.5); opacity: 0.4; }
-
-        .pg-wordpass .r-icon { font-size: 24px; filter: drop-shadow(0 0 5px rgba(255,255,255,0.2)); margin-bottom: 2px;}
-        .pg-wordpass .r-name { font-size: 9px; font-weight: 800; color: #ccc; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.2; height: 22px; display: flex; align-items: center; justify-content: center;}
-        .pg-wordpass .reward-card.vip-side .r-name { color: var(--gold-light); }
-
-        .pg-wordpass .r-btn {
-            background: #222; border: 1px solid #444; color: #666; font-size: 8px; font-weight: 900;
-            padding: 8px 0; width: 100%; border-radius: 8px; text-transform: uppercase; transition: 0.2s;
-        }
-        .pg-wordpass .reward-card.can-claim .r-btn { background: var(--green); color: #000; border: none; cursor: pointer; }
-        .pg-wordpass .reward-card.can-claim .r-btn:active { transform: scale(0.95); }
-        .pg-wordpass .reward-card.vip-side.can-claim .r-btn { background: linear-gradient(45deg, var(--gold), var(--gold-light)); color: #000; }
-        .pg-wordpass .reward-card.claimed .r-btn { background: transparent; border-color: #333; color: #555; }
-
-        .pg-wordpass .wp-row.lvl-30 .wp-lvl-marker { width: 44px; height: 44px; font-size: 16px; border-color: var(--purple); background: rgba(176, 38, 255, 0.2); box-shadow: 0 0 20px rgba(176, 38, 255, 0.5); color: #fff;}
-        .pg-wordpass .wp-row.lvl-30 .reward-card.vip-side { border-color: var(--purple); background: linear-gradient(145deg, rgba(40,10,50,0.9), rgba(15,5,20,0.95)); }
-        .pg-wordpass .wp-row.lvl-30 .reward-card.vip-side .r-icon { font-size: 36px; filter: drop-shadow(0 0 15px var(--purple)); }
-        .pg-wordpass .wp-row.lvl-30 .reward-card.vip-side .r-name { color: #d884ff; text-shadow: 0 0 10px var(--purple); }
-        .pg-wordpass .wp-row.lvl-30 .reward-card.vip-side.can-claim .r-btn { background: var(--purple); color: #fff; }
-
-        /* --- ТАБ-БАР --- */
-        .pg-wordpass .tab-bar-container { position: fixed; bottom: 0; left: 0; width: 100%; height: 110px; background: linear-gradient(to top, var(--bg) 80%, transparent); display: flex; justify-content: center; align-items: flex-end; padding-bottom: 25px; z-index: 1000; pointer-events: none; }
-        .pg-wordpass .tab-bar { pointer-events: auto; width: 95%; max-width: 400px; height: 65px; background: rgba(15, 15, 15, 0.95); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 22px; display: flex; justify-content: space-around; align-items: center; box-shadow: 0 15px 35px rgba(0,0,0,0.8); transition: opacity 0.5s ease; }
-        .pg-wordpass .tab-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #555; transition: 0.3s; flex: 1; position: relative;}
-        .pg-wordpass .tab-icon { font-size: 20px; margin-bottom: 4px; filter: grayscale(100%) opacity(0.6); transition: 0.3s; z-index: 2;}
-        .pg-wordpass .tab-label { font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; z-index: 2;}
+/* wordpass: legacy layout re-themed onto the design tokens in global.css. */
+.pg-wordpass { min-height: 100dvh; overflow-x: hidden; }
+.pg-wordpass main { display: flex; flex-direction: column; }
+.pg-wordpass .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.pg-wordpass .wp-banner { background: var(--yellow-soft); border: 2px solid var(--gold); border-radius: 20px; padding: 25px 20px; text-align: center; margin-bottom: 25px; position: relative; overflow: hidden; }
+@keyframes wordpass__rotateGlow {
+  100% { transform: rotate(360deg); }
+}
+.pg-wordpass .wp-title { font-size: 26px; font-weight: 900; color: var(--text); letter-spacing: 0.4px; margin-bottom: 5px; position: relative; z-index: 1; }
+.pg-wordpass .wp-desc { font-size: 12px; color: var(--orange-text); font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; position: relative; z-index: 1; margin-bottom: 20px; }
+.pg-wordpass .wp-prog-info { display: flex; justify-content: space-between; font-size: 12px; font-weight: 900; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; position: relative; z-index: 1; letter-spacing: 1px; }
+.pg-wordpass .wp-prog-info span:last-child { color: var(--orange-text); }
+.pg-wordpass .wp-bar-bg { width: 100%; height: 8px; background: var(--fill); border-radius: 10px; overflow: hidden; position: relative; z-index: 1; }
+.pg-wordpass .wp-bar-fill { height: 100%; background: var(--green); width: 0%; transition: width 0.5s; }
+.pg-wordpass .buy-vip-btn { background: var(--orange); color: #fff; font-size: 12px; font-weight: 900; padding: 12px 0; width: 100%; border-radius: var(--pill); cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: 0.2s; margin-top: 20px; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 0 var(--orange-d); }
+.pg-wordpass .buy-vip-btn:active { transform: translateY(3px) scale(0.98); box-shadow: none; }
+.pg-wordpass .buy-vip-btn.active { background: var(--yellow-soft); border: 2px solid var(--gold); color: var(--orange-text); pointer-events: none; padding: 16px 0; }
+.pg-wordpass .track-headers { display: flex; justify-content: space-between; padding: 0 20px; margin-bottom: 15px; font-size: 12px; font-weight: 900; letter-spacing: 0.4px; }
+.pg-wordpass .track-h-free { color: var(--muted); flex: 1; text-align: left; }
+.pg-wordpass .track-h-vip { color: var(--orange-text); flex: 1; text-align: right; }
+.pg-wordpass .wp-track { display: flex; flex-direction: column; gap: 10px; position: relative; padding-bottom: 20px; }
+.pg-wordpass .wp-track::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: 2px; background: var(--fill); z-index: 0; }
+.pg-wordpass .wp-row { display: flex; align-items: center; position: relative; z-index: 1; width: 100%; }
+.pg-wordpass .wp-lvl-marker { width: 34px; height: 34px; background: var(--card); border: 2px solid var(--line); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; font-weight: 900; color: var(--muted); margin: 0 15px; flex-shrink: 0; z-index: 2; transition: 0.3s; box-shadow: 0 3px 0 var(--line); }
+.pg-wordpass .wp-row.unlocked .wp-lvl-marker { border-color: var(--gold); color: var(--text); background: var(--yellow-soft); }
+.pg-wordpass .reward-card { flex: 1; background: var(--card); border: 2px solid var(--glass-border); border-radius: 16px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; transition: 0.3s; opacity: 0.5; filter: grayscale(1); box-shadow: 0 3px 0 var(--line); }
+.pg-wordpass .reward-card.vip-side { border-color: var(--line); background: var(--card); }
+.pg-wordpass .wp-row.unlocked .reward-card { opacity: 1; filter: grayscale(0); }
+.pg-wordpass .reward-card.can-claim { border-color: var(--green); }
+.pg-wordpass .reward-card.vip-side.can-claim { border-color: var(--gold-light); }
+.pg-wordpass .reward-card.claimed { border-color: var(--line); background: var(--card); opacity: 0.4; }
+.pg-wordpass .r-icon { font-size: 24px; margin-bottom: 2px; }
+.pg-wordpass .r-name { font-size: 11px; font-weight: 800; color: var(--text); text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.2; height: 22px; display: flex; align-items: center; justify-content: center; }
+.pg-wordpass .reward-card.vip-side .r-name { color: var(--orange-text); }
+.pg-wordpass .r-btn { background: var(--card); border: 2px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 900; padding: 8px 0; width: 100%; border-radius: var(--pill); text-transform: uppercase; transition: 0.2s; box-shadow: 0 3px 0 var(--line); }
+.pg-wordpass .reward-card.can-claim .r-btn { background: var(--green); color: #fff; cursor: pointer; box-shadow: 0 4px 0 var(--green-d); }
+.pg-wordpass .reward-card.can-claim .r-btn:active { transform: translateY(3px) scale(0.98); box-shadow: none; }
+.pg-wordpass .reward-card.vip-side.can-claim .r-btn { background: var(--orange); color: #fff; box-shadow: 0 4px 0 var(--orange-d); }
+.pg-wordpass .reward-card.claimed .r-btn { background: transparent; border-color: var(--line); color: var(--muted); }
+.pg-wordpass .wp-row.lvl-30 .wp-lvl-marker { width: 44px; height: 44px; font-size: 16px; border-color: var(--purple); background: var(--primary-soft); color: var(--text); }
+.pg-wordpass .wp-row.lvl-30 .reward-card.vip-side { border-color: var(--purple); background: var(--card); }
+.pg-wordpass .wp-row.lvl-30 .reward-card.vip-side .r-icon { font-size: 36px; }
+.pg-wordpass .wp-row.lvl-30 .reward-card.vip-side .r-name { color: var(--primary-text); }
+.pg-wordpass .wp-row.lvl-30 .reward-card.vip-side.can-claim .r-btn { background: var(--primary); color: #fff; box-shadow: 0 4px 0 var(--primary-d); }

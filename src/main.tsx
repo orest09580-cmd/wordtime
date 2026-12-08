@@ -7,10 +7,13 @@ import { AuthProvider, AuthGate } from './app/Auth';
 import { Toaster } from './components/Toaster';
 import { AppRoutes } from './app/Routes';
 import './styles/global.css';
+import { applyTheme } from './lib/theme';
 
 // Each legacy page's styles are scoped to `.pg-<name>`, so they can all be loaded at once.
 const pageStyles = import.meta.glob('./styles/pages/*.css', { eager: true });
 void pageStyles;
+
+applyTheme();
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 15_000, refetchOnWindowFocus: false } },

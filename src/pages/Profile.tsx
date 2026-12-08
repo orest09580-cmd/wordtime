@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Page } from '../components/Page';
+import { IconGear } from '../components/Icons';
 import { useI18n } from '../lib/i18n';
 import { expToNext, usePlayer } from '../lib/game';
-import { fmt } from '../lib/format';
+import { cap, fmt } from '../lib/format';
 import { haptic } from '../lib/telegram';
 
 const AVATARS: [number, string, string][] = [
@@ -48,7 +49,7 @@ export default function Profile() {
     localStorage.setItem('wt_last_global_lvl', String(p.level));
   }, [p]);
 
-  if (!p) return <Page name="profile" tab="profile"><main /></Page>;
+  if (!p) return <Page name="profile" tab="profile"><main><div className="wt-empty">…</div></main></Page>;
 
   const need = expToNext(level);
   const streak = liveStreak(p.streak, p.last_played_date);
@@ -58,15 +59,19 @@ export default function Profile() {
   const nextPet = nextIdx >= 0 ? PET_LEVELS[nextIdx] : null;
   const prevPet = nextIdx > 0 ? PET_LEVELS[nextIdx - 1] : 1;
   const avatarStyle: React.CSSProperties =
-    level >= 400 ? { borderColor: 'var(--gold-light)', boxShadow: '0 0 40px rgba(255,215,0,0.8)' }
-      : level >= 150 ? { borderColor: 'var(--gold)', boxShadow: '0 0 30px rgba(212,175,55,0.6)' } : {};
+    level >= 400 ? { borderColor: 'var(--yellow)', borderWidth: 4 }
+      : level >= 150 ? { borderColor: 'var(--orange)', borderWidth: 4 } : {};
   let nextAchFound = false;
 
   return (
     <Page name="profile" tab="profile">
-      <main id="profile-content" className="ready">
+      <main id="profile-content">
+        <div className="wt-header">
+          <h1>{t('tab_profile_v2', 'Профиль')}</h1>
+          <button className="wt-icon-btn" aria-label={t('tab_settings', 'Настройки')} onClick={() => { haptic.tap(); navigate('/settings'); }}><IconGear /></button>
+        </div>
         <div className="profile-header">
-          <div className="username">{(p.display_name || p.username).toUpperCase()}</div>
+          <div className="username">{p.display_name || p.username}</div>
           {p.title && <div className={`wt-title-badge ${p.title.toLowerCase()}`}>{p.title}</div>}
           <div className="badges-row">
             <div className="top-badge level-badge">LVL {level}</div>
@@ -103,7 +108,7 @@ export default function Profile() {
               style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit', pointerEvents: 'none', transform: 'scale(1.05)' }}
             />
           </div>
-          <div className="character-title">{t(avatarKey, avatarFb)}</div>
+          <div className="character-title">{cap(t(avatarKey, avatarFb))}</div>
           <div className="pet-progress-container">
             {nextPet ? (
               <>
@@ -116,7 +121,7 @@ export default function Profile() {
               <>
                 <div className="pet-prog-text" style={{ color: 'var(--gold)' }}>{t('max_pet_prog', 'МАКСИМАЛЬНЫЙ УРОВЕНЬ!')}</div>
                 <div className="pet-prog-bg">
-                  <div className="pet-prog-fill" style={{ width: '100%', background: 'linear-gradient(90deg, var(--gold), var(--gold-light))', boxShadow: '0 0 10px rgba(212,175,55,0.5)' }} />
+                  <div className="pet-prog-fill" style={{ width: '100%', background: 'var(--orange)' }} />
                 </div>
               </>
             )}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
+import { BackLink } from '../components/BackLink';
 import { useI18n, T } from '../lib/i18n';
 import { isBoostActive, useAction, useModeProgress, usePlayer, useWords, type WordItem } from '../lib/game';
 import { useBoostTimer } from '../components/useBoost';
@@ -95,9 +96,7 @@ export default function Echo() {
       <main id="main-content" className="ready">
         <div className="game-header">
           <div className="header-left">
-            <a className="back-btn" onClick={() => navigate('/play')}>
-              <span style={{ fontSize: 12 }}>◀</span> <span>{t('btn_to_modes', 'К РЕЖИМАМ')}</span>
-            </a>
+            <BackLink to="/play" k="back_to_modes" />
             <div className={`boost-badge${boostLeft ? '' : ' hidden'}`}><span>⚡</span> <b>{boostLeft ?? '00:00'}</b></div>
           </div>
           <div className="level-badge"><span>{t('echo_level_title', 'УРОВЕНЬ')}</span> <span>{playLevel ?? level}</span></div>
@@ -144,7 +143,7 @@ export default function Echo() {
       <div className={`overlay${done !== null ? ' show' : ''}`}>
         <div className="modal-card">
           <div className="mod-title">{t('echo_level_passed', 'УРОВЕНЬ ПРОЙДЕН!')}</div>
-          <div style={{ fontSize: 40, margin: '15px 0', textShadow: '0 0 20px rgba(255,255,255,0.4)' }}>🎉</div>
+          <div style={{ fontSize: 40, margin: '15px 0',  }}>🎉</div>
           <div style={{ color: 'var(--gold)', fontSize: 16, fontWeight: 900, marginBottom: 25 }}>
             +{done ?? 5} ⭐ <span>{t('echo_exp_added', 'ОПЫТА')}</span>
           </div>

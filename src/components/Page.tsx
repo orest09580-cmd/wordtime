@@ -4,7 +4,7 @@ import { tg } from '../lib/telegram';
 import { TabBar, type Tab } from './TabBar';
 
 /**
- * Wraps a screen in its scoped legacy styles (`.pg-<name>`), adds the bottom tab bar
+ * Wraps a screen in the shared layout plus its own styles (`.pg-<name>`), adds the colour stripe and the bottom tab bar
  * and wires Telegram's Back button for screens that are not tabs.
  */
 export function Page({ name, tab, back, children, className }: {
@@ -29,7 +29,8 @@ export function Page({ name, tab, back, children, className }: {
   }, [back, navigate]);
 
   return (
-    <div className={`pg-${name}${className ? ` ${className}` : ''}`}>
+    <div className={`wt-page pg-${name}${tab ? ' has-tabs' : ''}${className ? ` ${className}` : ''}`}>
+      <div className="wt-stripe" />
       {children}
       {tab && <TabBar active={tab} />}
     </div>

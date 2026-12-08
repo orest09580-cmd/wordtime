@@ -50,9 +50,9 @@ export default function Calendar() {
   }
 
   return (
-    <Page name="calendar" back="/profile">
+    <Page name="calendar" back="/quests">
       <main id="main-content" className="ready">
-        <div className="top-header"><BackLink to="/profile" k="back_to_profile" fb="К ПРОФИЛЮ" /></div>
+        <div className="top-header"><BackLink to="/quests" k="tab_quests_v2" fb="Задания" /></div>
         <div className="header-title">
           <div className="page-title">{t('calendar_title', 'ЕЖЕДНЕВНЫЕ НАГРАДЫ')}</div>
           <div className="page-desc">{t('calendar_desc', 'Забирай призы каждый день!')}</div>

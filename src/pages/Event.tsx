@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Page } from '../components/Page';
+import { BackLink } from '../components/BackLink';
 import { useI18n } from '../lib/i18n';
 import { rpc } from '../lib/supabase';
 import { useAction } from '../lib/game';
@@ -147,7 +148,7 @@ export default function Event() {
         <>
           <main id="event-main" className="ready">
             <div className="header">
-              <a className="back-btn" onClick={() => navigate('/')}>◀ <span>{t('btn_home', 'НА ГЛАВНУЮ')}</span></a>
+              <BackLink to="/" k="tab_learn" fb="Учить" />
               <div className="timer-badge tabular">{timerText(t('ev_finished', 'ЗАВЕРШЕНО'))}</div>
             </div>
 
@@ -193,7 +194,7 @@ export default function Event() {
                   <div className="flask-left">
                     <div className="flask-title">{t('ev_flask_title', 'СИНТЕЗАТОР')}</div>
                     <div className="flask-stats">
-                      <span style={{ color: '#fff', display: 'inline-block', width: '3ch', textAlign: 'right' }}>{Math.max(0, flask)}</span> <span>/ <span>{cap}</span></span>
+                      <span style={{ color: 'var(--text)', display: 'inline-block', width: '3ch', textAlign: 'right' }}>{Math.max(0, flask)}</span> <span>/ <span>{cap}</span></span>
                     </div>
                     <button className="flask-btn" disabled={flask <= 0 || busy} onClick={() => action('event_collect')}>{t('ev_btn_collect', 'СОБРАТЬ')}</button>
                   </div>
@@ -248,7 +249,7 @@ export default function Event() {
                                 {r.price} {t('ev_pulse_unit', 'ПУЛЬСА')}
                               </button>
                             ) : (
-                              <div className="rw-price" style={{ color: '#777', background: 'rgba(255,255,255,0.05)', borderColor: 'rgba(255,255,255,0.05)' }}>
+                              <div className="rw-price" style={{ color: 'var(--muted)', background: 'var(--fill)', borderColor: 'var(--line)' }}>
                                 {r.price} {t('ev_pulse_unit', 'ПУЛЬСА')}
                               </div>
                             )}

@@ -4,8 +4,9 @@ import { useI18n } from '../lib/i18n';
 import { isBoostActive, useAction, usePlayer, type WordItem } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { useKnownWords } from './useWordSample';
+import { cssVar } from './common';
 
-const PALETTE = ['#00bfff', '#b026ff', '#00ff88', '#FFD700', '#ff4b4b', '#ff007f'];
+const PALETTE = ['--blue', '--primary', '--green', '--yellow', '--red', '--pink', '--orange', '--teal'];
 const BLOCK_H = 40;
 
 interface Block { x: number; y: number; w: number; color: string; perfect?: boolean }
@@ -54,7 +55,7 @@ export default function Tower() {
       blocks = []; debris = []; cameraY = 0; targetCameraY = 0; current = null;
       setScore(0);
       startW = Math.min(w * 0.65, 260);
-      blocks.push({ x: w / 2 - startW / 2, y: h - 220, w: startW, color: '#333333' });
+      blocks.push({ x: w / 2 - startW / 2, y: h - 220, w: startW, color: '--line-strong' });
     }
     function spawn() {
       const lastB = blocks[blocks.length - 1];
@@ -105,19 +106,19 @@ export default function Tower() {
     function draw() {
       ctx.clearRect(0, 0, w, h);
       if (g.started && !g.over && current?.text) {
-        ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.font = '900 22px Montserrat'; ctx.textAlign = 'center';
+        ctx.fillStyle = cssVar('--muted'); ctx.font = '900 22px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(`${current.text.target.toUpperCase()} - ${current.text.native.toUpperCase()}`, w / 2, h * 0.4, w - 30);
       }
       for (const b of blocks) {
         const y = b.y + cameraY;
         if (y > h + 50) continue;
-        ctx.shadowBlur = b.perfect ? 15 : 0; ctx.shadowColor = b.color; ctx.fillStyle = b.color;
+        ctx.shadowBlur = 0; ctx.fillStyle = cssVar(b.color);
         ctx.fillRect(b.x, y, b.w, BLOCK_H); ctx.shadowBlur = 0;
-        ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(b.x, y, b.w, BLOCK_H);
+        ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 3; ctx.strokeRect(b.x, y, b.w, BLOCK_H);
       }
-      if (!g.over && current) { ctx.fillStyle = current.color; ctx.fillRect(current.x, current.y + cameraY, current.w, BLOCK_H); }
+      if (!g.over && current) { ctx.fillStyle = cssVar(current.color); ctx.fillRect(current.x, current.y + cameraY, current.w, BLOCK_H); }
       for (const d of debris) {
-        ctx.globalAlpha = Math.max(0, d.alpha); ctx.fillStyle = d.color;
+        ctx.globalAlpha = Math.max(0, d.alpha); ctx.fillStyle = cssVar(d.color);
         ctx.fillRect(d.x, d.y + cameraY, d.w, BLOCK_H); ctx.globalAlpha = 1;
       }
     }
@@ -171,7 +172,7 @@ export default function Tower() {
   }
 
   return (
-    <Page name="tower" tab="play" back="/play">
+    <Page name="tower" back="/play">
       <div className="bg-pattern" />
       <div className="bg-glow" />
       <div className="header">

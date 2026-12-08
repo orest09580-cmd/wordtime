@@ -6,7 +6,7 @@ import { rpc } from '../lib/supabase';
 import { useAction, usePlayer } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { toast } from '../lib/toast';
-import { fmt } from '../lib/format';
+import { cap, fmt } from '../lib/format';
 
 interface Stage { goal: number; c: number; x: number }
 interface Quest { id: string; icon: string; key: string; title: string; desc: string; task: string; stages: Stage[] }
@@ -55,24 +55,24 @@ export default function Quests() {
 
   return (
     <Page name="quests" tab="quests">
-      <main id="main-content" className="ready">
-        <div className="header-top">
-          <div className="page-title">{t('quests_title', 'КВЕСТЫ')}</div>
+      <main id="main-content">
+        <div className="wt-header header-top">
+          <h1>{t('tab_quests_v2', 'Задания')}</h1>
           <div className="balances">
             <div className="balance-pill b-coin">⏳ <span>{fmt(p?.coins ?? 0)}</span></div>
             <div className="balance-pill b-exp">⭐ <span>{fmt(p?.exp ?? 0)}</span></div>
           </div>
         </div>
 
-        <div className="shop-banner" onClick={() => navigate('/shop')}>
+        <div className="shop-banner" onClick={() => navigate('/calendar')}>
           <div className="sb-left">
-            <div className="sb-icon">🛍️</div>
+            <div className="sb-icon">📅</div>
             <div>
-              <div className="sb-title">{t('quests_shop_title', 'МАГАЗИН')}</div>
-              <div className="sb-desc">{t('quests_shop_desc', 'Трать коины на бусты')}</div>
+              <div className="sb-title">{t('calendar_banner_title', 'Ежедневные награды')}</div>
+              <div className="sb-desc">{t('calendar_banner_desc', 'Заходи каждый день и забирай подарок')}</div>
             </div>
           </div>
-          <div className="sb-arrow">▶</div>
+          <div className="sb-arrow">›</div>
         </div>
 
         <div className="quest-list">
@@ -89,7 +89,7 @@ export default function Quests() {
                 <div className="q-header">
                   <div className="q-icon">{q.icon}</div>
                   <div className="q-info">
-                    <div className="q-title">{t(`${q.key}_title`, q.title)}</div>
+                    <div className="q-title">{cap(t(`${q.key}_title`, q.title))}</div>
                     <div className="q-desc">{t(`${q.key}_desc`, q.desc)}</div>
                   </div>
                 </div>
@@ -107,7 +107,7 @@ export default function Quests() {
                 <div className="q-progress-container">
                   {finished ? (
                     <div className="q-progress-bar">
-                      <div className="q-progress-fill" style={{ width: '100%', background: 'var(--green)', boxShadow: '0 0 10px rgba(0,255,136,0.5)' }} />
+                      <div className="q-progress-fill" style={{ width: '100%', background: 'var(--green)' }} />
                     </div>
                   ) : (
                     <>

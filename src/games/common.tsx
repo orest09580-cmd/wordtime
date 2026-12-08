@@ -18,3 +18,6 @@ export function NoWords({ error }: { error?: boolean }) {
     </div>
   );
 }
+
+/** Reads a design token (e.g. '--text') so canvas drawings follow the light or dark theme. */
+export const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888';

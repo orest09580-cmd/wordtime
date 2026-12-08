@@ -35,11 +35,11 @@ export default function WordPass() {
   }
 
   return (
-    <Page name="wordpass" back="/">
+    <Page name="wordpass" back="/shop">
       <div className="bg-pattern" />
       <main id="main-content" className="ready">
         <div className="top-header">
-          <BackLink to="/" k="tab_home" fb="ГЛАВНАЯ" />
+          <BackLink to="/shop" k="tab_shop" fb="Магазин" />
           <div style={{ fontSize: 11, fontWeight: 900, color: 'var(--gold)', letterSpacing: 1 }}>
             <span>{fmt(p?.coins ?? 0)}</span> ⏳
           </div>
@@ -61,7 +61,7 @@ export default function WordPass() {
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
                   <span>{t('wp_buy_vip_text', 'КУПИТЬ VIP')}</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ textDecoration: 'line-through', color: '#555', fontSize: 10 }}>15000</span>
+                    <span style={{ textDecoration: 'line-through', color: 'rgba(255,255,255,0.75)', fontSize: 12 }}>15000</span>
                     <span style={{ fontSize: 14 }}>{VIP_PRICE} ⏳</span>
                   </div>
                 </div>

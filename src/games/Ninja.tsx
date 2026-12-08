@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Page } from '../components/Page';
+import { BackLink } from '../components/BackLink';
 import { T, useI18n } from '../lib/i18n';
 import { isBoostActive, useAction, usePlayer, type WordItem } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { useKnownWords } from './useWordSample';
-import { shuffle } from './common';
+import { cssVar, shuffle } from './common';
 
 const GRAVITY = 0.045;
 const REQ_LEVEL = 25;
+// Fill and outline come from the theme tokens at draw time.
 const COLORS = {
-  neutral: { line: '#00bfff', fill: 'rgba(0,191,255,0.1)', glow: 'rgba(0,191,255,0.5)' },
-  green: { line: '#00ff88', fill: 'rgba(0,255,136,0.1)', glow: 'rgba(0,255,136,0.5)' },
-  red: { line: '#ff4b4b', fill: 'rgba(255,75,75,0.1)', glow: 'rgba(255,75,75,0.5)' },
-  blade: { line: '#fff', glow: 'rgba(0,191,255,0.8)' },
+  neutral: { line: '--blue', fill: '--card', glow: '--blue-soft' },
+  green: { line: '--green', fill: '--green-soft', glow: '--green-soft' },
+  red: { line: '--red', fill: '--red-soft', glow: '--red-soft' },
+  blade: { line: '--primary', glow: '--primary-soft' },
 };
 type Color = (typeof COLORS)['neutral'];
 
@@ -38,7 +39,6 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 
 export default function Ninja() {
   const { t } = useI18n();
-  const navigate = useNavigate();
   const { data: p } = usePlayer();
   const words = useKnownWords();
   const { run } = useAction();
@@ -117,7 +117,7 @@ export default function Ninja() {
         { x: f.x + 10, y: f.y, vx: bladeVx * 0.2 + 2 + (Math.random() - 0.5), vy: f.vy - 1, rotation: f.rotation + 0.1, rotSpeed: 0.05, isLeft: false },
       ];
       for (let i = 0; i < 6; i++) {
-        particles.push({ x: f.x, y: f.y, vx: (Math.random() - 0.5) * 8, vy: (Math.random() - 0.5) * 8 - 2, size: Math.random() * 3 + 1.5, color: f.color.line, life: 1, decay: Math.random() * 0.04 + 0.02 });
+        particles.push({ x: f.x, y: f.y, vx: (Math.random() - 0.5) * 8, vy: (Math.random() - 0.5) * 8 - 2, size: Math.random() * 3 + 1.5, color: cssVar(f.color.line), life: 1, decay: Math.random() * 0.04 + 0.02 });
       }
       if (f.isCorrect) correct(); else lostLife();
     }
@@ -201,15 +201,15 @@ export default function Ninja() {
       ctx.save(); ctx.globalAlpha = f.opacity;
       if (f.state === 'alive') {
         ctx.translate(f.x, f.y); ctx.rotate(f.rotation);
-        ctx.shadowColor = f.color.glow; ctx.shadowBlur = 15;
-        ctx.strokeStyle = f.color.line; ctx.fillStyle = f.color.fill; ctx.lineWidth = 1.5;
-        roundRect(ctx, -f.boxW / 2, -f.boxH / 2, f.boxW, f.boxH, 15); ctx.fill(); ctx.stroke();
-        ctx.font = `900 ${f.fontSize}px Montserrat`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#fff'; ctx.shadowBlur = 5; ctx.fillText(f.text, 0, 0);
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = cssVar(f.color.line); ctx.fillStyle = cssVar(f.color.fill); ctx.lineWidth = 3;
+        roundRect(ctx, -f.boxW / 2, -f.boxH / 2, f.boxW, f.boxH, f.boxH / 2); ctx.fill(); ctx.stroke();
+        ctx.font = `900 ${f.fontSize}px Nunito, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = cssVar('--text'); ctx.fillText(f.text, 0, 0);
       } else {
         for (const pt of f.parts) {
           ctx.save(); ctx.translate(pt.x, pt.y); ctx.rotate(pt.rotation); ctx.globalAlpha = f.opacity;
-          ctx.shadowColor = f.color.glow; ctx.shadowBlur = 10; ctx.fillStyle = f.color.fill; ctx.strokeStyle = f.color.line; ctx.lineWidth = 1.5;
+          ctx.shadowBlur = 0; ctx.fillStyle = cssVar(f.color.fill); ctx.strokeStyle = cssVar(f.color.line); ctx.lineWidth = 3;
           if (pt.isLeft) roundRect(ctx, -f.boxW / 2, -f.boxH / 2, f.boxW / 2 + 5, f.boxH, 15);
           else roundRect(ctx, 0, -f.boxH / 2, f.boxW / 2, f.boxH, 15);
           ctx.fill(); ctx.stroke(); ctx.restore();
@@ -220,7 +220,7 @@ export default function Ninja() {
     function draw() {
       ctx.clearRect(0, 0, width, height);
       if (blade.length > 2) {
-        ctx.save(); ctx.shadowColor = COLORS.blade.glow; ctx.shadowBlur = 20; ctx.strokeStyle = COLORS.blade.line;
+        ctx.save(); ctx.shadowBlur = 0; ctx.strokeStyle = cssVar(COLORS.blade.line);
         ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(blade[0].x, blade[0].y);
         const now = Date.now();
         for (let i = 1; i < blade.length; i++) { ctx.lineWidth = Math.max(0, 8 * (1 - (now - blade[i].t) / 150)); ctx.lineTo(blade[i].x, blade[i].y); }
@@ -228,7 +228,7 @@ export default function Ninja() {
       }
       particles = particles.filter((pt) => { pt.x += pt.vx; pt.vy += GRAVITY; pt.y += pt.vy; pt.life -= pt.decay; return pt.life > 0; });
       for (const pt of particles) {
-        ctx.save(); ctx.globalAlpha = pt.life; ctx.fillStyle = pt.color; ctx.shadowColor = pt.color; ctx.shadowBlur = 10;
+        ctx.save(); ctx.globalAlpha = pt.life; ctx.fillStyle = pt.color; ctx.shadowBlur = 0;
         ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
       fruits = fruits.filter(updateFruit);
@@ -282,7 +282,7 @@ export default function Ninja() {
 
       <div className="game-hud">
         <div className="hud-left">
-          <a className="back-btn" onClick={() => navigate('/play')}><span style={{ fontSize: 12 }}>◀</span> <span>{t('ninja_modes', 'РЕЖИМЫ')}</span></a>
+          <BackLink to="/play" k="back_to_modes" />
           <div className="rewards-pnl">
             <div className="rew-badge"><span>🧠</span> <b>{hud.sparks}</b></div>
             <div className="rew-badge"><span>⭐</span> <b>{hud.exp}</b></div>
@@ -326,7 +326,7 @@ export default function Ninja() {
       <div className={`overlay${phase === 'over' ? ' show' : ''}`}>
         <div className="modal-card">
           <div className="mod-title" style={{ color: 'var(--red)' }}>GAME OVER</div>
-          <div className="res-score-label" style={{ fontSize: 10, color: '#aaa', fontWeight: 800, marginBottom: 5 }}>{t('ninja_your_score', 'ТВОЙ СЧЕТ')}</div>
+          <div className="res-score-label" style={{ fontSize: 10, color: 'var(--muted)', fontWeight: 800, marginBottom: 5 }}>{t('ninja_your_score', 'ТВОЙ СЧЕТ')}</div>
           <div className="res-score-val">{hud.score}</div>
           <div className="res-farmed">
             <div style={{ color: 'var(--blue)' }}>+<span>{saved?.sparks ?? hud.sparks}</span> 🧠</div>

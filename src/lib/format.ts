@@ -27,3 +27,10 @@ export const PET_LEVELS = [...CAT_LEVELS, ...DOG_LEVELS];
 export const daysSince = (iso: string) => Math.max(1, Math.ceil((Date.now() - new Date(iso).getTime()) / 86_400_000));
 
 export const fmt = (n: number) => Math.floor(n).toLocaleString('ru-RU');
+
+/** Old interface texts are stored in capitals; the redesign shows them in sentence case. */
+export function cap(s: string) {
+  if (!/[a-zа-яёіїєґ]/i.test(s) || s !== s.toUpperCase()) return s;
+  const low = s.toLowerCase().replace(/\b(exp|vip|lvl|wp|xp)\b/gi, (m) => m.toUpperCase());
+  return low.charAt(0).toUpperCase() + low.slice(1);
+}

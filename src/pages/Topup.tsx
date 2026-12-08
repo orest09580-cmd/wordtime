@@ -43,7 +43,7 @@ export default function Topup() {
           toast(t('topup_paid', 'Оплата прошла! Баланс обновится через несколько секунд.'));
           // The webhook credits the coins; refresh a few times to pick it up.
           [2000, 5000, 10000].forEach((ms) => setTimeout(() => qc.invalidateQueries({ queryKey: ['player'] }), ms));
-          setTimeout(() => navigate('/profile'), 1500);
+          setTimeout(() => navigate('/shop'), 1500);
         }
       });
     } finally {
@@ -52,10 +52,10 @@ export default function Topup() {
   }
 
   return (
-    <Page name="topup" back="/profile">
+    <Page name="topup" back="/shop">
       <div className="bg-pattern" />
       <main id="topup-page" className="ready">
-        <div className="top-header"><BackLink to="/profile" k="back_to_profile" fb="Профиль" /></div>
+        <div className="top-header"><BackLink to="/shop" k="tab_shop" fb="Магазин" /></div>
 
         <div className="header-title">
           <div className="page-title">{t('topup_title', 'ПОПОЛНЕНИЕ')}</div>
@@ -65,15 +65,15 @@ export default function Topup() {
         {!p?.starter_bought && (
           <div className="starter-section">
             <div className="starter-pack" onClick={() => buy('starter')}>
-              <div className="profit-badge" style={{ background: '#fff', color: '#000' }}>{t('badge_very_profitable', 'ОЧЕНЬ ВЫГОДНО')}</div>
+              <div className="profit-badge" style={{ background: 'var(--green)', color: '#fff' }}>{t('badge_very_profitable', 'ОЧЕНЬ ВЫГОДНО')}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
                 <div style={{ fontSize: 50 }}>🚀</div>
                 <div style={{ flex: 1 }}>
                   <div className="pack-name" style={{ color: 'var(--green)', fontSize: 18 }}>{t('topup_starter_title', 'СТАРТОВЫЙ НАБОР')}</div>
-                  <div className="pack-desc" style={{ color: '#eee' }}>{t('topup_starter_desc', '8000 ⏳ + 2 Стильных Кейса + Буст. ДОСТУПНО ТОЛЬКО 1 РАЗ!')}</div>
-                  <button className="stars-btn" style={{ marginTop: 15, background: 'var(--green)', color: '#000', boxShadow: '0 0 20px rgba(0,255,136,0.4)' }}>
+                  <div className="pack-desc" style={{ color: 'var(--muted)' }}>{t('topup_starter_desc', '8000 ⏳ + 2 Стильных Кейса + Буст. ДОСТУПНО ТОЛЬКО 1 РАЗ!')}</div>
+                  <button className="stars-btn" style={{ marginTop: 15, background: 'var(--green)', color: '#fff', boxShadow: '0 4px 0 var(--green-d)' }}>
                     <div className="price-row">
-                      <span className="old-price" style={{ color: 'rgba(0,0,0,0.5)' }}>299</span>
+                      <span className="old-price" style={{ color: 'rgba(255,255,255,0.7)' }}>299</span>
                       {pending === 'starter' ? '...' : <Stars n={99} />}
                     </div>
                   </button>
@@ -117,9 +117,9 @@ export default function Topup() {
             <div className="pack-right">
               <div className="pack-val">11 000 ⏳</div>
               <span className="pack-bonus-val">+1000 {t('bonus', 'БОНУС')}</span>
-              <button className="stars-btn" style={{ background: 'linear-gradient(45deg, var(--gold), #f39c12)', color: '#000' }}>
+              <button className="stars-btn" style={{ background: 'var(--orange)', color: '#fff', boxShadow: '0 4px 0 var(--orange-d)' }}>
                 <div className="price-row">
-                  <span className="old-price" style={{ color: 'rgba(0,0,0,0.5)' }}>250</span>
+                  <span className="old-price" style={{ color: 'rgba(255,255,255,0.7)' }}>250</span>
                   {pending === 'pack_3' ? '...' : <Stars n={199} />}
                 </div>
               </button>

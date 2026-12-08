@@ -115,8 +115,8 @@ export default function SpeedRush() {
       <div className="bg-pattern" />
       <main id="main-content" className="ready" style={{ position: 'relative' }}>
         <div className={`start-screen${phase !== 'start' ? ' hide' : ''}`}>
-          <h2 style={{ fontWeight: 900, color: '#fff', marginBottom: 10, fontSize: 28, letterSpacing: 2 }}>{t('speed_rush_title', 'SPEED RUSH')}</h2>
-          <p style={{ color: '#888', fontSize: 11, fontWeight: 700, textAlign: 'center', marginBottom: 40, maxWidth: 250, lineHeight: 1.5, textTransform: 'uppercase' }}>
+          <h2 style={{ fontWeight: 900, color: 'var(--orange-text)', marginBottom: 10, fontSize: 30 }}>{t('speed_rush_title', 'SPEED RUSH')}</h2>
+          <p style={{ color: 'var(--muted)', fontSize: 15, fontWeight: 700, textAlign: 'center', marginBottom: 32, maxWidth: 260, lineHeight: 1.45 }}>
             {t('speed_rush_desc', 'Находи переводы как можно быстрее!')}
           </p>
           <button className="start-btn" disabled={pool.length < 4} onClick={start}>

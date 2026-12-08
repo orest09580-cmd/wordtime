@@ -56,9 +56,9 @@ export default function Farm() {
   }
 
   return (
-    <Page name="farm" back="/profile">
+    <Page name="farm" back="/shop">
       <main id="main-content" className="ready">
-        <div className="top-header"><BackLink to="/profile" k="back_to_profile" fb="К ПРОФИЛЮ" /></div>
+        <div className="top-header"><BackLink to="/shop" k="tab_shop" fb="Магазин" /></div>
         <div className="header-title">
           <div className="page-title">{t('farm_title', 'КИБЕР-ФЕРМА')}</div>
           <div className="page-desc">{t('farm_desc', 'Майни искры в фоновом режиме!')}</div>

@@ -43,9 +43,9 @@ export default function Cases() {
   }
 
   return (
-    <Page name="cases" back="/profile">
+    <Page name="cases" back="/shop">
       <main id="main-content" className="ready">
-        <div className="top-header"><BackLink to="/profile" k="back_to_profile" fb="К ПРОФИЛЮ" /></div>
+        <div className="top-header"><BackLink to="/shop" k="tab_shop" fb="Магазин" /></div>
         <div style={{ textAlign: 'center', marginBottom: 25 }}>
           <h1 className="case-name" style={{ fontSize: 20 }}>{t('cases_title', 'ИНВЕНТАРЬ')}</h1>
         </div>
