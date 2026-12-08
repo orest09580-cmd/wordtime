@@ -51,7 +51,8 @@ export function liveStreak(streak: number, last: string | null) {
 }
 
 export default function Home() {
-  const { t, languages } = useI18n();
+  const { t, languages, lang } = useI18n();
+  const uk = lang === 'uk';
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data: me } = usePlayer();
@@ -139,6 +140,16 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <div className="wt-card tap home-story" onClick={() => navigate('/story')}>
+          <img src={`${import.meta.env.BASE_URL}story/zina-cut.png`} alt="" />
+          <div className="home-story-text">
+            <small>{uk ? 'Новий режим · Розділ 1' : 'Новый режим · Глава 1'}</small>
+            <b>{uk ? 'Ба, я доїхав!' : 'Ба, я доехал!'}</b>
+            <span>{uk ? 'Онук-«поліглот» полетів не туди. Рятуй!' : 'Внук-«полиглот» улетел не туда. Выручай!'}</span>
+          </div>
+          <IconChevron />
+        </div>
 
         <button className="wt-btn green big block home-play" onClick={() => start(next)}>
           <span className="home-play-ico">▶</span>

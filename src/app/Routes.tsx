@@ -22,6 +22,7 @@ const Ninja = lazy(() => import('../games/Ninja'));
 const Tower = lazy(() => import('../games/Tower'));
 const Brain = lazy(() => import('../games/Brain'));
 const Review = lazy(() => import('../games/Review'));
+const Story = lazy(() => import('../story/StoryApp'));
 
 export function AppRoutes() {
   return (
@@ -47,6 +48,7 @@ export function AppRoutes() {
         <Route path="/game/tower" element={<Tower />} />
         <Route path="/game/brain" element={<Brain />} />
         <Route path="/game/review" element={<Review />} />
+        <Route path="/story/*" element={<Story />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>

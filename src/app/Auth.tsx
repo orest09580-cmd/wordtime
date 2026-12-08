@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
 import { BOT_APP_URL, isInTelegram, tg, initTelegram } from '../lib/telegram';
+import { useLocation } from 'react-router-dom';
 import { useI18n } from '../lib/i18n';
 
 type Status = 'loading' | 'ready' | 'outside-telegram' | 'error';
@@ -88,8 +89,11 @@ export function BootScreen({ text }: { text?: string }) {
 export function AuthGate({ children }: { children: ReactNode }) {
   const { status } = useAuth();
   const { t } = useI18n();
+  const { pathname } = useLocation();
 
   if (status === 'loading') return <BootScreen />;
+  // Story mode keeps its progress in the browser, so testers can open it outside Telegram too.
+  if (pathname.startsWith('/story')) return <>{children}</>;
   if (status === 'error') {
     return (
       <div className="wt-boot">
