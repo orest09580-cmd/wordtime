@@ -46,7 +46,7 @@ export default function Calendar() {
       <main id="main-content" className="ready">
         <div className="top-header"><BackLink to="/" k="tab_story" fb="История" /></div>
         <div className="header-title zina-head">
-          <img className="zina-head-img" src={`${import.meta.env.BASE_URL}story/zina.svg`} alt="" />
+          <img className="zina-head-img" src={`${import.meta.env.BASE_URL}story/zina.webp`} alt="" />
           <div>
             <div className="page-title">{t('gifts_title', 'Гостинцы от бабы Зины')}</div>
             <div className="page-desc">{t('gifts_desc', 'Каждый день баба Зина что-то передаёт. Не пропускай!')}</div>
