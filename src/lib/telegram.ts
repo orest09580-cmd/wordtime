@@ -47,6 +47,10 @@ export const haptic = {
   tap: () => feedback('tap'),
   success: () => feedback('success'),
   error: () => feedback('error'),
+  /** Story episodes only: a click for a right answer, a knock for a wrong one, a short tune for a finished episode. */
+  right: () => feedback('right'),
+  wrong: () => feedback('wrong'),
+  win: () => feedback('win'),
 };
 
 export const BOT_APP_URL = import.meta.env.VITE_BOT_APP_URL ?? 'https://t.me/WordTimes_bot/app';
