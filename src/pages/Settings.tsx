@@ -200,7 +200,7 @@ export default function Settings() {
             <label className="notify-row">
               <span className="notify-text">
                 <b>{t('settings_sfx_label', 'Звуки')}</b>
-                <small>{t('settings_sfx_hint', 'Тихий щелчок на каждое нажатие')}</small>
+                <small>{t('settings_sfx_hint', 'Щелчки в эпизодах истории, огонёк и подарки')}</small>
               </span>
               <input type="checkbox" className="wt-switch" checked={sfxOn} onChange={(e) => { feedbackPrefs.setSound(e.target.checked); setSfxOn(e.target.checked); }} />
             </label>

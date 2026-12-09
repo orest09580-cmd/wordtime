@@ -133,10 +133,13 @@ export function feedback(kind: Kind) {
   buzz(kind);
 }
 
-/** Every press on a button-like element gets a light vibration (no sound). */
+/**
+ * A real press on a button-like element gets a light vibration (no sound). It fires on `click`, which the browser sends only
+ * when the finger lifts without moving: scrolling a list never vibrates (Orest, 2026-12-09).
+ */
 export function initTapFeedback() {
   if (typeof document === 'undefined') return;
-  document.addEventListener('pointerdown', (e) => {
+  document.addEventListener('click', (e) => {
     const el = (e.target as Element | null)?.closest?.('button, a, [role="button"], .day-card, label, input[type="checkbox"]');
     if (el && !(el as HTMLButtonElement).disabled) feedback('tap');
   }, { capture: true, passive: true });
