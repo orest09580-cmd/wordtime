@@ -13,36 +13,54 @@ function loadVoices(): Promise<SpeechSynthesisVoice[]> {
 }
 
 /*
- * iPhone, inside Telegram: speech synthesis shares the app's audio session, which Telegram keeps in "call" mode
- * (play and record). Sound then goes to the quiet earpiece instead of the loudspeaker. Two things move it back:
- * - the Audio Session API (iOS 16.4+): ask for plain "playback";
- * - a moment of silent media playback started by a tap: WebKit switches the session to media playback,
- *   which always uses the loudspeaker (and ignores the silent switch, like any video).
+ * iPhone, inside Telegram, speech can come out of the quiet earpiece. The first fix (play silence before every word
+ * and switch the audio session to "playback") made speech silent altogether on some iPhones, so the plain way is
+ * the default again. The other ways are kept as options in Settings → «Проверка звука», to find what works on a real
+ * iPhone: the choice is kept in localStorage `wt_tts_mode`.
  */
-const SILENCE = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='; // 0.1 s of silence
-let silent: HTMLAudioElement | null = null;
+export type TtsMode = 'plain' | 'session' | 'clip' | 'both';
+export const TTS_MODES: TtsMode[] = ['plain', 'session', 'clip', 'both'];
+const MODE_KEY = 'wt_tts_mode';
+export function getTtsMode(): TtsMode {
+  try { const m = localStorage.getItem(MODE_KEY) as TtsMode | null; return m && TTS_MODES.includes(m) ? m : 'plain'; } catch { return 'plain'; }
+}
+export function setTtsMode(m: TtsMode) { try { localStorage.setItem(MODE_KEY, m); } catch { /* private mode */ } }
 
-function toLoudspeaker() {
+const SILENCE = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='; // 0.1 s of silence
+let clipDone = false;
+
+/**
+ * Plays the silent clip once, on the first tap anywhere, well before any word: it never overlaps speech
+ * and never delays speak(), which iOS only allows straight from a tap.
+ */
+function playClipOnce() {
+  if (clipDone) return;
+  clipDone = true;
   try {
-    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-    if (session && session.type !== 'playback') session.type = 'playback';
-  } catch { /* not supported: the silent clip below still helps */ }
-  try {
-    silent ??= Object.assign(new Audio(SILENCE), { loop: false, preload: 'auto' });
-    silent.setAttribute('playsinline', '');
-    void silent.play().catch(() => { /* not from a tap yet: the next speak() tries again */ });
+    const a = new Audio(SILENCE);
+    a.setAttribute('playsinline', '');
+    void a.play().catch(() => { clipDone = false; });
   } catch { /* no media element support */ }
 }
 
-// The first tap anywhere sets the session before any word is spoken.
 if (typeof window !== 'undefined') {
-  const first = () => { toLoudspeaker(); window.removeEventListener('pointerdown', first, true); };
-  window.addEventListener('pointerdown', first, true);
+  window.addEventListener('pointerdown', () => {
+    const m = getTtsMode();
+    if (m === 'clip' || m === 'both') playClipOnce();
+  }, true);
+}
+
+function setPlaybackSession() {
+  try {
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session && session.type !== 'playback') session.type = 'playback';
+  } catch { /* not supported */ }
 }
 
 export async function speak(text: string, locale: string, rate = 0.9) {
   if (!('speechSynthesis' in window) || !text) return;
-  toLoudspeaker();
+  const mode = getTtsMode();
+  if (mode === 'session' || mode === 'both') setPlaybackSession();
   const voices = await loadVoices();
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
