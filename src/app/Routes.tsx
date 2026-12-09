@@ -5,6 +5,7 @@ import { BootScreen } from './Auth';
 import Home from '../pages/Home';
 import { StorySync } from '../story/useStorySync';
 import { ModeGate } from '../pages/Mode';
+import { StartFlow } from './StartFlow';
 
 const Mode = lazy(() => import('../pages/Mode'));
 const Profile = lazy(() => import('../pages/Profile'));
@@ -29,6 +30,7 @@ export function AppRoutes() {
     <PageErrorBoundary>
     <Suspense fallback={<BootScreen />}>
       <StorySync />
+      <StartFlow />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/play" element={<Mode />} />

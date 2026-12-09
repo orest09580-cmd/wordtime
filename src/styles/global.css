@@ -366,3 +366,88 @@ img { max-width: 100%; }
 .zina-head-img { width: 76px; height: 76px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.15)); }
 .zina-head .page-title, .zina-head .case-name { margin: 0; text-transform: none; }
 .zina-head-desc, .zina-head .page-desc { font-size: 13px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+
+/* ── Loading screen ───────────────────────────────────────── */
+.wt-load { overflow: hidden; gap: 14px;
+  background: radial-gradient(120% 70% at 50% 0%, rgba(124, 109, 255, .28), transparent 60%),
+              radial-gradient(90% 60% at 50% 110%, rgba(255, 154, 31, .25), transparent 60%), var(--bg); }
+.wt-load::before { display: none; }
+.wt-load-ring { position: relative; width: 132px; height: 132px; border-radius: 50%; padding: 6px; margin-bottom: 6px;
+  background: conic-gradient(from 0deg, #FF4F8E, #FFC72C, #22C55E, #2E97FF, #6A5AF9, #FF4F8E); animation: wt-spin 3.2s linear infinite;
+  box-shadow: 0 18px 50px rgba(106, 90, 249, .35); }
+.wt-load-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--card);
+  border: 5px solid var(--card); animation: wt-spin 3.2s linear infinite reverse, wt-breathe 2.4s ease-in-out infinite; }
+.wt-load .wt-boot-logo { font-size: 40px; }
+.wt-load-sub { margin-top: -10px; font-weight: 900; font-size: 15px; color: var(--orange-text, #C76800); letter-spacing: .3px; }
+.wt-load .wt-boot-bar { width: 190px; height: 8px; margin-top: 8px; }
+.wt-load-tip { min-height: 22px; color: var(--muted); font-weight: 800; font-size: 14px; animation: wt-fade-up .45s ease both; }
+@keyframes wt-spin { to { transform: rotate(360deg); } }
+@keyframes wt-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.04; } }
+@keyframes wt-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ── «Вышло обновление» ───────────────────────────────────── */
+.wt-update { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: var(--overlay); backdrop-filter: blur(6px); animation: wt-fade-in .25s ease both; }
+.wt-update-card { width: 100%; max-width: 340px; padding: 28px 22px 24px; border-radius: 28px; text-align: center; background: var(--card);
+  box-shadow: var(--shadow-lg); animation: wt-pop .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+.wt-update-ico { font-size: 54px; line-height: 1; margin-bottom: 8px; }
+.wt-update-card h2 { margin: 0 0 8px; font-size: 24px; font-weight: 900; color: var(--text); }
+.wt-update-card p { margin: 0 0 20px; color: var(--muted); font-weight: 700; line-height: 1.45; }
+.wt-update-card .wt-btn-gold { width: 100%; }
+@keyframes wt-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wt-pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+
+/* ── Start flow: first launch tour, daily fire, daily gift ───── */
+.wt-start { position: fixed; inset: 0; z-index: 8000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); text-align: center; overflow-y: auto;
+  animation: wt-fade-in .3s ease both; }
+.wt-onb { justify-content: space-between;
+  background: radial-gradient(120% 60% at 50% 0%, rgba(124, 109, 255, .25), transparent 60%),
+              radial-gradient(90% 50% at 50% 105%, rgba(255, 154, 31, .22), transparent 60%), var(--bg); }
+.wt-onb-slide { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; max-width: 360px;
+  animation: wt-fade-up .45s ease both; }
+.wt-onb-art { width: 170px; height: 170px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 8px;
+  background: var(--card); box-shadow: 0 0 0 8px var(--primary-soft), 0 20px 50px rgba(106, 90, 249, .3); }
+.wt-onb-art img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; animation: wt-breathe 2.6s ease-in-out infinite; }
+.wt-onb-art span { font-size: 84px; line-height: 1; animation: wt-breathe 2.6s ease-in-out infinite; }
+.wt-onb-art.small { width: 110px; height: 110px; }
+.wt-onb-slide h1 { margin: 0; font-size: 28px; font-weight: 900; color: var(--text); line-height: 1.15; }
+.wt-onb-slide p { margin: 0; font-size: 16px; font-weight: 700; color: var(--muted); line-height: 1.5; }
+.wt-onb-label { margin-top: 8px; font-size: 13px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
+.wt-onb-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.wt-onb-choices button { min-height: 50px; padding: 0 20px; border-radius: 16px; border: 2px solid var(--line); background: var(--card);
+  color: var(--text); font: inherit; font-weight: 900; font-size: 16px; box-shadow: 0 3px 0 var(--line); }
+.wt-onb-choices button.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-text); box-shadow: 0 3px 0 var(--primary); }
+.wt-onb-foot { width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.wt-onb-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 6px; }
+.wt-onb-dots i { width: 8px; height: 8px; border-radius: 99px; background: var(--line-strong); transition: width .25s, background .25s; }
+.wt-onb-dots i.on { width: 26px; background: var(--primary); }
+.wt-onb-skip { border: none; background: none; color: var(--muted); font: inherit; font-weight: 800; font-size: 15px; padding: 6px; }
+
+.wt-fire { gap: 10px; background: radial-gradient(80% 55% at 50% 42%, rgba(255, 140, 30, .55), transparent 70%), #1A0E08; color: #FFF4E6; }
+.wt-fire-glow { position: absolute; width: 340px; height: 340px; border-radius: 50%; top: 18%;
+  background: radial-gradient(circle, rgba(255, 200, 60, .5), transparent 65%); animation: wt-glow 1.6s ease-in-out infinite; }
+.wt-fire-flame { position: relative; font-size: 150px; line-height: 1; filter: drop-shadow(0 10px 40px rgba(255, 120, 0, .8));
+  animation: wt-flame-in .7s cubic-bezier(.2, 1.5, .4, 1) both, wt-flicker 1.2s ease-in-out .7s infinite; }
+.wt-fire-num { position: relative; font-size: 72px; font-weight: 900; line-height: 1; margin-top: -10px;
+  background: linear-gradient(180deg, #FFE27A, #FF8A1F); -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: wt-pop .5s cubic-bezier(.2, 1.4, .4, 1) .35s both; }
+.wt-fire h1 { position: relative; margin: 4px 0 0; font-size: 28px; font-weight: 900; animation: wt-fade-up .4s ease .5s both; }
+.wt-fire p { position: relative; margin: 0 0 18px; max-width: 300px; font-weight: 800; color: rgba(255, 244, 230, .75); line-height: 1.45;
+  animation: wt-fade-up .4s ease .6s both; }
+.wt-fire .wt-btn-gold { position: relative; min-width: 220px; background: #FF8A1F; box-shadow: 0 5px 0 #C25E00; animation: wt-fade-up .4s ease .7s both; }
+@keyframes wt-flame-in { from { opacity: 0; transform: scale(.2) translateY(60px); } to { opacity: 1; transform: none; } }
+@keyframes wt-flicker { 0%, 100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.06) rotate(2deg); } }
+@keyframes wt-glow { 0%, 100% { opacity: .7; transform: scale(.95); } 50% { opacity: 1; transform: scale(1.08); } }
+
+.wt-gift { background: var(--overlay); backdrop-filter: blur(6px); }
+.wt-gift-card { position: relative; width: 100%; max-width: 340px; padding: 70px 22px 22px; margin-top: 50px; border-radius: 28px; background: var(--card);
+  box-shadow: var(--shadow-lg); display: flex; flex-direction: column; align-items: center; gap: 10px; animation: wt-pop .4s cubic-bezier(.2, 1.4, .4, 1) both; }
+.wt-gift-zina { position: absolute; top: -56px; width: 116px; height: 116px; border-radius: 50%; object-fit: cover; background: var(--card);
+  box-shadow: 0 0 0 6px var(--card), 0 12px 30px rgba(255, 140, 30, .35); }
+.wt-gift-card h2 { margin: 0; font-size: 23px; font-weight: 900; color: var(--text); }
+.wt-gift-card p { margin: 0; color: var(--muted); font-weight: 700; line-height: 1.45; }
+.wt-gift-box { font-size: 78px; line-height: 1; margin: 10px 0 6px; animation: wt-flicker 1.6s ease-in-out infinite; }
+.wt-gift-box.got { animation: wt-pop .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+.wt-gift-amount { font-size: 26px; font-weight: 900; color: var(--primary-text); margin-bottom: 8px; }
+.wt-gift-card .wt-btn-gold { width: 100%; }

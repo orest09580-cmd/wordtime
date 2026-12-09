@@ -3,6 +3,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
 import { useTheme, type ThemeChoice } from '../lib/theme';
+import { feedbackPrefs } from '../lib/sfx';
+import { chooseVoice, chosenVoice, loadVoices, speak, voicesFor } from '../lib/tts';
 import { useI18n } from '../lib/i18n';
 import { useAction, usePlayer } from '../lib/game';
 import { supabase } from '../lib/supabase';
@@ -46,6 +48,11 @@ export default function Settings() {
   const [legacyUser, setLegacyUser] = useState('');
   const [legacyPass, setLegacyPass] = useState('');
   const [linking, setLinking] = useState(false);
+  const [sfxOn, setSfxOn] = useState(feedbackPrefs.sound);
+  const [vibroOn, setVibroOn] = useState(feedbackPrefs.vibro);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [voice, setVoice] = useState(chosenVoice() ?? '');
+  useEffect(() => { void loadVoices().then(() => setVoices(voicesFor('en-GB'))); }, []);
   const copyBtn = useFlash();
   const promoBtn = useFlash();
   const nameBtn = useFlash();
@@ -188,6 +195,39 @@ export default function Settings() {
               <input type="checkbox" className="wt-switch" checked={p?.notify_enabled !== false && !p?.bot_blocked} disabled={busy} onChange={(e) => toggleNotify(e.target.checked)} />
             </label>
           </div>
+
+          <div className="settings-group">
+            <label className="notify-row">
+              <span className="notify-text">
+                <b>{t('settings_sfx_label', 'Звуки')}</b>
+                <small>{t('settings_sfx_hint', 'Тихий щелчок на каждое нажатие')}</small>
+              </span>
+              <input type="checkbox" className="wt-switch" checked={sfxOn} onChange={(e) => { feedbackPrefs.setSound(e.target.checked); setSfxOn(e.target.checked); }} />
+            </label>
+            <label className="notify-row" style={{ marginTop: 14 }}>
+              <span className="notify-text">
+                <b>{t('settings_vibro_label', 'Вибрация')}</b>
+                <small>{t('settings_vibro_hint', 'Лёгкий отклик на нажатия и ответы')}</small>
+              </span>
+              <input type="checkbox" className="wt-switch" checked={vibroOn} onChange={(e) => { feedbackPrefs.setVibro(e.target.checked); setVibroOn(e.target.checked); }} />
+            </label>
+          </div>
+
+          {voices.length > 0 && (
+            <div className="settings-group">
+              <span className="group-label">{t('settings_voice_label', 'Голос английской озвучки')}</span>
+              <div className="input-row">
+                <select className="styled-input" value={voice || voices[0].voiceURI}
+                  onChange={(e) => { setVoice(e.target.value); chooseVoice(e.target.value); speak('Hello! Nice to meet you.', 'en-GB'); }}>
+                  {voices.map((v, i) => (
+                    <option key={v.voiceURI} value={v.voiceURI}>{i === 0 ? '⭐ ' : ''}{v.name} ({v.lang.replace('_', '-')})</option>
+                  ))}
+                </select>
+                <button className="save-btn" onClick={() => speak('Hello! Nice to meet you.', 'en-GB')}>▶</button>
+              </div>
+              <div className="input-hint">{t('settings_voice_hint', 'Выбери самый живой голос. ⭐ — лучший на твоём телефоне.')}</div>
+            </div>
+          )}
 
           <div className="settings-group">
             <span className="group-label">{t('settings_theme_label', 'Оформление')}</span>

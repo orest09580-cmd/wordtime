@@ -1,4 +1,5 @@
 // Thin typed wrapper over window.Telegram.WebApp (loaded in index.html).
+import { feedback } from './sfx';
 
 export interface TgWebApp {
   initData: string;
@@ -41,10 +42,11 @@ export function initTelegram() {
   tg.disableVerticalSwipes?.();
 }
 
+/** Vibration plus a quiet sound (see sfx.ts; each can be switched off in Settings). */
 export const haptic = {
-  tap: () => tg?.HapticFeedback?.impactOccurred('light') ?? navigator.vibrate?.(10),
-  success: () => tg?.HapticFeedback?.notificationOccurred('success') ?? navigator.vibrate?.([20, 40, 20]),
-  error: () => tg?.HapticFeedback?.notificationOccurred('error') ?? navigator.vibrate?.(80),
+  tap: () => feedback('tap'),
+  success: () => feedback('success'),
+  error: () => feedback('error'),
 };
 
 export const BOT_APP_URL = import.meta.env.VITE_BOT_APP_URL ?? 'https://t.me/WordTimes_bot/app';
