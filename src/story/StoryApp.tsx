@@ -204,6 +204,9 @@ const WHO: Record<Who, { name: L; c: string; emoji?: string }> = {
   customer: { name: r('Клиент', 'Клієнт'), c: 'blue', emoji: '🧑🏻' },
   journalist: { name: r('Журналист Тарас', 'Журналіст Тарас'), c: 'orange', emoji: '🎙️' },
   student: { name: r('Студентка Ли', 'Студентка Лі'), c: 'teal', emoji: '👩🏻‍🎓' },
+  fisher: { name: r('Рыбак Тед', 'Рибалка Тед'), c: 'blue', emoji: '🎣' },
+  auctioneer: { name: r('Ведущий аукциона', 'Ведучий аукціону'), c: 'red', emoji: '🔨' },
+  manager: { name: r('Мистер Грант, начальник', 'Містер Грант, начальник'), c: 'primary', emoji: '🧑🏼‍💼' },
   narrator: { name: r('', ''), c: 'primary' },
 };
 
