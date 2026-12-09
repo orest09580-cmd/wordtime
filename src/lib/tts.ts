@@ -57,21 +57,44 @@ function setPlaybackSession() {
   } catch { /* not supported */ }
 }
 
-export async function speak(text: string, locale: string, rate = 0.9) {
+/** What happened with the last phrase: shown in Settings → «Проверка звука» to see what an iPhone does. */
+export type SpeakLog = { at: number; text: string; events: string[] };
+let lastLog: SpeakLog | null = null;
+const listeners = new Set<() => void>();
+export function onSpeakLog(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn); }; }
+export function getSpeakLog() { return lastLog; }
+const note = (log: SpeakLog, e: string) => { log.events.push(e); listeners.forEach((fn) => fn()); };
+
+/**
+ * iOS lets a page speak only straight from a tap. speak() used to wait for the voice list first; when the list
+ * comes late (or never, as in some web views), the phrase started outside the tap and iOS silently dropped it.
+ * Now the phrase starts at once: the voice is picked if the list is already there, otherwise iOS uses `lang`.
+ * Also, cancel() right before speak() can swallow the new phrase in Safari, so it runs only if something is playing.
+ */
+export function speak(text: string, locale: string, rate = 0.9) {
   if (!('speechSynthesis' in window) || !text) return;
   const mode = getTtsMode();
   if (mode === 'session' || mode === 'both') setPlaybackSession();
-  const voices = await loadVoices();
-  speechSynthesis.cancel();
+  void loadVoices(); // warms the list for the next phrase
+  const voices = speechSynthesis.getVoices();
+  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = locale;
   u.rate = rate;
   const lang = locale.slice(0, 2);
   // Norwegian voices are reported as nb-NO, no-NO or nn-NO depending on the platform.
   const alt = lang === 'nb' ? ['nb', 'no', 'nn'] : [lang];
-  u.voice =
+  const voice =
     voices.find((v) => v.lang.replace('_', '-') === locale) ??
     voices.find((v) => alt.includes(v.lang.slice(0, 2))) ??
     null;
+  if (voice) u.voice = voice;
+  const log: SpeakLog = { at: Date.now(), text, events: [`voices: ${voices.length}, voice: ${voice ? voice.name : 'none'}`] };
+  lastLog = log;
+  u.onstart = () => note(log, 'start');
+  u.onend = () => note(log, 'end');
+  u.onerror = (e) => note(log, 'error: ' + (e as SpeechSynthesisErrorEvent).error);
+  speechSynthesis.resume(); // iOS sometimes leaves the queue paused after the app was in the background
   speechSynthesis.speak(u);
+  note(log, 'sent');
 }

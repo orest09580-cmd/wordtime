@@ -9,7 +9,7 @@ import { supabase } from '../lib/supabase';
 import { BOT_APP_URL, haptic, tg } from '../lib/telegram';
 import { toast } from '../lib/toast';
 import { askWriteAccess } from '../lib/notify';
-import { getTtsMode, setTtsMode, speak, TTS_MODES, type TtsMode } from '../lib/tts';
+import { getSpeakLog, getTtsMode, onSpeakLog, setTtsMode, speak, TTS_MODES, type TtsMode } from '../lib/tts';
 
 const INTERFACE_LANGS = ['ru', 'uk'];
 // Old login/password accounts are no longer carried over (full reset on 2026-12-08).
@@ -27,6 +27,25 @@ const TTS_LABELS: Record<TtsMode, [string, string]> = {
   clip: ['3 · Тишина при входе', '3 · Тиша при вході'],
   both: ['4 · Оба (2 + 3)', '4 · Обидва (2 + 3)'],
 };
+
+/** A short audible beep as a sound file: tells whether plain media sound works at all. */
+function beepUrl() {
+  const rate = 8000, n = rate / 2, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+  const str = (o: number, t: string) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate, true);
+  v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, 'data'); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) b[44 + i] = 128 + Math.round(90 * Math.sin((2 * Math.PI * 660 * i) / rate));
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+
+function soundInfo() {
+  const ss = 'speechSynthesis' in window;
+  const voices = ss ? speechSynthesis.getVoices() : [];
+  const en = voices.filter((x) => x.lang.startsWith('en')).length;
+  const ios = /OS (\d+[_.]\d+)/.exec(navigator.userAgent)?.[1]?.replace('_', '.') ?? '?';
+  return `speech: ${ss ? 'yes' : 'NO'} · voices: ${voices.length} (en ${en}) · iOS ${ios} · session: ${'audioSession' in navigator ? 'yes' : 'no'}`;
+}
 
 type BtnState = { text: string; kind: 'ok' | 'err' } | null;
 
@@ -58,6 +77,17 @@ export default function Settings() {
   const promoBtn = useFlash();
   const nameBtn = useFlash();
   const [ttsMode, setMode] = useState<TtsMode>(getTtsMode);
+  const [, redraw] = useState(0);
+  const [beepRes, setBeepRes] = useState('');
+  useEffect(() => onSpeakLog(() => redraw((x) => x + 1)), []);
+  const log = getSpeakLog();
+
+  function testBeep() {
+    haptic.tap();
+    const a = new Audio(beepUrl());
+    a.setAttribute('playsinline', '');
+    a.play().then(() => setBeepRes('beep: ok')).catch((e: Error) => setBeepRes('beep: ' + e.name));
+  }
 
   function testSound(m: TtsMode, n: number) {
     haptic.tap();
@@ -218,7 +248,11 @@ export default function Settings() {
                   {TTS_LABELS[m][lang === 'uk' ? 1 : 0]}
                 </button>
               ))}
+              <button onClick={testBeep}>🔔 Сигнал</button>
             </div>
+            <pre className="sound-diag">
+              {[soundInfo(), log ? `last: ${log.events.join(' → ')}` : 'last: —', beepRes].filter(Boolean).join('\n')}
+            </pre>
           </div>
 
           <div className="settings-group">
