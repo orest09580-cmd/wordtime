@@ -112,14 +112,14 @@ function Onboarding({ onDone }: { onDone: () => void }) {
       {!setup ? (
         <div className="wt-onb-slide" key={i}>
           <div className="wt-onb-art">
-            {SLIDES[i].art === 'zina' ? <img src={`${IMG}zina-face.webp`} alt="" /> : <span>{SLIDES[i].art}</span>}
+            {SLIDES[i].art === 'zina' ? <img src={`${IMG}zina-front-face.webp`} alt="" /> : <span>{SLIDES[i].art}</span>}
           </div>
           <h1>{L(SLIDES[i].title)}</h1>
           <p>{L(SLIDES[i].text)}</p>
         </div>
       ) : (
         <div className="wt-onb-slide wt-onb-setup" key="setup">
-          <div className="wt-onb-art small"><img src={`${IMG}zina-face.webp`} alt="" /></div>
+          <div className="wt-onb-art small"><img src={`${IMG}zina-front-face.webp`} alt="" /></div>
           <h1>{L(r('Почти готово!', 'Майже готово!'))}</h1>
           <div className="wt-onb-label">{L(r('Язык приложения', 'Мова застосунку'))}</div>
           <div className="wt-onb-choices">
