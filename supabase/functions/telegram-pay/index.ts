@@ -116,6 +116,7 @@ async function testersChat(m: TgMessage) {
     return;
   }
   if (!/^\/testers(@\w+)?$/.test(m.text?.trim() ?? "")) return;
+  console.log("TESTERS_CMD", { from: m.from?.id === OWNER_TG ? "owner" : "other", type: m.chat.type });
   if (m.from?.id !== OWNER_TG || !["group", "supergroup"].includes(m.chat.type)) return;
   const { error } = await admin.from("bot_settings")
     .upsert({ key: "testers_chat", value: String(m.chat.id), updated_at: new Date().toISOString() });
