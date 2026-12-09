@@ -6,7 +6,6 @@ import { usePlayer, useProgress, type Mode as ProgressMode, type Player } from '
 import { haptic } from '../lib/telegram';
 import { cap } from '../lib/format';
 import { chapterStart } from '../story/progress';
-import { toast } from '../lib/toast';
 
 export interface GameMode {
   id: string; path: string; /** Story chapter that opens it: one new game per chapter. */ ch: number; icon: string; key: string; title: string; desc: string;
@@ -47,12 +46,11 @@ export function ModeGate({ id, children }: { id: string; children: React.ReactNo
 
 export function useStartMode() {
   const navigate = useNavigate();
-  const { t } = useI18n();
+  // No toast here: the lessons banner says what a lesson pays, the reward popup shows it at the end.
   return (m: GameMode) => {
     haptic.tap();
     localStorage.setItem(LAST_KEY, m.id);
     navigate(m.path);
-    toast(t('mode_start_hint', 'Играй и учись: за каждый урок 🔑 ключ, ⏳ TIME и 💪 сила'));
   };
 }
 

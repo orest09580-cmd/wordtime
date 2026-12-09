@@ -216,4 +216,56 @@ returns jsonb language sql stable set search_path to '' as $$
   )
 $$;
 
+
+-- WordPass: more boosts instead of power past 100% (it is capped now) and some of the TIME.
+-- Claimed levels stay claimed; only rewards of levels not taken yet change.
+create or replace function wt_private.wp_reward(p_level integer, p_track text)
+returns table(kind text, amount integer) language plpgsql immutable set search_path to '' as $$
+declare
+  t text[][] := array[
+    ['coins','50','case_normal','1'],
+    ['case_normal','1','coins','100'],
+    ['boost_min','30','case_stylish','1'],
+    ['power','25','shield_days','3'],
+    ['case_stylish','1','coins','200'],
+    ['keys_boost_min','30','case_normal','2'],
+    ['case_normal','1','boost_min','120'],
+    ['power','40','case_stylish','2'],
+    ['coins','100','keys_boost_min','60'],
+    ['case_stylish','1','shield_days','3'],
+    ['coins','100','case_normal','3'],
+    ['shield_days','1','case_stylish','2'],
+    ['power','50','coins','300'],
+    ['case_normal','2','boost_min','180'],
+    ['case_premium','1','case_premium','1'],
+    ['keys_boost_min','60','case_stylish','2'],
+    ['case_normal','1','coins','400'],
+    ['power','75','case_premium','1'],
+    ['coins','150','keys_boost_min','120'],
+    ['boost_min','60','shield_days','7'],
+    ['case_stylish','1','coins','500'],
+    ['coins','200','case_premium','1'],
+    ['case_normal','2','boost_min','240'],
+    ['power','100','case_premium','2'],
+    ['shield_days','3','coins','600'],
+    ['coins','250','case_premium','2'],
+    ['case_normal','3','keys_boost_min','180'],
+    ['power','100','boost_min','360'],
+    ['case_stylish','2','case_premium','2'],
+    ['case_premium','2','shield_days','14']];
+  l int := least(greatest(p_level, 1), 30);
+begin
+  if p_track = 'vip' then return query select t[l][3], t[l][4]::int;
+  else return query select t[l][1], t[l][2]::int; end if;
+end $$;
+
+
+-- Labels for the new rewards.
+insert into public.ui_strings (key, lang, text) values
+  ('r_keys_boost_min', 'ru', 'Ключи x2 {n} мин'), ('r_keys_boost_min', 'uk', 'Ключі x2 {n} хв'),
+  ('r_keys_boost_h', 'ru', 'Ключи x2 {n} ч'), ('r_keys_boost_h', 'uk', 'Ключі x2 {n} год'),
+  ('r_boost_h', 'ru', 'x2 сила {n} ч'), ('r_boost_h', 'uk', 'x2 сила {n} год'),
+  ('r_shield_days', 'ru', 'Щит огонька {n} дн.'), ('r_shield_days', 'uk', 'Щит вогника {n} дн.')
+on conflict (key, lang) do update set text = excluded.text;
+
 commit;

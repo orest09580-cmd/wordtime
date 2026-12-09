@@ -170,26 +170,25 @@ export function useAction() {
       setBusy(true);
       try {
         const res = await rpc<R>(fn, args);
+        // A finished lesson gives the story a key (two with «Ключи x2») and +10% power, never past 100%.
+        let keys = 0, power = 0;
+        if (fn.startsWith('finish_')) {
+          const p = qc.getQueryData<Player>(['player']);
+          keys = keysBoostOn(p) ? LESSON_KEYS * 2 : LESSON_KEYS;
+          power = story.lessonDone(LESSON_POWER, keys);
+        }
+        let coins = 0;
         if (res && typeof res === 'object' && 'player' in res && res.player) {
           const old = qc.getQueryData<Player>(['player']);
           const next = { ...(old ?? {}), ...res.player } as Player;
           qc.setQueryData(['player'], next);
-          if (old) {
-            // Quiet actions show their own feedback. Levels are hidden: story episodes mark progress instead.
-            const quiet = QUIET_FX.has(fn);
-            emitReward({ exp: 0, coins: quiet ? 0 : next.coins - old.coins });
-          }
+          // Quiet actions show their own feedback. Levels are hidden: story episodes mark progress instead.
+          if (old && !QUIET_FX.has(fn)) coins = next.coins - old.coins;
         }
+        // One popup in the middle of the screen with everything the action gave.
+        emitReward({ exp: 0, coins, keys, power });
         if (fn.startsWith('finish_') || fn === 'set_languages' || fn === 'import_local_progress') {
           qc.invalidateQueries({ queryKey: ['progress'] });
-        }
-        // Every finished lesson charges the story's power, also past 100%.
-        // It also counts toward the games the next episode asks for.
-        if (fn.startsWith('finish_')) {
-          const p = qc.getQueryData<Player>(['player']);
-          const k = keysBoostOn(p) ? LESSON_KEYS * 2 : LESSON_KEYS;
-          story.lessonDone(LESSON_POWER, k);
-          toast(t('story_key_gain', '+{k} 🔑 и +{n}% силы для истории', { n: LESSON_POWER, k }));
         }
         return res;
       } catch (e) {

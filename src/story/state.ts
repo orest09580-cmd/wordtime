@@ -207,11 +207,12 @@ export const story = {
     set({ ...s, power, regenCarry: power >= s.tank ? 0 : s.regenCarry });
   },
 
-  /** A finished lesson: +10% power (up to 100%) and a key toward the next episode. */
-  lessonDone(power: number, keys = LESSON_KEYS) {
+  /** A finished lesson: +10% power (up to 100%, nothing when already full) and a key. Returns the power actually added. */
+  lessonDone(power: number, keys = LESSON_KEYS): number {
     const s = settled(state);
     const p = Math.max(s.power, Math.min(s.tank, s.power + power));
     set({ ...s, power: p, keys: s.keys + keys, regenCarry: p >= s.tank ? 0 : s.regenCarry });
+    return p - s.power;
   },
 
   /** Shop: power refills twice as fast for a while. */
