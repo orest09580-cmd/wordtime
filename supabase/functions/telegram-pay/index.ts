@@ -103,6 +103,31 @@ async function grant(sp: { invoice_payload: string; currency: string; total_amou
   await admin.from("user_progress").update({ coins: (user?.coins || 0) + pack.coins }).eq("username", username);
 }
 
+// Testers' chat for update news (see the tester-news function). The developer adds the bot to the group and sends
+// /testers there: the bot remembers the chat. If Telegram upgrades the group to a supergroup, the new id is kept.
+const OWNER_TG = 603628462;
+interface TgMessage {
+  text?: string; from?: { id: number }; chat: { id: number; type: string }; migrate_to_chat_id?: number;
+}
+async function testersChat(m: TgMessage) {
+  if (m.migrate_to_chat_id) {
+    await admin.from("bot_settings").update({ value: String(m.migrate_to_chat_id), updated_at: new Date().toISOString() })
+      .eq("key", "testers_chat").eq("value", String(m.chat.id));
+    return;
+  }
+  if (!/^\/testers(@\w+)?$/.test(m.text?.trim() ?? "")) return;
+  console.log("TESTERS_CMD", { from: m.from?.id === OWNER_TG ? "owner" : "other", type: m.chat.type });
+  if (m.from?.id !== OWNER_TG || !["group", "supergroup"].includes(m.chat.type)) return;
+  const { error } = await admin.from("bot_settings")
+    .upsert({ key: "testers_chat", value: String(m.chat.id), updated_at: new Date().toISOString() });
+  await tg("sendMessage", {
+    chat_id: m.chat.id,
+    text: error
+      ? "⚠️ Не получилось подключить чат. Попробуй ещё раз позже."
+      : "✅ Чат тестеров подключён! Сюда будут приходить новости о каждом обновлении WordTime.",
+  });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
@@ -132,6 +157,7 @@ Deno.serve(async (req) => {
     }
 
     if (body.message?.successful_payment) await grant(body.message.successful_payment);
+    if (body.message) await testersChat(body.message);
     return new Response("OK");
   } catch (e) {
     console.error("telegram-pay:", (e as Error).message);
