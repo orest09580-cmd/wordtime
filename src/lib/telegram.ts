@@ -44,6 +44,7 @@ export function initTelegram() {
 
 /** Vibration plus a quiet sound (see sfx.ts; each can be switched off in Settings). */
 export const haptic = {
+  /** Taps on cards, tabs and links: no sound, no vibration (action buttons vibrate by themselves, see sfx.ts). */
   tap: () => feedback('tap'),
   success: () => feedback('success'),
   error: () => feedback('error'),
