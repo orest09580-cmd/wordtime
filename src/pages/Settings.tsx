@@ -9,7 +9,6 @@ import { supabase } from '../lib/supabase';
 import { BOT_APP_URL, haptic, tg } from '../lib/telegram';
 import { toast } from '../lib/toast';
 import { askWriteAccess } from '../lib/notify';
-import { getSpeakLog, getTtsMode, onSpeakLog, setTtsMode, speak, TTS_MODES, type TtsMode } from '../lib/tts';
 
 const INTERFACE_LANGS = ['ru', 'uk'];
 // Old login/password accounts are no longer carried over (full reset on 2026-12-08).
@@ -20,32 +19,6 @@ const THEMES: { id: ThemeChoice; icon: string; key: string; fb: string }[] = [
   { id: 'dark', icon: '🌙', key: 'theme_dark', fb: 'Тёмная' },
   { id: 'auto', icon: '📱', key: 'theme_auto', fb: 'Авто' },
 ];
-
-const TTS_LABELS: Record<TtsMode, [string, string]> = {
-  plain: ['1 · Обычный', '1 · Звичайний'],
-  session: ['2 · Как музыка', '2 · Як музика'],
-  clip: ['3 · Тишина при входе', '3 · Тиша при вході'],
-  both: ['4 · Оба (2 + 3)', '4 · Обидва (2 + 3)'],
-};
-
-/** A short audible beep as a sound file: tells whether plain media sound works at all. */
-function beepUrl() {
-  const rate = 8000, n = rate / 2, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
-  const str = (o: number, t: string) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
-  str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true);
-  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate, true);
-  v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, 'data'); v.setUint32(40, n, true);
-  for (let i = 0; i < n; i++) b[44 + i] = 128 + Math.round(90 * Math.sin((2 * Math.PI * 660 * i) / rate));
-  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
-}
-
-function soundInfo() {
-  const ss = 'speechSynthesis' in window;
-  const voices = ss ? speechSynthesis.getVoices() : [];
-  const en = voices.filter((x) => x.lang.startsWith('en')).length;
-  const ios = /OS (\d+[_.]\d+)/.exec(navigator.userAgent)?.[1]?.replace('_', '.') ?? '?';
-  return `speech: ${ss ? 'yes' : 'NO'} · voices: ${voices.length} (en ${en}) · iOS ${ios} · session: ${'audioSession' in navigator ? 'yes' : 'no'}`;
-}
 
 type BtnState = { text: string; kind: 'ok' | 'err' } | null;
 
@@ -76,25 +49,6 @@ export default function Settings() {
   const copyBtn = useFlash();
   const promoBtn = useFlash();
   const nameBtn = useFlash();
-  const [ttsMode, setMode] = useState<TtsMode>(getTtsMode);
-  const [, redraw] = useState(0);
-  const [beepRes, setBeepRes] = useState('');
-  useEffect(() => onSpeakLog(() => redraw((x) => x + 1)), []);
-  const log = getSpeakLog();
-
-  function testBeep() {
-    haptic.tap();
-    const a = new Audio(beepUrl());
-    a.setAttribute('playsinline', '');
-    a.play().then(() => setBeepRes('beep: ok')).catch((e: Error) => setBeepRes('beep: ' + e.name));
-  }
-
-  function testSound(m: TtsMode, n: number) {
-    haptic.tap();
-    setTtsMode(m);
-    setMode(m);
-    void speak(`Hello! This is sound test number ${n}.`, 'en-GB');
-  }
 
   useEffect(() => { if (p) setName(p.username); }, [p?.username]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -233,26 +187,6 @@ export default function Settings() {
               </span>
               <input type="checkbox" className="wt-switch" checked={p?.notify_enabled !== false && !p?.bot_blocked} disabled={busy} onChange={(e) => toggleNotify(e.target.checked)} />
             </label>
-          </div>
-
-          <div className="settings-group">
-            <span className="group-label">{lang === 'uk' ? 'Перевірка звуку' : 'Проверка звука'}</span>
-            <small className="sound-test-hint">
-              {lang === 'uk'
-                ? 'Натисни кожну кнопку й послухай. Залиш вибраною ту, де звук гучний і з основного динаміка.'
-                : 'Нажми каждую кнопку и послушай. Оставь выбранной ту, где звук громкий и из основного динамика.'}
-            </small>
-            <div className="sound-test">
-              {TTS_MODES.map((m, i) => (
-                <button key={m} className={ttsMode === m ? 'active' : ''} onClick={() => testSound(m, i + 1)}>
-                  {TTS_LABELS[m][lang === 'uk' ? 1 : 0]}
-                </button>
-              ))}
-              <button onClick={testBeep}>🔔 Сигнал</button>
-            </div>
-            <pre className="sound-diag">
-              {[soundInfo(), log ? `last: ${log.events.join(' → ')}` : 'last: —', beepRes].filter(Boolean).join('\n')}
-            </pre>
           </div>
 
           <div className="settings-group">

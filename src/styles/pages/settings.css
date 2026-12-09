@@ -36,15 +36,3 @@
 .pg-settings .notify-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .pg-settings .notify-text b { font-size: 16px; font-weight: 900; }
 .pg-settings .notify-text small { font-size: 13px; font-weight: 700; color: var(--muted); }
-.pg-settings .sound-test-hint { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin: -2px 0 10px; }
-.pg-settings .sound-test { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pg-settings .sound-test button {
-  min-height: 48px; padding: 6px 10px; border-radius: var(--r); background: var(--card); border: 2px solid var(--line);
-  box-shadow: 0 3px 0 var(--line); font-weight: 900; font-size: 14px; color: var(--text);
-}
-.pg-settings .sound-test button:active { transform: translateY(3px); box-shadow: none; }
-.pg-settings .sound-test button.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); box-shadow: 0 3px 0 var(--primary); }
-.pg-settings .sound-diag {
-  margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 2px dashed var(--line);
-  font: 700 12px/1.5 ui-monospace, Menlo, monospace; color: var(--muted); white-space: pre-wrap; word-break: break-word;
-}
