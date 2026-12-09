@@ -7,7 +7,6 @@ import { T, useI18n } from '../lib/i18n';
 import { supabase, rpc } from '../lib/supabase';
 import { usePlayer, wpClaimable, wpLevelInfo } from '../lib/game';
 import { fmt } from '../lib/format';
-import { ModeGrid } from './Mode';
 import { askWriteAccess } from '../lib/notify';
 import { haptic, tg } from '../lib/telegram';
 import { StoryCard } from '../story/StoryCard';
@@ -41,12 +40,21 @@ function useTimeAgo() {
   };
 }
 
-/** Streak as shown today: it is already lost if the last game was before yesterday. */
-export function liveStreak(streak: number, last: string | null) {
+/** Streak as shown today: it is already lost if the last game was before yesterday, unless a shield covers the gap. */
+export function liveStreak(streak: number, last: string | null, shield?: string | null) {
   if (!last || !streak) return 0;
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const lp = new Date(last); lp.setHours(0, 0, 0, 0);
-  return (today.getTime() - lp.getTime()) / 86_400_000 > 1 ? 0 : streak;
+  if ((today.getTime() - lp.getTime()) / 86_400_000 <= 1) return streak;
+  return shieldLeft(shield) >= -1 ? streak : 0;
+}
+
+/** Days the streak shield covers after today (0 = only today, -1 = ended yesterday); null when there is none. */
+export function shieldLeft(shield?: string | null) {
+  if (!shield) return -99;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const end = new Date(`${shield}T00:00:00`);
+  return Math.round((end.getTime() - today.getTime()) / 86_400_000);
 }
 
 export default function Home() {
@@ -93,7 +101,8 @@ export default function Home() {
     return () => { void supabase.removeChannel(ch); };
   }, [qc]);
 
-  const streak = me ? liveStreak(me.streak, me.last_played_date) : 0;
+  const streak = me ? liveStreak(me.streak, me.last_played_date, me.streak_shield_until) : 0;
+  const shielded = shieldLeft(me?.streak_shield_until) >= 0;
   const target = languages.find((l) => l.code === me?.target_lang);
 
 
@@ -105,7 +114,7 @@ export default function Home() {
             <span className="flag">{target?.flag ?? '🌍'}</span>
           </button>
           <div className="wt-header-right">
-            <div className="wt-pill" title="streak"><span className="ico">🔥</span>{streak}</div>
+            <div className={`wt-pill${shielded ? ' shielded' : ''}`} title="streak" onClick={() => navigate('/shop')}><span className="ico">🔥</span>{streak}{shielded && <span className="ico">🛡️</span>}</div>
             <div className="wt-pill" onClick={() => navigate('/topup')}><span className="ico">⏳</span>{fmt(me?.coins ?? 0)}</div>
           </div>
         </div>
@@ -117,12 +126,6 @@ export default function Home() {
           <button onClick={() => { haptic.tap(); navigate('/quests'); }}><span>🎯</span>{t('home_quests', 'Задания')}</button>
           <button onClick={() => { haptic.tap(); navigate('/cases'); }}><span>📦</span>{t('home_parcels', 'Посылки')}</button>
         </div>
-
-        <h2 className="wt-section-title">
-          {t('home_games', 'Игры')}
-          <small onClick={() => navigate('/play')} role="button">{t('see_all', 'Все')} ›</small>
-        </h2>
-        <ModeGrid />
 
         <div className="wt-card tap home-wp" onClick={() => navigate('/wordpass')}>
           <div className="home-wp-ico">❄️</div>

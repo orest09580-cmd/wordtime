@@ -49,3 +49,115 @@
 }
 .pg-shop .shop-link:active { transform: translateY(3px); box-shadow: none; }
 .pg-shop .shop-link-ico { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; background: var(--cs); border: 3px solid var(--c); }
+
+/* ---------- Shop 2.0 ---------- */
+.pg-shop .sx-wallet {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 24px; color: #fff;
+  background: linear-gradient(135deg, #2B2165 0%, var(--primary) 55%, var(--pink) 130%); box-shadow: 0 4px 0 var(--primary-d), var(--shadow-lg);
+}
+.pg-shop .sx-wallet::before, .pg-shop .sx-wallet::after {
+  content: ''; position: absolute; border-radius: 50%; pointer-events: none; background: rgba(255,255,255,.1);
+}
+.pg-shop .sx-wallet::before { width: 200px; height: 200px; right: -70px; top: -90px; }
+.pg-shop .sx-wallet::after { width: 120px; height: 120px; left: -40px; bottom: -70px; }
+.pg-shop .sx-wallet-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pg-shop .sx-wallet small { display: block; font-size: 12px; font-weight: 800; opacity: .8; text-transform: uppercase; letter-spacing: .6px; }
+.pg-shop .sx-wallet-top b { display: block; font-size: 30px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pg-shop .sx-wallet-btn {
+  border: 0; padding: 11px 16px; border-radius: var(--pill); background: #fff; color: var(--primary-text);
+  font-size: 14px; font-weight: 900; box-shadow: 0 3px 0 rgba(0,0,0,.18); white-space: nowrap;
+}
+.pg-shop .sx-wallet-btn:active { transform: translateY(3px); box-shadow: none; }
+.pg-shop .sx-links { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pg-shop .sx-link {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 6px; border: 0; border-radius: 14px;
+  background: rgba(255,255,255,.16); color: #fff; font-size: 13px; font-weight: 800;
+}
+.pg-shop .sx-link:active { background: rgba(255,255,255,.28); }
+.pg-shop .sx-link .wt-count { position: absolute; top: -6px; right: -4px; }
+
+.pg-shop .sx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pg-shop .sx-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pg-shop .sx-list { display: flex; flex-direction: column; gap: 10px; }
+
+.pg-shop .sx-item {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; text-align: left; color: var(--text);
+  border-radius: 20px; background: radial-gradient(130% 120% at 0% 0%, var(--cs), var(--card) 62%);
+  border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); transition: transform .08s, box-shadow .08s;
+}
+.pg-shop .sx-item:active { transform: translateY(4px); box-shadow: none; }
+.pg-shop .sx-item-ico {
+  width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 26px;
+  background: linear-gradient(150deg, var(--c), var(--cd)); box-shadow: 0 3px 0 var(--cd), inset 0 2px 0 rgba(255,255,255,.25);
+}
+.pg-shop .sx-item-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.pg-shop .sx-item-text b { font-size: 15px; font-weight: 900; line-height: 1.2; }
+.pg-shop .sx-item-text small { font-size: 12px; font-weight: 700; color: var(--muted); line-height: 1.3; }
+.pg-shop .sx-live { font-style: normal; font-size: 12px; font-weight: 900; color: var(--green-text); margin-top: 2px; }
+.pg-shop .sx-price { margin-top: auto;
+  align-self: stretch; text-align: center; padding: 8px 10px; border-radius: var(--pill);
+  background: var(--c); color: #fff; font-size: 14px; font-weight: 900; box-shadow: 0 3px 0 var(--cd); font-variant-numeric: tabular-nums;
+}
+.pg-shop .sx-price.short { background: var(--fill); color: var(--muted); box-shadow: none; }
+.pg-shop .sx-item.owned { background: var(--bg-2); box-shadow: none; }
+.pg-shop .sx-item.owned .sx-price { background: var(--green-soft); color: var(--green-text); box-shadow: none; }
+.pg-shop .sx-tag {
+  position: absolute; top: 10px; right: 10px; padding: 3px 8px; border-radius: var(--pill);
+  background: var(--c); color: #fff; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .4px;
+}
+.pg-shop .sx-row3 .sx-item { align-items: center; text-align: center; padding: 12px 8px; }
+.pg-shop .sx-row3 .sx-item-text b { font-size: 13px; }
+.pg-shop .sx-row3 .sx-item-text small { font-size: 11px; }
+.pg-shop .sx-row3 .sx-price { font-size: 13px; padding: 7px 4px; }
+.pg-shop .sx-row3 .sx-tag { top: -8px; right: 50%; transform: translateX(50%); }
+.pg-shop .sx-item.wide { flex-direction: row; align-items: center; gap: 12px; }
+.pg-shop .sx-item.wide .sx-price { align-self: center; flex-shrink: 0; padding: 9px 14px; }
+.pg-shop .sx-item.wide .sx-tag { position: static; }
+
+/* The streak block: current fire plus the two shields. */
+.pg-shop .sx-streak {
+  display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 22px;
+  background: linear-gradient(160deg, var(--orange-soft), var(--card) 70%); border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line);
+}
+.pg-shop .sx-streak-top { display: flex; align-items: center; gap: 12px; }
+.pg-shop .sx-flame {
+  position: relative; width: 58px; height: 58px; flex-shrink: 0; border-radius: 18px; display: grid; place-items: center; font-size: 30px;
+  background: linear-gradient(150deg, var(--orange), var(--red)); box-shadow: 0 3px 0 var(--red-d);
+}
+.pg-shop .sx-flame b {
+  position: absolute; right: -6px; bottom: -6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: var(--pill);
+  background: var(--card); color: var(--orange-text); font-size: 13px; font-weight: 900; display: grid; place-items: center; border: 2px solid var(--orange);
+}
+.pg-shop .sx-streak-text b { display: block; font-size: 16px; font-weight: 900; }
+.pg-shop .sx-streak-text small { display: block; font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.35; }
+.pg-shop .sx-streak-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pg-shop .sx-streak-opts .sx-item { box-shadow: 0 3px 0 var(--line); }
+
+/* Bottom sheet that confirms a purchase. */
+.pg-shop .sx-sheet-bg {
+  position: fixed; inset: 0; z-index: 2500; background: var(--overlay); display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.pg-shop .sx-sheet-bg.show { opacity: 1; pointer-events: auto; }
+.pg-shop .sx-sheet {
+  width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+  padding: 10px 20px calc(20px + var(--safe-b)); border-radius: 28px 28px 0 0; background: var(--card);
+  transform: translateY(100%); transition: transform .28s cubic-bezier(.2,.9,.3,1);
+}
+.pg-shop .sx-sheet-bg.show .sx-sheet { transform: none; }
+.pg-shop .sx-sheet-grip { width: 44px; height: 5px; border-radius: var(--pill); background: var(--line-strong); margin-bottom: 8px; }
+.pg-shop .sx-sheet-ico {
+  width: 84px; height: 84px; border-radius: 26px; display: grid; place-items: center; font-size: 46px;
+  background: linear-gradient(150deg, var(--c), var(--cd)); box-shadow: 0 5px 0 var(--cd), inset 0 2px 0 rgba(255,255,255,.25);
+}
+.pg-shop .sx-sheet-name { font-size: 21px; font-weight: 900; margin-top: 6px; }
+.pg-shop .sx-sheet-desc { font-size: 14px; font-weight: 700; color: var(--muted); }
+.pg-shop .sx-sheet-note { font-size: 13px; font-weight: 800; color: var(--orange-text); }
+.pg-shop .sx-sheet-btn {
+  width: 100%; margin-top: 8px; border: 0; padding: 16px; border-radius: var(--pill);
+  background: var(--c); color: #fff; font-size: 16px; font-weight: 900; box-shadow: 0 4px 0 var(--cd);
+}
+.pg-shop .sx-sheet-btn.alt { background: var(--blue); box-shadow: 0 4px 0 var(--blue-d); }
+.pg-shop .sx-sheet-btn:disabled { background: var(--fill); color: var(--muted); box-shadow: none; }
+.pg-shop .sx-sheet-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: none; }
+.pg-shop .sx-sheet-cancel { border: 0; background: none; padding: 10px; font-size: 14px; font-weight: 800; color: var(--muted); }

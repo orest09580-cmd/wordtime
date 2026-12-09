@@ -208,10 +208,10 @@ export const story = {
   },
 
   /** A finished lesson: +10% power (up to 100%) and a key toward the next episode. */
-  lessonDone(power: number) {
+  lessonDone(power: number, keys = LESSON_KEYS) {
     const s = settled(state);
     const p = Math.max(s.power, Math.min(s.tank, s.power + power));
-    set({ ...s, power: p, keys: s.keys + LESSON_KEYS, regenCarry: p >= s.tank ? 0 : s.regenCarry });
+    set({ ...s, power: p, keys: s.keys + keys, regenCarry: p >= s.tank ? 0 : s.regenCarry });
   },
 
   /** Shop: power refills twice as fast for a while. */

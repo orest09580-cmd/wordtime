@@ -33,6 +33,10 @@ export interface Player {
   wp_claimed_vip: number[];
   streak: number;
   streak_freeze: number;
+  /** The streak survives missed days up to this date (shop: «Щит огонька»). */
+  streak_shield_until?: string | null;
+  /** Lessons give two keys until then (shop: «Ключи x2»). */
+  keys_boost_until?: string | null;
   last_played_date: string | null;
   boost_exp_until: string | null;
   boost_sparks_until: string | null;
@@ -181,7 +185,12 @@ export function useAction() {
         }
         // Every finished lesson charges the story's power, also past 100%.
         // It also counts toward the games the next episode asks for.
-        if (fn.startsWith('finish_')) { story.lessonDone(LESSON_POWER); toast(t('story_key_gain', '+{k} 🔑 и +{n}% силы для истории', { n: LESSON_POWER, k: LESSON_KEYS })); }
+        if (fn.startsWith('finish_')) {
+          const p = qc.getQueryData<Player>(['player']);
+          const k = keysBoostOn(p) ? LESSON_KEYS * 2 : LESSON_KEYS;
+          story.lessonDone(LESSON_POWER, k);
+          toast(t('story_key_gain', '+{k} 🔑 и +{n}% силы для истории', { n: LESSON_POWER, k }));
+        }
         return res;
       } catch (e) {
         const code = e instanceof GameError ? e.code : 'SERVER';
@@ -233,3 +242,6 @@ export function useModeProgress(mode: Mode) {
   const row = q.data?.find((p) => p.mode === mode);
   return { level: row?.level ?? 1, best: row?.best ?? 0, ready: q.isSuccess };
 }
+
+/** «Ключи x2» from the shop is running. */
+export const keysBoostOn = (p?: Pick<Player, 'keys_boost_until'> | null) => !!p?.keys_boost_until && Date.parse(p.keys_boost_until) > Date.now();

@@ -8,18 +8,37 @@ import { usePlayer } from '../lib/game';
 import { supabase } from '../lib/supabase';
 import { haptic, tg } from '../lib/telegram';
 import { toast } from '../lib/toast';
+import { fmt } from '../lib/format';
 
 const starsIcon = `${import.meta.env.BASE_URL}img/stars.svg`;
-const Stars = ({ n }: { n: number }) => (
-  <div className="new-price"><img src={starsIcon} className="stars-icon" alt="" /> {n}</div>
-);
+const Star = () => <img src={starsIcon} className="tx-star" alt="" />;
+
+interface L { ru: string; uk: string }
+const r = (ru: string, uk: string): L => ({ ru, uk });
+
+/** Base rate: 40 TIME per Star (the smallest pack). Bigger packs give more per Star. */
+const BASE = 40;
+
+// Stars and TIME must match PACKS in supabase/functions/telegram-pay: the server is the source of truth.
+const PACKS: { id: string; stars: number; coins: number; icon: string; color: string; name: L; tag?: L; old?: number }[] = [
+  { id: 'pack_1', stars: 50, coins: 2000, icon: '⏳', color: 'blue', name: r('Горсть времени', 'Жменя часу') },
+  { id: 'pack_2', stars: 150, coins: 6300, icon: '💰', color: 'teal', name: r('Набор игрока', 'Набір гравця') },
+  { id: 'pack_3', stars: 199, coins: 11000, icon: '💎', color: 'primary', name: r('VIP пак', 'VIP пак'), tag: r('Хит', 'Хіт'), old: 250 },
+  { id: 'pack_4', stars: 399, coins: 24000, icon: '🏆', color: 'orange', name: r('Набор инвестора', 'Набір інвестора'), old: 500 },
+  { id: 'pack_5', stars: 999, coins: 65000, icon: '👑', color: 'pink', name: r('Властелин времени', 'Володар часу'), tag: r('Макс. выгода', 'Макс. вигода'), old: 1250 },
+];
+
+const bonus = (stars: number, coins: number) => Math.round((coins / (stars * BASE) - 1) * 100);
 
 export default function Topup() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const uk = lang === 'uk';
+  const tx = (l: L) => (uk ? l.uk : l.ru);
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data: p } = usePlayer();
   const [pending, setPending] = useState<string | null>(null);
+
 
   async function buy(packId: string) {
     if (pending) return;
@@ -51,116 +70,74 @@ export default function Topup() {
     }
   }
 
+
   return (
     <Page name="topup" back="/shop">
-      <div className="bg-pattern" />
-      <main id="topup-page" className="ready">
-        <div className="top-header"><BackLink to="/shop" k="tab_shop" fb="Магазин" /></div>
+      <main>
+        <div className="wt-header">
+          <BackLink to="/shop" k="tab_shop" fb="Магазин" />
+          <div className="wt-pill"><span className="ico">⏳</span>{fmt(p?.coins ?? 0)}</div>
+        </div>
 
-        <div className="header-title">
-          <div className="page-title">{t('topup_title', 'ПОПОЛНЕНИЕ')}</div>
-          <div className="page-desc">{t('topup_desc', 'Купи TIME для быстрого развития!')}</div>
+        <div className="tx-hero">
+          <div className="tx-hero-ico"><Star /></div>
+          <div>
+            <h1>{uk ? 'Поповнення' : 'Пополнение'}</h1>
+            <span>{uk ? 'TIME за Telegram Stars. Чим більший пак, тим вигідніше.' : 'TIME за Telegram Stars. Чем больше пак, тем выгоднее.'}</span>
+          </div>
         </div>
 
         {!p?.starter_bought && (
-          <div className="starter-section">
-            <div className="starter-pack" onClick={() => buy('starter')}>
-              <div className="profit-badge" style={{ background: 'var(--green)', color: '#fff' }}>{t('badge_very_profitable', 'ОЧЕНЬ ВЫГОДНО')}</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-                <div style={{ fontSize: 50 }}>🚀</div>
-                <div style={{ flex: 1 }}>
-                  <div className="pack-name" style={{ color: 'var(--green)', fontSize: 18 }}>{t('topup_starter_title', 'СТАРТОВЫЙ НАБОР')}</div>
-                  <div className="pack-desc" style={{ color: 'var(--muted)' }}>{t('topup_starter_desc', '8000 ⏳ + 2 большие посылки + x2 сила на сутки. ТОЛЬКО 1 РАЗ!')}</div>
-                  <button className="stars-btn" style={{ marginTop: 15, background: 'var(--green)', color: '#fff', boxShadow: '0 4px 0 var(--green-d)' }}>
-                    <div className="price-row">
-                      <span className="old-price" style={{ color: 'rgba(255,255,255,0.7)' }}>299</span>
-                      {pending === 'starter' ? '...' : <Stars n={99} />}
-                    </div>
-                  </button>
-                </div>
+          <button className="tx-starter" onClick={() => buy('starter')}>
+            <span className="tx-starter-badge">{uk ? 'Тільки 1 раз' : 'Только 1 раз'} · −67%</span>
+            <div className="tx-starter-top">
+              <span className="tx-starter-ico">🚀</span>
+              <div>
+                <b>{uk ? 'Стартовий набір' : 'Стартовый набор'}</b>
+                <small>{uk ? 'Найвигідніша пропозиція в грі' : 'Самое выгодное предложение в игре'}</small>
               </div>
             </div>
-          </div>
+            <div className="tx-starter-items">
+              <span>⏳ 8 000</span>
+              <span>🧺 ×2</span>
+              <span>⚡ {uk ? 'x2 сила на добу' : 'x2 сила на сутки'}</span>
+            </div>
+            <div className="tx-starter-buy">
+              <s>299</s>
+              {pending === 'starter' ? '…' : <><Star /> 99</>}
+            </div>
+          </button>
         )}
 
-        <div className="packs-container">
-          <div className="pack-card" onClick={() => buy('pack_1')}>
-            <div className="pack-left">
-              <div className="pack-name">{t('pack_1_name', 'ГОРДОСТЬ ВРЕМЕНИ')}</div>
-              <div className="pack-desc">{t('pack_1_desc', 'Первый шаг к успеху')}</div>
-            </div>
-            <div className="pack-right">
-              <div className="pack-val">2 000 ⏳</div>
-              <button className="stars-btn">{pending === 'pack_1' ? '...' : <Stars n={50} />}</button>
-            </div>
-          </div>
-
-          <div className="pack-card" onClick={() => buy('pack_2')}>
-            <div className="profit-badge">{t('badge_profitable', 'ВЫГОДНО')}</div>
-            <div className="pack-left">
-              <div className="pack-name">{t('pack_2_name', 'НАБОР ИГРОКА')}</div>
-              <div className="pack-desc">{t('pack_2_desc', 'Хватит на посылки и силу')}</div>
-            </div>
-            <div className="pack-right">
-              <div className="pack-val">6 300 ⏳</div>
-              <span className="pack-bonus-val">+300 {t('bonus', 'БОНУС')}</span>
-              <button className="stars-btn">{pending === 'pack_2' ? '...' : <Stars n={150} />}</button>
-            </div>
-          </div>
-
-          <div className="pack-card premium" onClick={() => buy('pack_3')}>
-            <div className="profit-badge" style={{ background: 'var(--gold)' }}>{t('badge_discount', 'СКИДКА')}</div>
-            <div className="pack-left">
-              <div className="pack-name" style={{ color: 'var(--gold-light)' }}>{t('pack_3_name', 'VIP ПАК')}</div>
-              <div className="pack-desc">{t('pack_3_desc', 'Идеально для WordPass')}</div>
-            </div>
-            <div className="pack-right">
-              <div className="pack-val">11 000 ⏳</div>
-              <span className="pack-bonus-val">+1000 {t('bonus', 'БОНУС')}</span>
-              <button className="stars-btn" style={{ background: 'var(--orange)', color: '#fff', boxShadow: '0 4px 0 var(--orange-d)' }}>
-                <div className="price-row">
-                  <span className="old-price" style={{ color: 'rgba(255,255,255,0.7)' }}>250</span>
-                  {pending === 'pack_3' ? '...' : <Stars n={199} />}
-                </div>
+        <h2 className="wt-section-title">{uk ? 'Паки TIME' : 'Паки TIME'}</h2>
+        <div className="tx-packs">
+          {PACKS.map((pk, i) => {
+            const b = bonus(pk.stars, pk.coins);
+            return (
+              <button
+                key={pk.id}
+                className={`tx-pack${pk.tag ? ' hot' : ''}`}
+                style={{ '--c': `var(--${pk.color})`, '--cs': `var(--${pk.color}-soft)`, '--cd': `var(--${pk.color}-d)`, '--i': i } as React.CSSProperties}
+                onClick={() => buy(pk.id)}
+              >
+                {pk.tag && <span className="tx-pack-tag">{tx(pk.tag)}</span>}
+                <span className="tx-pack-ico">{pk.icon}</span>
+                <span className="tx-pack-text">
+                  <small>{tx(pk.name)}</small>
+                  <b>{fmt(pk.coins)} ⏳</b>
+                  {b > 0 && <em>+{b}% {uk ? 'вигоди' : 'выгоды'}</em>}
+                </span>
+                <span className="tx-pack-buy">
+                  {pk.old && <s>{pk.old}</s>}
+                  <span className="tx-pack-price">{pending === pk.id ? '…' : <><Star /> {pk.stars}</>}</span>
+                </span>
               </button>
-            </div>
-          </div>
+            );
+          })}
+        </div>
 
-          <div className="pack-card" onClick={() => buy('pack_4')}>
-            <div className="profit-badge">{t('badge_sale', 'АКЦИЯ')}</div>
-            <div className="pack-left">
-              <div className="pack-name">{t('pack_4_name', 'НАБОР ИНВЕСТОРА')}</div>
-              <div className="pack-desc">{t('pack_4_desc', 'Для бака 200% и роли')}</div>
-            </div>
-            <div className="pack-right">
-              <div className="pack-val">24 000 ⏳</div>
-              <span className="pack-bonus-val">+4000 {t('bonus', 'БОНУС')}</span>
-              <button className="stars-btn">
-                <div className="price-row">
-                  <span className="old-price">500</span>
-                  {pending === 'pack_4' ? '...' : <Stars n={399} />}
-                </div>
-              </button>
-            </div>
-          </div>
-
-          <div className="pack-card whale" onClick={() => buy('pack_5')}>
-            <div className="profit-badge" style={{ background: 'var(--blue-light)' }}>{t('badge_max_profit', 'МАКС. ВЫГОДА')}</div>
-            <div className="pack-left">
-              <div className="pack-name" style={{ color: 'var(--blue-light)' }}>{t('pack_5_name', 'ВЛАСТЕЛИН ВРЕМЕНИ')}</div>
-              <div className="pack-desc">{t('pack_5_desc', 'Хватит на все')}</div>
-            </div>
-            <div className="pack-right">
-              <div className="pack-val">65 000 ⏳</div>
-              <span className="pack-bonus-val">+15000 {t('bonus', 'БОНУС')}</span>
-              <button className="stars-btn" style={{ background: 'linear-gradient(45deg, var(--blue-stars), var(--blue-light))' }}>
-                <div className="price-row">
-                  <span className="old-price">1250</span>
-                  {pending === 'pack_5' ? '...' : <Stars n={999} />}
-                </div>
-              </button>
-            </div>
-          </div>
+        <div className="tx-note">
+          {t('topup_note', uk ? 'Оплата через Telegram Stars. TIME зараховується за кілька секунд після оплати.' : 'Оплата через Telegram Stars. TIME зачисляется через несколько секунд после оплаты.')}
         </div>
       </main>
     </Page>
