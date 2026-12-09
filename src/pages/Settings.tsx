@@ -4,7 +4,7 @@ import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
 import { useTheme, type ThemeChoice } from '../lib/theme';
 import { feedbackPrefs } from '../lib/sfx';
-import { chooseVoice, chosenVoice, loadVoices, speak, voicesFor } from '../lib/tts';
+import { chooseVoice, chosenVoice, loadVoices, speakLive, voicesFor } from '../lib/tts';
 import { useI18n } from '../lib/i18n';
 import { useAction, usePlayer } from '../lib/game';
 import { supabase } from '../lib/supabase';
@@ -215,17 +215,17 @@ export default function Settings() {
 
           {voices.length > 0 && (
             <div className="settings-group">
-              <span className="group-label">{t('settings_voice_label', 'Голос английской озвучки')}</span>
+              <span className="group-label">{t('settings_voice_label', 'Голос телефона для слов')}</span>
               <div className="input-row">
                 <select className="styled-input" value={voice || voices[0].voiceURI}
-                  onChange={(e) => { setVoice(e.target.value); chooseVoice(e.target.value); speak('Hello! Nice to meet you.', 'en-GB'); }}>
+                  onChange={(e) => { setVoice(e.target.value); chooseVoice(e.target.value); speakLive('Good morning! How are you today?', 'en-GB'); }}>
                   {voices.map((v, i) => (
                     <option key={v.voiceURI} value={v.voiceURI}>{i === 0 ? '⭐ ' : ''}{v.name} ({v.lang.replace('_', '-')})</option>
                   ))}
                 </select>
-                <button className="save-btn" onClick={() => speak('Hello! Nice to meet you.', 'en-GB')}>▶</button>
+                <button className="save-btn" onClick={() => speakLive('Good morning! How are you today?', 'en-GB')}>▶</button>
               </div>
-              <div className="input-hint">{t('settings_voice_hint', 'Выбери самый живой голос. ⭐ — лучший на твоём телефоне.')}</div>
+              <div className="input-hint">{t('settings_voice_hint', 'В историях звучит наш записанный голос. Этот — для слов в мини-играх. ⭐ — лучший на твоём телефоне.')}</div>
             </div>
           )}
 

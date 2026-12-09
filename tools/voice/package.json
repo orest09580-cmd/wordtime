@@ -1,0 +1,7 @@
+{
+  "name": "wordtime-voice-tools",
+  "private": true,
+  "type": "module",
+  "description": "Records the story voice-over with Kokoro (free, runs locally). Not part of the game build.",
+  "dependencies": { "kokoro-js": "^1.2.1", "@breezystack/lamejs": "^1.2.7" }
+}

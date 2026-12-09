@@ -1,5 +1,7 @@
 // Pronunciation through the browser's speech synthesis, per language locale.
 import { toast } from './toast';
+import { RECORDED } from './voiceManifest';
+import { speakable, voiceKey } from './voiceKey';
 
 let voicesReady: Promise<SpeechSynthesisVoice[]> | null = null;
 
@@ -59,12 +61,24 @@ function voiceScore(v: SpeechSynthesisVoice, locale: string): number {
   return s;
 }
 
-/** English (or other) voices of this device, best first. */
+/*
+ * Novelty and robotic voices are never offered. On an iPhone with a Russian interface their names are translated
+ * («Колокольчики», «Пузырьки», «Орган», «Шутник»…), so names alone are not enough: Apple's novelty voices have ids
+ * `com.apple.speech.synthesis.voice.*` and the robotic Eddy/Flo/Grandpa family `com.apple.eloquence.*`.
+ */
+const JUNK_ID = /(speech\.synthesis\.voice\.|eloquence)/i;
+const JUNK_RU = /(колокол|пузыр|виолончел|орган|шутник|джуниор|кэти|прыг|вобл|новост|шёпот|шепот|супер|трин|зарвокс|ральф|фред|альберт|бах|дедуш|бабуш)/i;
+const isJunk = (v: SpeechSynthesisVoice) => ROBOTIC.test(v.name) || JUNK_RU.test(v.name) || JUNK_ID.test(v.voiceURI);
+
+/** English (or other) voices of this device, best first: only normal human voices, one per name, at most 8. */
 export function voicesFor(locale: string): SpeechSynthesisVoice[] {
   if (!('speechSynthesis' in window)) return [];
+  const seen = new Set<string>();
   return speechSynthesis.getVoices()
-    .filter((v) => voiceScore(v, locale) > -1000)
-    .sort((a, b) => voiceScore(b, locale) - voiceScore(a, locale));
+    .filter((v) => voiceScore(v, locale) > -1000 && !isJunk(v))
+    .sort((a, b) => voiceScore(b, locale) - voiceScore(a, locale))
+    .filter((v) => { const k = v.name.replace(/\s*\(.*\)$/, ''); if (seen.has(k)) return false; seen.add(k); return true; })
+    .slice(0, 8);
 }
 
 export function chosenVoice(): string | null { try { return localStorage.getItem(VOICE_KEY); } catch { return null; } }
@@ -79,16 +93,67 @@ function pickVoice(locale: string): SpeechSynthesisVoice | null {
   return (mine && list.find((v) => v.voiceURI === mine)) || list[0] || null;
 }
 
-/** Words in CAPITALS («HARD SHELL», «GOLD WATCH») were read letter by letter: read them as words. Codes with digits stay. */
-const speakable = (text: string) => text.replace(/[A-Z][A-Z']{2,}/g, (w) => w.toLowerCase());
+/*
+ * Recorded voice-over (Kokoro, tools/voice). English phrases that have a file in public/voice/ are played from it:
+ * the same lively voice on every phone, and a sound file also plays with the iPhone silent switch on.
+ * One shared <audio> element is unlocked by the first tap (iOS lets a page play later only through an element
+ * that has already played from a tap), so phrases that appear on their own in the chat still play.
+ */
+const recorded = new Set(RECORDED.split(' '));
+let player: HTMLAudioElement | null = null;
+
+function silentWav(): string {
+  const b = new DataView(new ArrayBuffer(44 + 800));
+  const w = (o: number, s: string) => { for (let i = 0; i < s.length; i++) b.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); b.setUint32(4, 36 + 800, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true);
+  b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 16000, true); b.setUint16(32, 2, true);
+  b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, 800, true);
+  let s = ''; new Uint8Array(b.buffer).forEach((c) => { s += String.fromCharCode(c); });
+  return `data:audio/wav;base64,${btoa(s)}`;
+}
+
+function getPlayer(): HTMLAudioElement {
+  if (!player) { player = new Audio(); player.preload = 'auto'; }
+  return player;
+}
+
+if (typeof document !== 'undefined') {
+  const unlock = () => {
+    const a = getPlayer();
+    if (!a.src) { a.src = silentWav(); void a.play().catch(() => { /* not allowed yet: next tap */ }); }
+    document.removeEventListener('pointerdown', unlock, true);
+  };
+  document.addEventListener('pointerdown', unlock, true);
+}
+
+/** Plays the recording of this phrase if there is one. */
+function playRecorded(text: string, locale: string): boolean {
+  if (!locale.startsWith('en')) return false;
+  const key = voiceKey(text);
+  if (!recorded.has(key)) return false;
+  if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+  const a = getPlayer();
+  a.pause();
+  a.src = `${import.meta.env.BASE_URL}voice/${key}.mp3`;
+  void a.play().catch(() => speakLive(text, locale));
+  return true;
+}
+
+/** Speaks an English phrase: the recording if there is one, otherwise the phone's own voice. */
+export function speak(text: string, locale: string, rate = 1) {
+  if (!text) return;
+  if (playRecorded(text, locale)) return;
+  speakLive(text, locale, rate);
+}
 
 /**
- * Speaks at once, straight from the tap: iOS drops a phrase started later. The voice is picked if the list is already
- * loaded, otherwise the system uses `lang`. cancel() runs only when something is playing (in Safari it can swallow
- * the next phrase). Speech runs near normal speed: slowed down, the voices sounded choppy.
+ * The phone's own voice. Speaks at once, straight from the tap: iOS drops a phrase started later. The voice is picked
+ * if the list is already loaded, otherwise the system uses `lang`. cancel() runs only when something is playing
+ * (in Safari it can swallow the next phrase). Speech runs near normal speed: slowed down, the voices sounded choppy.
  */
-export function speak(text: string, locale: string, rate = 1) {
+export function speakLive(text: string, locale: string, rate = 1) {
   if (!('speechSynthesis' in window) || !text) return;
+  player?.pause();
   muteHint();
   void loadVoices(); // warms the list for the next phrase
   if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
