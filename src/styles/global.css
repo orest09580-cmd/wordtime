@@ -234,6 +234,12 @@ img { max-width: 100%; }
 .wt-boot::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: var(--stripe); }
 .wt-boot-logo { font-size: 36px; font-weight: 900; letter-spacing: -0.5px; color: var(--text); }
 .wt-boot-logo b { color: var(--primary); font-weight: 900; }
+/* Closed beta screen */
+.wt-beta { gap: 16px; }
+.wt-beta-zina { width: 150px; height: 150px; border-radius: 50%; box-shadow: 0 0 0 6px var(--card), 0 16px 40px rgba(255,140,30,.35); }
+.wt-beta-tag { padding: 8px 16px; border-radius: var(--pill); background: var(--yellow); color: #3A2A00; font-weight: 900; font-size: 13px;
+  letter-spacing: .5px; box-shadow: 0 4px 0 var(--yellow-d); transform: rotate(-2deg); }
+.wt-beta .wt-boot-text { max-width: 300px; font-weight: 800; }
 .wt-boot-bar { width: 160px; height: 10px; border-radius: var(--pill); background: var(--fill); overflow: hidden; }
 .wt-boot-bar::after {
   content: ''; display: block; height: 100%; width: 40%; border-radius: inherit;
