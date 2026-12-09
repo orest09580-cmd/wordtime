@@ -363,3 +363,27 @@
 .pg-story .st-confetti { position: absolute; inset: 0; pointer-events: none; }
 .pg-story .st-confetti i { position: absolute; top: -20px; left: calc(var(--i) * 5.5%); width: 9px; height: 14px; border-radius: 3px; background: hsl(calc(var(--i) * 40), 90%, 60%); animation: st-fall 2.6s calc(var(--i) * .08s) ease-in both; }
 @keyframes st-fall { to { transform: translateY(520px) rotate(540deg); opacity: 0; } }
+
+/* Chapter 2+: places, lives, typed answers, listening */
+.pg-story .st-scene.bg-shop { background: linear-gradient(160deg, #FFB547, #F2734B 60%, #8E4BD9 140%); }
+.pg-story .st-scene.bg-library { background: linear-gradient(165deg, #A9784A, #6B4A33 60%, #3A2A22); }
+.pg-story .st-scene.bg-rain { background: linear-gradient(175deg, #7D93AE, #4D6280 60%, #2B3A52); }
+.pg-story .st-lives { letter-spacing: -1px; }
+.pg-story .st-lives.hit { animation: st-shake .35s; }
+.pg-story .st-write {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 18px; font-weight: 800; color: var(--text);
+  background: var(--card); border: 2px solid var(--line-strong); border-radius: 14px; padding: 12px 14px; outline: none;
+}
+.pg-story .st-write:focus { border-color: var(--primary); }
+.pg-story form.st-ask { display: flex; flex-direction: column; gap: 10px; }
+.pg-story .st-listen {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-bottom: 10px;
+  font: inherit; font-weight: 900; font-size: 15px; color: var(--primary-text); background: var(--primary-soft);
+  border: 2px solid var(--primary); border-radius: 14px; padding: 12px; cursor: pointer;
+}
+.pg-story .st-listen:active { transform: translateY(2px); }
+.pg-story .st-lost { text-align: center; }
+.pg-story .st-lost-hearts { font-size: 26px; letter-spacing: 4px; }
+.pg-story .st-lost-text { font-size: 14px; font-weight: 700; color: var(--muted); margin: 6px 0 14px; line-height: 1.4; }
+.pg-story .st-lives-hint { display: flex; gap: 10px; align-items: center; font-size: 13.5px; font-weight: 800; line-height: 1.35; padding: 12px 14px; }
+.pg-story .st-lives-hint b { font-size: 20px; }

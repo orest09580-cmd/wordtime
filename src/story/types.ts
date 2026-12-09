@@ -3,7 +3,8 @@ export interface L { ru: string; uk: string }
 
 export type Who =
   | 'zina' | 'me' | 'ash' | 'rusty' | 'albert' | 'stewardess' | 'captain' | 'clerk' | 'gary' | 'narrator' | 'speaker' | 'ai'
-  | 'jogger' | 'police' | 'inspector' | 'angela' | 'penny' | 'doris' | 'consul';
+  | 'jogger' | 'police' | 'inspector' | 'angela' | 'penny' | 'doris' | 'consul'
+  | 'master' | 'tourist' | 'customer' | 'journalist' | 'student';
 
 /** Changes to the hero's scales. Numbers are added; `flag` is remembered for later branches. */
 export interface Effects { money?: number; health?: number; food?: number; energy?: number; sus?: number; bank?: number; flag?: string }
@@ -12,17 +13,21 @@ export interface Word { en: string; tr: L }
 
 export type Step =
   /** A new place: the header changes. `bg` is a CSS gradient key from story.css. */
-  | { k: 'scene'; place: L; bg: 'airport' | 'plane' | 'street' | 'bench' | 'stall' | 'night' | 'police' | 'lighthouse' | 'roof' | 'class' | 'office' }
+  | { k: 'scene'; place: L; bg: 'airport' | 'plane' | 'street' | 'bench' | 'stall' | 'night' | 'police' | 'lighthouse' | 'roof' | 'class' | 'office' | 'shop' | 'library' | 'rain' }
   | { k: 'say'; who: Who; text: L; mood?: 'happy' | 'angry' | 'shock' }
   /** Someone speaks English: shown with a translation and a play button. */
   | { k: 'en'; who: Who; en: string; tr: L }
   /** Something written in English: a board, a ticket, an email. */
   | { k: 'sign'; title: L; en: string; tr: L }
   | { k: 'learn'; title: L; words: Word[] }
-  | { k: 'pick'; q: L; options: L[]; answer: number; hint: L }
+  /** `audio`: an English phrase played (not shown) before the options: a listening question. */
+  | { k: 'pick'; q: L; options: L[]; answer: number; hint: L; audio?: string; who?: Who }
   | { k: 'build'; q: L; answer: string[]; extra: string[]; hint: L }
+  /** Type it in English. Any of `answer` counts; case, spaces and punctuation do not matter. */
+  | { k: 'write'; q: L; answer: string[]; hint: L }
   | { k: 'name' }
-  | { k: 'choice'; q: L; options: { label: L; en?: boolean; fx?: Effects; then: Step[] }[] }
+  /** `miss`: a wrong answer: from chapter 2 on it costs one of the three lives (the story still goes on). */
+  | { k: 'choice'; q: L; options: { label: L; en?: boolean; fx?: Effects; miss?: boolean; then: Step[] }[] }
   | { k: 'fx'; fx: Effects; text: L }
   | { k: 'if'; flag: string; then: Step[]; else?: Step[] };
 

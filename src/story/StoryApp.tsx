@@ -126,6 +126,12 @@ const UI = {
   chapterComplete: r('Глава пройдена!', 'Розділ пройдено!'),
   nextChapter: r('Следующая глава', 'Наступний розділ'),
   toChapter: r('Вернуться к главе', 'Повернутися до розділу'),
+  writePh: r('Пиши по-английски', 'Пиши англійською'),
+  listen: r('Послушать', 'Послухати'),
+  lostTitle: r('Жизни кончились', 'Життя скінчилися'),
+  lostText: r('Три ошибки, эпизод не пройден. Всё, что в нём случилось, отменилось. Сила и ключи потрачены: попробуй ещё раз, когда наберёшь.', 'Три помилки, епізод не пройдено. Усе, що в ньому сталося, скасовано. Сила й ключі витрачені: спробуй ще раз, коли набереш.'),
+  lostAgain: r('К главе', 'До розділу'),
+  livesHint: r('С этой главы у тебя 3 жизни на эпизод: ошибся три раза — начинай заново', 'З цього розділу в тебе 3 життя на епізод: помилився тричі — починай знову'),
 };
 
 /* ── Zina everywhere ─────────────────────────────────────── */
@@ -193,6 +199,11 @@ const WHO: Record<Who, { name: L; c: string; emoji?: string }> = {
   penny: { name: r('Мисс Пенни', 'Міс Пенні'), c: 'primary', emoji: '👩🏻‍🏫' },
   doris: { name: r('Бабушка Дорис', 'Бабуся Доріс'), c: 'orange', emoji: '👵🏻' },
   consul: { name: r('Консул', 'Консул'), c: 'teal', emoji: '🧑🏻‍💼' },
+  master: { name: r('Мастер Раджеш', 'Майстер Раджеш'), c: 'yellow', emoji: '🧑🏾‍🔧' },
+  tourist: { name: r('Туристка', 'Туристка'), c: 'pink', emoji: '👩🏼‍🦰' },
+  customer: { name: r('Клиент', 'Клієнт'), c: 'blue', emoji: '🧑🏻' },
+  journalist: { name: r('Журналист Тарас', 'Журналіст Тарас'), c: 'orange', emoji: '🎙️' },
+  student: { name: r('Студентка Ли', 'Студентка Лі'), c: 'teal', emoji: '👩🏻‍🎓' },
   narrator: { name: r('', ''), c: 'primary' },
 };
 
@@ -400,6 +411,10 @@ function Hub() {
           </div>
         )}
 
+        {CH.n >= 2 && !chapterDone && (
+          <div className="wt-card st-lives-hint"><b>❤️</b><span>{tx(UI.livesHint)}</span></div>
+        )}
+
         {chapterDone && (
           <div className="wt-card st-chapter-next">
             <div className="st-kicker">{tx(UI.chapter, { n: NEXT_TEASER.n })} · {tx(UI.soon)}</div>
@@ -485,7 +500,13 @@ type Item =
   | { t: 'fx'; fx: Effects; text: L }
   | { t: 'answer'; text: L | string; en?: boolean; fx?: Effects };
 
-const isInteractive = (s: Step) => s.k === 'pick' || s.k === 'build' || s.k === 'choice' || s.k === 'name';
+const isInteractive = (s: Step) => s.k === 'pick' || s.k === 'build' || s.k === 'choice' || s.k === 'name' || s.k === 'write';
+
+/** Lives in an episode from chapter 2 on. */
+const LIVES = 3;
+
+/** Typed answers: case, apostrophes, punctuation and extra spaces do not matter. */
+const norm = (v: string) => v.toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 /** Moves through passive steps until one needs a tap or an answer. Scenes and branches pass through on their own. */
 function pump(queue: Step[], feed: Item[], flags: string[]): { queue: Step[]; feed: Item[] } {
@@ -587,17 +608,26 @@ function Player() {
   const [done, setDone] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const [start] = useState(() => ({ money: s.money, health: s.health, food: s.food, sus: s.sus, bank: s.bank }));
+  // From chapter 2 on an episode has three lives: three wrong answers and it is lost (and paid for again).
+  const hasLives = !!epCh && epCh.n >= 2;
+  const [snap] = useState(() => story.get());
+  const [lives, setLives] = useState(LIVES);
+  const [lost, setLost] = useState(false);
+  const [typed, setTyped] = useState('');
 
   const head = queue[0];
   const tiles = useMemo(() => (head?.k === 'build' ? shuffle([...head.answer, ...head.extra]) : []), [head]);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [feed.length, head, miss, done]);
+  // A listening question plays its phrase as soon as it shows up (the button replays it).
+  useEffect(() => { if (head?.k === 'pick' && head.audio) void speak(head.audio, 'en-GB', 0.85); }, [head]);
 
   if (!ep) return null;
 
   const advance = (extra: Item[] = [], rest: Step[] = queue.slice(1)) => {
     setMiss(null);
     setBuilt([]);
+    setTyped('');
     setRun(pump(rest, [...feed, ...extra], story.get().flags));
   };
 
@@ -612,10 +642,30 @@ function Player() {
     setRun(pump(queue, feed, story.get().flags));
   };
 
-  const wrong = (h: L) => { haptic.error(); setMiss(tx(UI.wrong, { h: tx(h) })); };
+  /** A wrong answer: one life less (from chapter 2). Returns true when that was the last one. */
+  const loseLife = () => {
+    if (!hasLives) return false;
+    const left = lives - 1;
+    setLives(left);
+    if (left > 0) return false;
+    story.restore(snap);
+    haptic.error();
+    setLost(true);
+    return true;
+  };
+  const wrong = (h: L) => { haptic.error(); if (loseLife()) return; setMiss(tx(UI.wrong, { h: tx(h) })); };
 
   let panel: ReactNode = null;
-  if (done) {
+  if (lost) {
+    panel = (
+      <div className="st-done st-lost">
+        <div className="st-lost-hearts">{'🖤'.repeat(LIVES)}</div>
+        <div className="st-done-title">{tx(UI.lostTitle)}</div>
+        <div className="st-lost-text">{tx(UI.lostText)}</div>
+        <button className="wt-btn green big block" onClick={() => navigate('/story')}>{tx(UI.lostAgain)}</button>
+      </div>
+    );
+  } else if (done) {
     const e = story.get();
     const total: Effects = { money: e.money - start.money, health: e.health - start.health, food: e.food - start.food, sus: e.sus - start.sus, bank: e.bank - start.bank };
     const last = !!epCh && ep === epCh.episodes[epCh.episodes.length - 1];
@@ -640,16 +690,41 @@ function Player() {
         <button className="wt-btn green big block" disabled={!name.trim()}>{tx(UI.ok)}</button>
       </form>
     );
+  } else if (head.k === 'write') {
+    const check = () => {
+      if (!typed.trim()) return;
+      if (!head.answer.some((a) => norm(a) === norm(typed))) { setTyped(''); return wrong(head.hint); }
+      haptic.success();
+      const text = head.answer[0];
+      void speak(text, 'en-GB', 0.85);
+      advance([{ t: 'answer', text, en: true }]);
+    };
+    panel = (
+      <form className="st-ask" onSubmit={(e) => { e.preventDefault(); check(); }}>
+        <div className="st-q">✍️ {tx(head.q)}</div>
+        <input className="st-write" autoFocus value={typed} maxLength={80} autoCapitalize="off" autoCorrect="off" spellCheck={false}
+          placeholder={tx(UI.writePh)} onChange={(e) => setTyped(e.target.value)} />
+        <button className="wt-btn green big block" disabled={!typed.trim()}>{tx(UI.check)}</button>
+        {miss && <div className="st-miss">{miss}</div>}
+      </form>
+    );
   } else if (head.k === 'pick') {
+    const audio = head.audio;
     panel = (
       <div className="st-ask">
         <div className="st-q">{tx(head.q)}</div>
+        {audio && (
+          <button className="st-listen" onClick={() => { haptic.tap(); void speak(audio, 'en-GB', 0.85); }}>
+            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            {tx(UI.listen)}
+          </button>
+        )}
         <div className="st-opts">
           {head.options.map((o, i) => (
             <button key={i} className="st-opt" onClick={() => {
               if (i !== head.answer) return wrong(head.hint);
               haptic.success();
-              advance([{ t: 'answer', text: o }]);
+              advance(audio ? [{ t: 'en', who: head.who ?? 'customer', en: audio, tr: o }] : [{ t: 'answer', text: o }]);
             }}>{tx(o)}</button>
           ))}
         </div>
@@ -668,7 +743,8 @@ function Player() {
         <button className="wt-btn green big block" disabled={!built.length} onClick={() => {
           if (words.join(' ') !== head.answer.join(' ')) { setBuilt([]); return wrong(head.hint); }
           haptic.success();
-          const text = `${head.answer.join(' ')}.`;
+          const joined = head.answer.join(' ');
+          const text = /[.?!]$/.test(joined) ? joined : `${joined}.`;
           void speak(text, 'en-GB', 0.85);
           advance([{ t: 'answer', text, en: true }]);
         }}>{tx(UI.check)}</button>
@@ -682,7 +758,7 @@ function Player() {
         <div className="st-opts">
           {head.options.map((o, i) => (
             <button key={i} className={`st-opt${o.en ? ' en' : ''}`} onClick={() => {
-              haptic.tap();
+              if (o.miss) { haptic.error(); if (loseLife()) return; } else haptic.tap();
               if (o.en) void speak(tx(o.label), 'en-GB', 0.85);
               if (o.fx) story.apply(o.fx);
               advance([{ t: 'answer', text: o.label, en: o.en, fx: o.fx }], [...o.then, ...queue.slice(1)]);
@@ -703,10 +779,15 @@ function Player() {
         <div className="st-top">
           <button className="st-x" onClick={() => navigate('/story')} aria-label="close"><IconBack /></button>
           <div className="st-top-title">{tx(ep.title)}</div>
-          <div className="st-top-stats"><span>£{s.money}</span><span>❤{s.health}</span><span>👵{s.sus}%</span></div>
+          <div className="st-top-stats">
+            {hasLives
+              ? <span className={`st-lives${lives < LIVES ? ' hit' : ''}`} key={lives}>{'❤️'.repeat(lives)}{'🖤'.repeat(LIVES - lives)}</span>
+              : <span>❤{s.health}</span>}
+            <span>£{s.money}</span>
+          </div>
         </div>
         <div className="st-top-bar"><i style={{ width: `${done ? 100 : Math.max(4, 100 - (left / Math.max(total, left)) * 100)}%` }} /></div>
-        <div className="st-feed" onClick={() => { if (!done && head && !isInteractive(head)) next(); }}>
+        <div className="st-feed" onClick={() => { if (!done && !lost && head && !isInteractive(head)) next(); }}>
           {feed.map((it, i) => <div key={i} className="st-in"><FeedItem it={it} /></div>)}
           <div ref={endRef} />
         </div>
