@@ -1,5 +1,3 @@
-import { PET_LEVELS } from '../lib/format';
-
 /** Episodes per chapter, in order. Chapter 2 and later are placeholders until they ship. */
 export const CHAPTER_SIZES = [10, 10, 10, 10, 10];
 
@@ -19,11 +17,13 @@ export function chapterOf(eps: number) {
   return { chapter: CHAPTER_SIZES.length, inChapter: size, size };
 }
 
-/**
- * Levels are gone; pets, avatar names and medals now open one per episode.
- * This maps finished episodes onto the old milestone levels those tables are keyed by.
- */
-export const storyLevel = (eps: number) => PET_LEVELS[Math.min(Math.max(eps, 0), PET_LEVELS.length - 1)];
+/** Episodes in chapter `ch` (chapters past the planned list are 10 each). */
+export const chapterSize = (ch: number) => CHAPTER_SIZES[ch - 1] ?? 10;
 
-/** Episode that opens a milestone level (inverse of storyLevel). */
-export const episodeFor = (milestone: number) => Math.max(0, PET_LEVELS.indexOf(milestone));
+/** Fully finished chapters: achievements open one per chapter, not per episode. */
+export function chaptersDone(eps: number) {
+  let n = 0;
+  let left = eps;
+  while (left >= chapterSize(n + 1)) { left -= chapterSize(n + 1); n++; }
+  return n;
+}

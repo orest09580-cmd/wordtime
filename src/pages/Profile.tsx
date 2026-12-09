@@ -10,7 +10,7 @@ import { CHAPTERS, NEXT_TEASER } from '../story/content';
 import { haptic } from '../lib/telegram';
 import { liveStreak } from './Home';
 import { StoryMeCard } from '../story/StoryCard';
-import { chapterOf, episodeFor, storyLevel } from '../story/progress';
+import { chapterOf, chapterSize, chapterStart, chaptersDone } from '../story/progress';
 
 
 const LINKS = [
@@ -30,13 +30,13 @@ export default function Profile() {
 
   // Levels are retired: pets, names and medals open one per story episode.
   const eps = p.story_eps ?? 0;
-  const level = storyLevel(eps);
+  const chDone = chaptersDone(eps);
   const ch = chapterOf(eps);
   const pct = Math.min(1, ch.inChapter / ch.size);
   const streak = liveStreak(p.streak, p.last_played_date, p.streak_shield_until);
   const name = p.display_name || p.username;
   const chTitle = CHAPTERS[ch.chapter - 1]?.title ?? (ch.chapter === NEXT_TEASER.n ? NEXT_TEASER.title : undefined);
-  const done = ACHIEVEMENTS.filter((a) => level >= a.level).length;
+  const done = ACHIEVEMENTS.filter((a) => chDone >= a.ch).length;
   const R = 70;
   const ring = 2 * Math.PI * R;
 
@@ -85,13 +85,14 @@ export default function Profile() {
         <h2 className="wt-section-title">{t('pf_achievements', 'Достижения')} <small>{done} / {ACHIEVEMENTS.length}</small></h2>
         <div className="wt-card pf-ach">
           {ACHIEVEMENTS.map((a, i) => {
-            const prev = i === 0 ? 0 : ACHIEVEMENTS[i - 1].level;
-            const state = level >= a.level ? 'done' : level >= prev ? 'next' : 'locked';
+            // One medal per finished chapter; the next one fills up with the episodes of its chapter.
+            const state = chDone >= a.ch ? 'done' : chDone === a.ch - 1 ? 'next' : 'locked';
+            const prog = (eps - chapterStart(a.ch)) / chapterSize(a.ch);
             return (
-              <div key={a.level} className={`pf-ach-item ${state}`}>
-                <Badge a={a} index={i} state={state} progress={(eps - episodeFor(prev || 1)) / Math.max(1, episodeFor(a.level) - episodeFor(prev || 1))} />
-                <div className="pf-ach-name">{t(a.key, a.name)}</div>
-                <div className="pf-ach-lvl">{state === 'done' ? t('pf_ach_done', 'Получено') : t('pf_ach_ep', 'Эпизод {n}', { n: episodeFor(a.level) })}</div>
+              <div key={a.ch} className={`pf-ach-item ${state}`}>
+                <Badge a={a} index={i} state={state} progress={prog} />
+                <div className="pf-ach-name">{lang === 'uk' ? a.name_uk : a.name}</div>
+                <div className="pf-ach-lvl">{state === 'done' ? t('pf_ach_done', 'Получено') : lang === 'uk' ? `Розділ ${a.ch}` : `Глава ${a.ch}`}</div>
               </div>
             );
           })}
