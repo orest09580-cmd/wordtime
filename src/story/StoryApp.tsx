@@ -7,6 +7,7 @@ import { Page } from '../components/Page';
 import { IconBack, IconLock } from '../components/Icons';
 import { useI18n } from '../lib/i18n';
 import { haptic, tg } from '../lib/telegram';
+import { feedback } from '../lib/sfx';
 
 /** Orest's Telegram ID: only he sees the developer test button. */
 const OWNER_TG = 603628462;
@@ -665,7 +666,7 @@ function Player() {
   const next = () => {
     if (!queue.length) {
       void story.finish(ep.id);
-      haptic.success();
+      haptic.win();
       setDone(true);
       return;
     }
@@ -684,7 +685,7 @@ function Player() {
     setLost(true);
     return true;
   };
-  const wrong = (h: L) => { haptic.error(); if (loseLife()) return; setMiss(tx(UI.wrong, { h: tx(h) })); };
+  const wrong = (h: L) => { haptic.wrong(); if (loseLife()) return; setMiss(tx(UI.wrong, { h: tx(h) })); };
 
   let panel: ReactNode = null;
   if (lost) {
@@ -715,7 +716,7 @@ function Player() {
     panel = <button className="wt-btn green big block" onClick={next}>{tx(UI.next)}</button>;
   } else if (head.k === 'name') {
     panel = (
-      <form className="st-name" onSubmit={(e) => { e.preventDefault(); const n = name.trim().slice(0, 20); if (!n) return; story.setName(n); haptic.success(); advance([{ t: 'answer', text: { ru: `Ба, это я, ${n}!`, uk: `Ба, це я, ${n}!` } }]); }}>
+      <form className="st-name" onSubmit={(e) => { e.preventDefault(); const n = name.trim().slice(0, 20); if (!n) return; story.setName(n); haptic.right(); advance([{ t: 'answer', text: { ru: `Ба, это я, ${n}!`, uk: `Ба, це я, ${n}!` } }]); }}>
         <label>{tx(UI.nameQ)}</label>
         <input autoFocus value={name} maxLength={20} placeholder={tx(UI.namePh)} onChange={(e) => setName(e.target.value)} />
         <button className="wt-btn green big block" disabled={!name.trim()}>{tx(UI.ok)}</button>
@@ -725,7 +726,7 @@ function Player() {
     const check = () => {
       if (!typed.trim()) return;
       if (!head.answer.some((a) => norm(a) === norm(typed))) { setTyped(''); return wrong(head.hint); }
-      haptic.success();
+      haptic.right();
       const text = head.answer[0];
       void speak(text, 'en-GB', 0.85, voiceOf('me'));
       advance([{ t: 'answer', text, en: true }]);
@@ -754,7 +755,7 @@ function Player() {
           {head.options.map((o, i) => (
             <button key={i} className="st-opt" onClick={() => {
               if (i !== head.answer) return wrong(head.hint);
-              haptic.success();
+              haptic.right();
               advance(audio ? [{ t: 'en', who: head.who ?? 'customer', en: audio, tr: o }] : [{ t: 'answer', text: o }]);
             }}>{tx(o)}</button>
           ))}
@@ -773,7 +774,7 @@ function Player() {
         </div>
         <button className="wt-btn green big block" disabled={!built.length} onClick={() => {
           if (words.join(' ') !== head.answer.join(' ')) { setBuilt([]); return wrong(head.hint); }
-          haptic.success();
+          haptic.right();
           const joined = head.answer.join(' ');
           const text = /[.?!]$/.test(joined) ? joined : `${joined}.`;
           void speak(text, 'en-GB', 0.85, voiceOf('me'));
@@ -789,7 +790,7 @@ function Player() {
         <div className="st-opts">
           {head.options.map((o, i) => (
             <button key={i} className={`st-opt${o.en ? ' en' : ''}`} onClick={() => {
-              if (o.miss) { haptic.error(); if (loseLife()) return; } else haptic.tap();
+              if (o.miss) { haptic.wrong(); if (loseLife()) return; } else haptic.tap();
               if (o.en) void speak(tx(o.label), 'en-GB', 0.85, voiceOf('me'));
               if (o.fx) story.apply(o.fx);
               advance([{ t: 'answer', text: o.label, en: o.en, fx: o.fx }], [...o.then, ...queue.slice(1)]);
@@ -862,7 +863,7 @@ function Job() {
   useEffect(() => { if (phase === 'play' && order) void speak(`${order.word.en}, please!`, 'en-GB', 0.85, voiceOfFace(order.who)); }, [phase, round]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const timeLeft = phase === 'play' ? Math.max(0, SHIFT_MS - (now - startAt)) : SHIFT_MS;
-  const end = (sc = score) => { story.shiftDone(sc.earned, sc.c); setScore(sc); setPhase('end'); haptic.success(); };
+  const end = (sc = score) => { story.shiftDone(sc.earned, sc.c); setScore(sc); setPhase('end'); haptic.right(); };
   useEffect(() => { if (phase === 'play' && timeLeft <= 0) end(); }, [timeLeft, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const answer = (i: number) => {
@@ -871,7 +872,7 @@ function Job() {
     const combo = ok ? score.combo + 1 : 0;
     const pay = ok ? clientPay(s) + (combo > 0 && combo % 3 === 0 ? 1 : 0) : 0;
     const sc = { c: score.c + (ok ? 1 : 0), combo, earned: score.earned + pay };
-    if (ok) haptic.success(); else haptic.error();
+    if (ok) haptic.right(); else haptic.wrong();
     setFlash({ i, ok });
     setScore(sc);
     window.setTimeout(() => {
@@ -1057,6 +1058,7 @@ function Complete() {
   const CH = finished[finished.length - 1] ?? CHAPTERS[0];
   const next = CHAPTERS[CHAPTERS.indexOf(CH) + 1];
   const zina = CH.zinaEnd ?? (s.flags.includes('smart') ? ZINA.chapterSmart : ZINA.chapterScammed);
+  useEffect(() => { feedback('gift'); }, []);
   return (
     <Page name="story" exactBack back="/story" className="st-complete-page">
       <main className="st-complete">

@@ -1,4 +1,5 @@
-// Tap sounds and vibration for the whole app. Sounds are synthesized (no files, nothing to download) and quiet.
+// Vibration for the whole app; sounds only in the story episodes and the big pop-ups (Orest, 2026-12-09: buttons and pages
+// stay silent with a light vibration, «пиликанье бесит»). Sounds are synthesized (no files) and quiet.
 // Both are on by default; Settings can switch each off (localStorage wt_sfx / wt_vibro = '0').
 
 const SFX_KEY = 'wt_sfx';
@@ -11,11 +12,13 @@ let vibroOn = read(VIBRO_KEY);
 export const feedbackPrefs = {
   get sound() { return soundOn; },
   get vibro() { return vibroOn; },
-  setSound(on: boolean) { soundOn = on; try { localStorage.setItem(SFX_KEY, on ? '1' : '0'); } catch { /* ignore */ } if (on) play('tap'); },
+  setSound(on: boolean) { soundOn = on; try { localStorage.setItem(SFX_KEY, on ? '1' : '0'); } catch { /* ignore */ } if (on) play('right'); },
   setVibro(on: boolean) { vibroOn = on; try { localStorage.setItem(VIBRO_KEY, on ? '1' : '0'); } catch { /* ignore */ } if (on) buzz('tap'); },
 };
 
-type Kind = 'tap' | 'success' | 'error' | 'fire' | 'gift';
+type Kind = 'tap' | 'success' | 'error' | 'fire' | 'gift' | 'right' | 'wrong' | 'win';
+/** Kinds that make a sound; everything else only vibrates. */
+const LOUD: Kind[] = ['fire', 'gift', 'right', 'wrong', 'win'];
 
 let ctx: AudioContext | null = null;
 /** The shared Web Audio context (resumed on taps); also used by recorded voice-over in tts.ts. */
@@ -65,8 +68,26 @@ function whoosh(a: AudioContext, at: number, dur: number, vol: number) {
   src.start(at);
 }
 
+/** A dry click: a very short noise burst through a filter (high = bright «tick», low = dull «tock»). */
+function click(a: AudioContext, at: number, freq: number, vol: number, q = 4) {
+  const len = Math.floor(a.sampleRate * 0.03);
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4);
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  const f = a.createBiquadFilter();
+  f.type = 'bandpass';
+  f.frequency.value = freq;
+  f.Q.value = q;
+  const g = a.createGain();
+  g.gain.value = vol * LOUDNESS;
+  src.connect(f).connect(g).connect(a.destination);
+  src.start(at);
+}
+
 export function play(kind: Kind) {
-  if (!soundOn) return;
+  if (!soundOn || !LOUD.includes(kind)) return;
   const a = audio();
   if (!a) return;
   const t = a.currentTime + 0.005;
@@ -78,6 +99,10 @@ export function play(kind: Kind) {
       whoosh(a, t, 0.7, 0.18);
       [523, 659, 784, 1047].forEach((f, i) => tone(a, t + 0.35 + i * 0.09, f, f, 0.35, 0.06));
       break;
+    // Right answer in an episode: two bright clicks going up. Wrong: one dull low knock.
+    case 'right': click(a, t, 2600, 0.9); click(a, t + 0.06, 3600, 0.7); break;
+    case 'wrong': click(a, t, 380, 1.4, 2); tone(a, t, 140, 90, 0.09, 0.05, 'triangle'); break;
+    case 'win': [659, 784, 1047].forEach((f, i) => tone(a, t + i * 0.08, f, f, 0.22, 0.05)); break;
     case 'gift': [784, 988, 1175, 1568].forEach((f, i) => tone(a, t + i * 0.07, f, f, 0.25, 0.055)); break;
   }
 }
@@ -87,12 +112,13 @@ function buzz(kind: Kind) {
   const h = window.Telegram?.WebApp?.HapticFeedback;
   if (h) {
     if (kind === 'tap') h.impactOccurred('light');
-    else if (kind === 'error') h.notificationOccurred('error');
+    else if (kind === 'error' || kind === 'wrong') h.notificationOccurred('error');
+    else if (kind === 'right') h.impactOccurred('light');
     else if (kind === 'fire') { h.impactOccurred('heavy'); setTimeout(() => h.notificationOccurred('success'), 350); }
     else h.notificationOccurred('success');
     return;
   }
-  navigator.vibrate?.(kind === 'tap' ? 10 : kind === 'error' ? 80 : kind === 'fire' ? [60, 60, 120] : [20, 40, 20]);
+  navigator.vibrate?.(kind === 'tap' || kind === 'right' ? 10 : kind === 'error' || kind === 'wrong' ? 80 : kind === 'fire' ? [60, 60, 120] : [20, 40, 20]);
 }
 
 let lastTap = 0;
@@ -107,7 +133,7 @@ export function feedback(kind: Kind) {
   buzz(kind);
 }
 
-/** Every press on a button-like element gets a quiet tick and a light vibration. */
+/** Every press on a button-like element gets a light vibration (no sound). */
 export function initTapFeedback() {
   if (typeof document === 'undefined') return;
   document.addEventListener('pointerdown', (e) => {
