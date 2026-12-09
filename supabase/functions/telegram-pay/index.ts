@@ -4,12 +4,12 @@
 //      -> { invoiceLink }
 // POST /telegram-pay                 Telegram bot webhook (pre_checkout_query, successful_payment)
 //
-// Secrets: TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET (also passed to setWebhook as secret_token).
+// Secrets: TELEGRAM_BOT_TOKEN; TELEGRAM_WEBHOOK_SECRET is optional (else derived from the token). The webhook is set
+// by tester-news?webhook=setup with the same secret, so only Telegram's calls are accepted.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN")!;
-const WEBHOOK_SECRET = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
 });
@@ -37,6 +37,14 @@ const tg = (method: string, payload: unknown) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
+
+/** Webhook secret: TELEGRAM_WEBHOOK_SECRET if set, otherwise derived from the bot token (same in tester-news). */
+async function webhookSecret(): Promise<string> {
+  const set = (Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "").trim();
+  if (set) return set;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`wordtime-webhook:${BOT_TOKEN}`));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -138,7 +146,7 @@ Deno.serve(async (req) => {
     if (url.pathname.endsWith("/create-invoice")) return await createInvoice(req, body);
 
     // Telegram webhook.
-    if (WEBHOOK_SECRET && req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== WEBHOOK_SECRET) {
+    if (req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== await webhookSecret()) {
       return new Response("Forbidden", { status: 403 });
     }
 
