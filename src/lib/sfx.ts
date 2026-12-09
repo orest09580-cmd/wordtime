@@ -18,6 +18,8 @@ export const feedbackPrefs = {
 type Kind = 'tap' | 'success' | 'error' | 'fire' | 'gift';
 
 let ctx: AudioContext | null = null;
+/** The shared Web Audio context (resumed on taps); also used by recorded voice-over in tts.ts. */
+export function audioContext(): AudioContext | null { return audio(); }
 function audio(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;

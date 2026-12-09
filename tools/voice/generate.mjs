@@ -2,9 +2,8 @@
  * Records every phrase of tools/voice/phrases.json that has no file yet into public/voice/<key>.mp3 and writes the list
  * of recorded keys to src/lib/voiceManifest.ts. Run from wordtime-web after collect.mjs:
  *   node tools/voice/generate.mjs
- * Voice: «B» chosen by Orest on 2026-12-09 — Kokoro Isabella (bf_isabella) and Heart (af_heart) mixed 50/50,
- * British pronunciation, speed 0.9. kokoro-js only accepts its own voice ids, so the mix is written into the
- * bf_lily slot of the local voices folder (Lily itself is never used).
+ * Voices: tools/voice/voices.json — one per character (Orest, 2026-12-09). kokoro-js only accepts its own voice ids,
+ * so each mix is written into its own «slot» voice file; the original voice files are kept in voices-orig/ and mixed from there.
  */
 import fs from 'fs';
 import path from 'path';
@@ -15,14 +14,20 @@ import lamejs from '@breezystack/lamejs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
 const voices = path.join(here, 'node_modules/kokoro-js/voices');
+const orig = path.join(here, 'voices-orig');
 const OUT = path.join(root, 'public/voice');
 const MANIFEST = path.join(root, 'src/lib/voiceManifest.ts');
-const VOICE = 'bf_lily', MIX = 0.5, SPEED = 0.9;
+const SPEED = 0.9;
+const RECIPES = JSON.parse(fs.readFileSync(path.join(here, 'voices.json'), 'utf8'));
 
-const load = (n) => new Float32Array(fs.readFileSync(path.join(voices, `${n}.bin`)).buffer.slice(0));
-const isa = load('bf_isabella'), heart = load('af_heart'), mix = new Float32Array(isa.length);
-for (let i = 0; i < mix.length; i++) mix[i] = MIX * isa[i] + (1 - MIX) * heart[i];
-fs.writeFileSync(path.join(voices, `${VOICE}.bin`), Buffer.from(mix.buffer));
+if (!fs.existsSync(orig)) { fs.mkdirSync(orig); for (const f of fs.readdirSync(voices)) fs.copyFileSync(path.join(voices, f), path.join(orig, f)); }
+const load = (n) => new Float32Array(fs.readFileSync(path.join(orig, `${n}.bin`)).buffer.slice(0));
+for (const [name, r] of Object.entries(RECIPES)) {
+  if (name.startsWith('_')) continue;
+  const parts = r.mix.map(([id, w]) => [load(id), w]), out = new Float32Array(parts[0][0].length);
+  for (const [v, w] of parts) for (let i = 0; i < out.length; i++) out[i] += w * v[i];
+  fs.writeFileSync(path.join(voices, `${r.slot}.bin`), Buffer.from(out.buffer));
+}
 
 function mp3(samples, rate) {
   const pcm = new Int16Array(samples.length);
@@ -43,7 +48,7 @@ if (todo.length) {
   const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'cpu' });
   let n = 0;
   for (const p of todo) {
-    const a = await tts.generate(p.text, { voice: VOICE, speed: SPEED });
+    const a = await tts.generate(p.text, { voice: RECIPES[p.voice ?? 'f'].slot, speed: SPEED });
     fs.writeFileSync(path.join(OUT, `${p.key}.mp3`), mp3(a.audio, a.sampling_rate));
     if (++n % 50 === 0) console.log(n);
   }

@@ -1,3 +1,4 @@
+import { voiceOf, voiceOfFace } from './voices';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAction } from '../lib/game';
@@ -245,8 +246,8 @@ function Face({ who, size = 44, mood }: { who: Who; size?: number; mood?: string
   );
 }
 
-const Speaker = ({ text }: { text: string }) => (
-  <button className="st-say" aria-label="play" onClick={(e) => { e.stopPropagation(); haptic.tap(); void speak(text, 'en-GB', 0.85); }}>
+const Speaker = ({ text, voice = 'f' }: { text: string; voice?: string }) => (
+  <button className="st-say" aria-label="play" onClick={(e) => { e.stopPropagation(); haptic.tap(); void speak(text, 'en-GB', 0.85, voice); }}>
     <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
   </button>
 );
@@ -528,7 +529,7 @@ function pump(queue: Step[], feed: Item[], flags: string[]): { queue: Step[]; fe
     if (isInteractive(st)) break;
     q.shift();
     if (st.k === 'say') f.push({ t: 'say', who: st.who, text: st.text, mood: st.mood });
-    else if (st.k === 'en') { f.push({ t: 'en', who: st.who, en: st.en, tr: st.tr }); void speak(st.en, 'en-GB', 0.85); }
+    else if (st.k === 'en') { f.push({ t: 'en', who: st.who, en: st.en, tr: st.tr }); void speak(st.en, 'en-GB', 0.85, voiceOf(st.who)); }
     else if (st.k === 'sign') f.push({ t: 'sign', title: st.title, en: st.en, tr: st.tr });
     else if (st.k === 'learn') f.push({ t: 'learn', title: st.title, words: st.words });
     else if (st.k === 'fx') { story.apply(st.fx); f.push({ t: 'fx', fx: st.fx, text: st.text }); }
@@ -559,7 +560,7 @@ function FeedItem({ it }: { it: Item }) {
           <Face who={it.who} />
           <div className="st-bubble">
             <div className="st-who">{tx(WHO[it.who].name)}</div>
-            <div className="st-en"><span>{it.en}</span><Speaker text={it.en} /></div>
+            <div className="st-en"><span>{it.en}</span><Speaker text={it.en} voice={voiceOf(it.who)} /></div>
             <div className="st-tr">{tx(it.tr)}</div>
           </div>
         </div>
@@ -629,7 +630,7 @@ function Player() {
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [feed.length, head, miss, done]);
   // A listening question plays its phrase as soon as it shows up (the button replays it).
-  useEffect(() => { if (head?.k === 'pick' && head.audio) void speak(head.audio, 'en-GB', 0.85); }, [head]);
+  useEffect(() => { if (head?.k === 'pick' && head.audio) void speak(head.audio, 'en-GB', 0.85, voiceOf(head.who ?? 'customer')); }, [head]);
 
   if (!ep) return null;
 
@@ -705,7 +706,7 @@ function Player() {
       if (!head.answer.some((a) => norm(a) === norm(typed))) { setTyped(''); return wrong(head.hint); }
       haptic.success();
       const text = head.answer[0];
-      void speak(text, 'en-GB', 0.85);
+      void speak(text, 'en-GB', 0.85, voiceOf('me'));
       advance([{ t: 'answer', text, en: true }]);
     };
     panel = (
@@ -723,7 +724,7 @@ function Player() {
       <div className="st-ask">
         <div className="st-q">{tx(head.q)}</div>
         {audio && (
-          <button className="st-listen" onClick={() => { haptic.tap(); void speak(audio, 'en-GB', 0.85); }}>
+          <button className="st-listen" onClick={() => { haptic.tap(); void speak(audio, 'en-GB', 0.85, voiceOf(head.who ?? 'customer')); }}>
             <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
             {tx(UI.listen)}
           </button>
@@ -754,7 +755,7 @@ function Player() {
           haptic.success();
           const joined = head.answer.join(' ');
           const text = /[.?!]$/.test(joined) ? joined : `${joined}.`;
-          void speak(text, 'en-GB', 0.85);
+          void speak(text, 'en-GB', 0.85, voiceOf('me'));
           advance([{ t: 'answer', text, en: true }]);
         }}>{tx(UI.check)}</button>
         {miss && <div className="st-miss">{miss}</div>}
@@ -768,7 +769,7 @@ function Player() {
           {head.options.map((o, i) => (
             <button key={i} className={`st-opt${o.en ? ' en' : ''}`} onClick={() => {
               if (o.miss) { haptic.error(); if (loseLife()) return; } else haptic.tap();
-              if (o.en) void speak(tx(o.label), 'en-GB', 0.85);
+              if (o.en) void speak(tx(o.label), 'en-GB', 0.85, voiceOf('me'));
               if (o.fx) story.apply(o.fx);
               advance([{ t: 'answer', text: o.label, en: o.en, fx: o.fx }], [...o.then, ...queue.slice(1)]);
             }}>{tx(o.label)}</button>
@@ -837,7 +838,7 @@ function Job() {
   };
 
   const order = orders[round];
-  useEffect(() => { if (phase === 'play' && order) void speak(`${order.word.en}, please!`, 'en-GB', 0.85); }, [phase, round]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (phase === 'play' && order) void speak(`${order.word.en}, please!`, 'en-GB', 0.85, voiceOfFace(order.who)); }, [phase, round]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const timeLeft = phase === 'play' ? Math.max(0, SHIFT_MS - (now - startAt)) : SHIFT_MS;
   const end = (sc = score) => { story.shiftDone(sc.earned, sc.c); setScore(sc); setPhase('end'); haptic.success(); };
@@ -882,7 +883,7 @@ function Job() {
             <div className="st-job-meta"><span>{round + 1}/{ROUNDS}</span><span>+£{score.earned}</span>{score.combo >= 2 && <span className="st-combo">🔥{score.combo}</span>}</div>
             <div className="st-customer" key={round}>
               <div className="st-cust-face">{order.who}</div>
-              <div className="st-cust-bubble"><span>{tx(UI.please, { w: order.word.en[0].toUpperCase() + order.word.en.slice(1) })}</span><Speaker text={`${order.word.en}, please!`} /></div>
+              <div className="st-cust-bubble"><span>{tx(UI.please, { w: order.word.en[0].toUpperCase() + order.word.en.slice(1) })}</span><Speaker text={`${order.word.en}, please!`} voice={voiceOfFace(order.who)} /></div>
             </div>
             <div className="st-opts grid">
               {order.opts.map((o, i) => (
