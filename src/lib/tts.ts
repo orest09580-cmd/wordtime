@@ -59,12 +59,24 @@ function voiceScore(v: SpeechSynthesisVoice, locale: string): number {
   return s;
 }
 
-/** English (or other) voices of this device, best first. */
+/*
+ * Novelty and robotic voices are never offered. On an iPhone with a Russian interface their names are translated
+ * («Колокольчики», «Пузырьки», «Орган», «Шутник»…), so names alone are not enough: Apple's novelty voices have ids
+ * `com.apple.speech.synthesis.voice.*` and the robotic Eddy/Flo/Grandpa family `com.apple.eloquence.*`.
+ */
+const JUNK_ID = /(speech\.synthesis\.voice\.|eloquence)/i;
+const JUNK_RU = /(колокол|пузыр|виолончел|орган|шутник|джуниор|кэти|прыг|вобл|новост|шёпот|шепот|супер|трин|зарвокс|ральф|фред|альберт|бах|дедуш|бабуш)/i;
+const isJunk = (v: SpeechSynthesisVoice) => ROBOTIC.test(v.name) || JUNK_RU.test(v.name) || JUNK_ID.test(v.voiceURI);
+
+/** English (or other) voices of this device, best first: only normal human voices, one per name, at most 8. */
 export function voicesFor(locale: string): SpeechSynthesisVoice[] {
   if (!('speechSynthesis' in window)) return [];
+  const seen = new Set<string>();
   return speechSynthesis.getVoices()
-    .filter((v) => voiceScore(v, locale) > -1000)
-    .sort((a, b) => voiceScore(b, locale) - voiceScore(a, locale));
+    .filter((v) => voiceScore(v, locale) > -1000 && !isJunk(v))
+    .sort((a, b) => voiceScore(b, locale) - voiceScore(a, locale))
+    .filter((v) => { const k = v.name.replace(/\s*\(.*\)$/, ''); if (seen.has(k)) return false; seen.add(k); return true; })
+    .slice(0, 8);
 }
 
 export function chosenVoice(): string | null { try { return localStorage.getItem(VOICE_KEY); } catch { return null; } }
