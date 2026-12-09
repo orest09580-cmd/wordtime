@@ -1,0 +1,1 @@
+{ "name": "wordtime-db-test", "private": true, "type": "module", "description": "Embedded Postgres test of the migrations. Not part of the game build.", "dependencies": { "@electric-sql/pglite": "^0.6.3" } }

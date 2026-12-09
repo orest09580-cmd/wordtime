@@ -1,6 +1,6 @@
 // Player state, typed RPC calls and shared game helpers.
 import { useCallback, useState } from 'react';
-import { LESSON_KEYS, LESSON_POWER, story } from '../story/state';
+import { story } from '../story/state';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase, rpc, GameError } from './supabase';
 import { useI18n } from './i18n';
@@ -170,12 +170,13 @@ export function useAction() {
       setBusy(true);
       try {
         const res = await rpc<R>(fn, args);
-        // A finished lesson gives the story a key (two with «Ключи x2») and +10% power, never past 100%.
+        // A finished lesson: the server gives the story a key (two with «Ключи x2») and +10% power, never past 100%.
         let keys = 0, power = 0;
-        if (fn.startsWith('finish_')) {
-          const p = qc.getQueryData<Player>(['player']);
-          keys = keysBoostOn(p) ? LESSON_KEYS * 2 : LESSON_KEYS;
-          power = story.lessonDone(LESSON_POWER, keys);
+        if (fn.startsWith('finish_') && res && typeof res === 'object') {
+          const r = res as { story_keys?: number; story_power?: number };
+          keys = Number(r.story_keys ?? 0);
+          power = Number(r.story_power ?? 0);
+          void story.sync().catch(() => undefined);
         }
         let coins = 0;
         if (res && typeof res === 'object' && 'player' in res && res.player) {
