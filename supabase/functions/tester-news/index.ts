@@ -1,6 +1,8 @@
 // tester-news: posts queued update notes (public.tester_news, unsent) to the testers' Telegram chat.
 //
 // POST /tester-news  -> { sent, queued }
+// POST /tester-news?webhook=info  -> where the bot's updates go (diagnostics)
+// POST /tester-news?webhook=setup -> send the bot's updates to telegram-pay
 // Claude adds a row to tester_news after each release and calls this function. Anyone calling it can only
 // make the bot post notes that are already queued, so it needs no key. The chat is set by /testers (telegram-pay).
 //
@@ -14,12 +16,45 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
   auth: { persistSession: false },
 });
 
+/** Webhook secret: TELEGRAM_WEBHOOK_SECRET if set, otherwise derived from the bot token (same in tester-news). */
+async function webhookSecret(): Promise<string> {
+  const set = (Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "").trim();
+  if (set) return set;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`wordtime-webhook:${BOT_TOKEN}`));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "METHOD" }, 405);
   try {
+    // Diagnostics: where Telegram delivers the bot's updates (no token in the answer).
+    if (new URL(req.url).searchParams.get("webhook") === "info") {
+      const r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo`).then((x) => x.json());
+      const w = r.result ?? {};
+      return json({
+        host: w.url ? new URL(w.url).host + new URL(w.url).pathname : "",
+        allowed_updates: w.allowed_updates ?? "default",
+        pending: w.pending_update_count, last_error: w.last_error_message ?? null, last_error_at: w.last_error_date ?? null,
+      });
+    }
+    // Points the bot's updates (messages, Stars pre-checkout) at telegram-pay. Always the same address, so it is
+    // safe to repeat. The secret makes telegram-pay accept only Telegram's calls.
+    if (new URL(req.url).searchParams.get("webhook") === "setup") {
+      const secret = await webhookSecret();
+      const r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/setWebhook`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/telegram-pay`,
+          allowed_updates: ["message", "pre_checkout_query"],
+          secret_token: secret,
+        }),
+      }).then((x) => x.json());
+      return json({ ok: r.ok, description: r.description });
+    }
     const { data: chat } = await admin.from("bot_settings").select("value").eq("key", "testers_chat").maybeSingle();
     if (!chat?.value) return json({ error: "NO_CHAT" }, 400);
 
