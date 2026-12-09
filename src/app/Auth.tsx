@@ -88,12 +88,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={state}>{children}</Ctx.Provider>;
 }
 
+const BOOT_TIPS: Record<'ru' | 'uk', string[]> = {
+  ru: ['Баба Зина уже ставит чайник…', 'Внук ищет розетку в аэропорту…', 'Гэри опять что-то уронил…', 'Пакуем английские слова в чемодан…'],
+  uk: ['Баба Зіна вже ставить чайник…', 'Онук шукає розетку в аеропорту…', 'Гері знову щось упустив…', 'Пакуємо англійські слова у валізу…'],
+};
+
+/** The loading screen: Zina in a glowing ring, the logo, a running bar and a funny line that changes. */
 export function BootScreen({ text }: { text?: string }) {
+  const uk = document.documentElement.lang === 'uk';
+  const tips = BOOT_TIPS[uk ? 'uk' : 'ru'];
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setI((n) => (n + 1) % tips.length), 2200);
+    return () => window.clearInterval(id);
+  }, [tips.length]);
   return (
-    <div className="wt-boot">
+    <div className="wt-boot wt-load">
+      <div className="wt-load-ring"><img src={`${import.meta.env.BASE_URL}story/zina-front-face.webp`} alt="" /></div>
       <div className="wt-boot-logo">Word<b>Time</b></div>
+      <div className="wt-load-sub">{uk ? 'Ба, я доїхав!' : 'Ба, я доехал!'}</div>
       <div className="wt-boot-bar" />
-      {text && <div className="wt-boot-text">{text}</div>}
+      <div className="wt-load-tip" key={i}>{text ?? tips[i]}</div>
     </div>
   );
 }
@@ -136,7 +151,7 @@ function BetaClosedScreen() {
   const url = `https://t.me/${DEV_CONTACT}`;
   return (
     <div className="wt-boot wt-beta">
-      <img className="wt-beta-zina" src={`${import.meta.env.BASE_URL}story/zina.png`} alt="" />
+      <span className="wt-beta-zina"><img src={`${import.meta.env.BASE_URL}story/zina-front-face.webp`} alt="" /></span>
       <div className="wt-beta-tag">🔒 {uk ? 'ЗАКРИТИЙ БЕТА-ТЕСТ' : 'ЗАКРЫТЫЙ БЕТА-ТЕСТ'}</div>
       <div className="wt-boot-logo">Word<b>Time</b></div>
       <div className="wt-boot-text">

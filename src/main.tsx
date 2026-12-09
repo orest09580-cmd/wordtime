@@ -9,12 +9,16 @@ import { RewardFx } from './components/RewardFx';
 import { AppRoutes } from './app/Routes';
 import './styles/global.css';
 import { applyTheme } from './lib/theme';
+import { initTapFeedback } from './lib/sfx';
+import { checkOnLaunch, UpdateWatcher } from './app/updates';
 
 // Each legacy page's styles are scoped to `.pg-<name>`, so they can all be loaded at once.
 const pageStyles = import.meta.glob('./styles/pages/*.css', { eager: true });
 void pageStyles;
 
 applyTheme();
+initTapFeedback();
+void checkOnLaunch();
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 15_000, refetchOnWindowFocus: false } },
@@ -32,6 +36,7 @@ createRoot(document.getElementById('root')!).render(
           </HashRouter>
           <Toaster />
           <RewardFx />
+          <UpdateWatcher />
         </AuthProvider>
       </I18nProvider>
     </QueryClientProvider>

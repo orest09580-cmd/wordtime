@@ -83,7 +83,7 @@ export default function Review() {
 
         {done && (
           <div className="rv-done">
-            <img className="rv-zina" src={`${import.meta.env.BASE_URL}story/zina-cut.png`} alt="" />
+            <img className="rv-zina" src={`${import.meta.env.BASE_URL}story/zina.webp`} alt="" />
             <h1>{total ? t('review_done', 'Все ошибки исправлены!') : t('review_empty', 'Ошибок пока нет')}</h1>
             <p>{total
               ? t('review_done_sub', 'Ты исправил {n} слов и получил {exp} EXP.', { n: cleared, exp: earned })

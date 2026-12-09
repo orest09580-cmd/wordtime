@@ -174,7 +174,7 @@ function ZinaSays({ text, mood }: { text: L; mood?: string }) {
   const tx = useTx();
   return (
     <div className="st-zina-says" key={text.ru}>
-      <span className="st-zina-av"><img src={`${IMG}zina.png`} alt="" />{mood && <i className="st-mood-badge">{mood === 'angry' ? '😤' : '😱'}</i>}</span>
+      <span className="st-zina-av"><img src={`${IMG}${mood === 'angry' ? 'zina-sly-face' : 'zina-face'}.webp`} alt="" />{mood && <i className="st-mood-badge">{mood === 'angry' ? '😤' : '😱'}</i>}</span>
       <div className="st-zina-text"><div className="st-who">{tx(WHO_ZINA)}</div>{tx(text)}</div>
     </div>
   );
@@ -238,7 +238,7 @@ function Face({ who, size = 44, mood }: { who: Who; size?: number; mood?: string
   const w = WHO[who];
   const cls = `st-face${mood ? ` mood-${mood}` : ''}`;
   const badge = mood === 'angry' ? '😤' : mood === 'shock' ? '😱' : null;
-  if (who === 'zina') return <span className="st-face-wrap"><img className={cls} src={`${IMG}zina.png`} width={size} height={size} alt="" />{badge && <i className="st-mood-badge">{badge}</i>}</span>;
+  if (who === 'zina') return <span className="st-face-wrap"><img className={cls} src={`${IMG}${mood === 'angry' ? 'zina-sly-face' : 'zina-face'}.webp`} width={size} height={size} alt="" />{badge && <i className="st-mood-badge">{badge}</i>}</span>;
   if (who === 'me') return <span className={cls} style={{ width: size, height: size }}><Grandson size={size} /></span>;
   return (
     <span className={cls} style={{ width: size, height: size, background: `var(--${w.c}-soft)`, fontSize: size * 0.52 }}>{w.emoji}</span>
@@ -390,7 +390,7 @@ function Hub() {
 
         <section className="st-hero">
           <div className="st-hero-bg" />
-          <img className="st-hero-zina" src={`${IMG}zina-cut.png`} alt="" />
+          <img className="st-hero-zina" src={`${IMG}zina.webp`} alt="" />
           <div className="st-hero-text">
             <div className="st-kicker">{tx(UI.chapter, { n: CH.n })}</div>
             <h1>{tx(CH.title)}</h1>
@@ -683,7 +683,7 @@ function Player() {
         <div className="st-done-title">{last ? '🎉 ' : ''}{tx(UI.epDone)}</div>
         <Fx fx={total} />
         <div className="st-call">
-          <img src={`${IMG}zina.png`} alt="" />
+          <img src={`${IMG}zina-face.webp`} alt="" />
           <div><div className="st-who">{tx(UI.zinaWrites)}</div>{tx(ep.zinaAfter)}</div>
         </div>
         <button className="wt-btn green big block" onClick={() => navigate(last ? '/story/complete' : '/story', { state: { justDone: ep.id } })}>{tx(UI.next)}</button>
@@ -1043,7 +1043,7 @@ function Complete() {
         <div className="st-kicker">{tx(UI.chapter, { n: CH.n })}</div>
         <h1>{tx(UI.chapterComplete)}</h1>
         <div className="st-complete-title">«{tx(CH.title)}»</div>
-        <img className="st-complete-zina" src={`${IMG}zina-cut.png`} alt="" />
+        <img className="st-complete-zina" src={`${IMG}zina.webp`} alt="" />
         <ZinaSays text={zina} />
         {next ? (
           <>
