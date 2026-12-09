@@ -1,26 +1,26 @@
 import { useId, type ReactNode } from 'react';
 
-/** Achievement medals: one per level milestone, drawn as SVG in four tiers. */
-export interface Achievement { level: number; key: string; name: string; glyph: Glyph }
+/** Achievement medals: one per finished story chapter, drawn as SVG in four tiers. */
+export interface Achievement { ch: number; name: string; name_uk: string; glyph: Glyph }
 
 type Glyph = 'sprout' | 'paw' | 'eye' | 'star' | 'bolt' | 'hundred' | 'book' | 'heart' | 'target' | 'moon' | 'shield' | 'flame' | 'crown' | 'rocket' | 'gem';
 
 export const ACHIEVEMENTS: Achievement[] = [
-  { level: 1, key: 'ach_1', name: 'Первый шаг', glyph: 'sprout' },
-  { level: 10, key: 'ach_10', name: 'Котёнок', glyph: 'paw' },
-  { level: 25, key: 'ach_25', name: 'Любопытный', glyph: 'eye' },
-  { level: 50, key: 'ach_50', name: 'Уверенный', glyph: 'star' },
-  { level: 75, key: 'ach_75', name: 'Ловкач', glyph: 'bolt' },
-  { level: 100, key: 'ach_100', name: 'Сотня', glyph: 'hundred' },
-  { level: 125, key: 'ach_125', name: 'Знаток', glyph: 'book' },
-  { level: 150, key: 'ach_150', name: 'Верный друг', glyph: 'heart' },
-  { level: 175, key: 'ach_175', name: 'Охотник', glyph: 'target' },
-  { level: 200, key: 'ach_200', name: 'Ночной волк', glyph: 'moon' },
-  { level: 225, key: 'ach_225', name: 'Страж', glyph: 'shield' },
-  { level: 250, key: 'ach_250', name: 'Вожак', glyph: 'flame' },
-  { level: 275, key: 'ach_275', name: 'Альфа', glyph: 'crown' },
-  { level: 300, key: 'ach_300', name: 'Легенда', glyph: 'rocket' },
-  { level: 350, key: 'ach_350', name: 'Бриллиант', glyph: 'gem' },
+  { ch: 1, name: 'Первый шаг', name_uk: 'Перший крок', glyph: 'sprout' },
+  { ch: 2, name: 'Без паспорта', name_uk: 'Без паспорта', glyph: 'paw' },
+  { ch: 3, name: 'Сыщик', name_uk: 'Нишпорка', glyph: 'eye' },
+  { ch: 4, name: 'Уверенный', name_uk: 'Впевнений', glyph: 'star' },
+  { ch: 5, name: 'Ловкач', name_uk: 'Спритник', glyph: 'bolt' },
+  { ch: 6, name: 'Сто слов', name_uk: 'Сто слів', glyph: 'hundred' },
+  { ch: 7, name: 'Знаток', name_uk: 'Знавець', glyph: 'book' },
+  { ch: 8, name: 'Любимый внук', name_uk: 'Улюблений онук', glyph: 'heart' },
+  { ch: 9, name: 'Меткий', name_uk: 'Влучний', glyph: 'target' },
+  { ch: 10, name: 'Ночной путник', name_uk: 'Нічний мандрівник', glyph: 'moon' },
+  { ch: 11, name: 'Страж', name_uk: 'Вартовий', glyph: 'shield' },
+  { ch: 12, name: 'Огонь', name_uk: 'Вогонь', glyph: 'flame' },
+  { ch: 13, name: 'Король дороги', name_uk: 'Король дороги', glyph: 'crown' },
+  { ch: 14, name: 'Легенда', name_uk: 'Легенда', glyph: 'rocket' },
+  { ch: 15, name: 'Бриллиант', name_uk: 'Діамант', glyph: 'gem' },
 ];
 
 const TIERS = [
