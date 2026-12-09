@@ -1,3190 +1,4332 @@
 [
  {
-  "key": "00313120",
-  "text": "student"
+  "key": "00101322",
+  "text": "Good morning! Please, introduce yourself.",
+  "voice": "journalist"
  },
  {
   "key": "00500da8",
-  "text": "twenty"
+  "text": "twenty",
+  "voice": "f"
  },
  {
-  "key": "00535833",
-  "text": "fair"
+  "key": "00debaff",
+  "text": "grandfather",
+  "voice": "me"
  },
  {
-  "key": "0082ad76",
-  "text": "Twelve kebabs, no onion."
+  "key": "00e52a8c",
+  "text": "library",
+  "voice": "me"
  },
  {
-  "key": "013cbb6f",
-  "text": "Hello! Nice to meet you!"
+  "key": "0106df8a",
+  "text": "Yours?! With my name on it? And my worms?",
+  "voice": "fisher"
  },
  {
-  "key": "01a53a61",
-  "text": "fourteen"
+  "key": "0126461c",
+  "text": "Can I have a large cola?",
+  "voice": "tourist"
+ },
+ {
+  "key": "013c83e5",
+  "text": "Grandma, I love you.",
+  "voice": "me"
+ },
+ {
+  "key": "0181da87",
+  "text": "sandwich, please!",
+  "voice": "customer"
+ },
+ {
+  "key": "01c12940",
+  "text": "Your suitcase? Can you prove it?",
+  "voice": "manager"
  },
  {
   "key": "01ca9a66",
-  "text": "storage"
+  "text": "storage",
+  "voice": "f"
  },
  {
-  "key": "0251e99d",
-  "text": "Ha! Anyone can guess jam! What about the watch?"
- },
- {
-  "key": "025f0cd1",
-  "text": "You passed. Your head did it, not the phone. Next time trust it from the start."
+  "key": "02907550",
+  "text": "Grey sock, blue stripe. Cherry jam. A gold watch... with a scratch on the glass.",
+  "voice": "manager"
  },
  {
   "key": "02a57704",
-  "text": "sandwich"
+  "text": "sandwich",
+  "voice": "f"
  },
  {
-  "key": "02aa09ec",
-  "text": "Boy! Look! Mr Grant is here! By the door! Go!"
+  "key": "02b88642",
+  "text": "S. U. I. T. C. A. S. E.",
+  "voice": "penny"
  },
  {
-  "key": "02bde8fe",
-  "text": "Can you make it cheaper?"
+  "key": "038eda8e",
+  "text": "Sorry, can you speak slowly?",
+  "voice": "me"
  },
  {
-  "key": "02ff3909",
-  "text": "Fly? I am not a pigeon!"
+  "key": "042dc25a",
+  "text": "Yes, very far. Two hours.",
+  "voice": "me"
  },
  {
-  "key": "03274595",
-  "text": "teacher"
- },
- {
-  "key": "03ce91ae",
-  "text": "What does \"DD\" mean?"
- },
- {
-  "key": "042482c5",
-  "text": "702? There is no flight 702. Check again."
- },
- {
-  "key": "0448bc5b",
-  "text": "kebab, please!"
- },
- {
-  "key": "04b0f84b",
-  "text": "What is the weather like in your city?"
+  "key": "046acfa5",
+  "text": "Yes, it is difficult. But I like it.",
+  "voice": "me"
  },
  {
   "key": "053942dd",
-  "text": "boarding pass. flight: PH 207. TO: port happy. date: 03/05. seat: 14C"
+  "text": "boarding pass. flight: PH 207. TO: port happy. date: 03/05. seat: 14C",
+  "voice": "f"
  },
  {
-  "key": "053e3512",
-  "text": "A cafe! Ha. My kebab stall is a cafe now."
+  "key": "0560fa03",
+  "text": "My teacher is Mister Albert.",
+  "voice": "me"
  },
  {
-  "key": "05484870",
-  "text": "PH 702."
- },
- {
-  "key": "0596ebab",
-  "text": "Well done. You did it in English. Alone. Without lies. Almost."
- },
- {
-  "key": "0597dd04",
-  "text": "No, no. English only. Rules."
- },
- {
-  "key": "05b3d18f",
-  "text": "Tag PH 7731. And the bag says... PH 7731. Interesting."
+  "key": "05aac63c",
+  "text": "In this country we write the day first, then the month. Three May: 03/05.",
+  "voice": "penny"
  },
  {
   "key": "05f11f12",
-  "text": "going once"
+  "text": "going once",
+  "voice": "f"
  },
  {
   "key": "063cc34e",
-  "text": "Hello! Nice to meet you."
+  "text": "Hello! Nice to meet you.",
+  "voice": "f"
  },
  {
-  "key": "064f8f8a",
-  "text": "Now the hard part. Where will you do the interview? Not on a bench, I hope."
+  "key": "06743a67",
+  "text": "Can I borrow your phone?",
+  "voice": "me"
  },
  {
   "key": "06d5a845",
-  "text": "question"
- },
- {
-  "key": "06e197c9",
-  "text": "It is leather and old."
+  "text": "question",
+  "voice": "f"
  },
  {
   "key": "07115077",
-  "text": "guaranteed"
- },
- {
-  "key": "0723e6ab",
-  "text": "Lot fourteen: a black leather suitcase. The form says: a gold watch inside! Starting at ten pounds."
+  "text": "guaranteed",
+  "voice": "f"
  },
  {
   "key": "073a6773",
-  "text": "lost baggage auction. Sunday, 10:00, Hall B. Registration: £30 (cash only). Bring your own money for bids.. No refunds."
+  "text": "lost baggage auction. Sunday, 10:00, Hall B. Registration: £30 (cash only). Bring your own money for bids.. No refunds.",
+  "voice": "f"
  },
  {
-  "key": "07bd1941",
-  "text": "And the jar?"
+  "key": "08f6bb2d",
+  "text": "coffee, please!",
+  "voice": "customer_f"
  },
  {
-  "key": "07ff7eb5",
-  "text": "I know. I will do my best."
+  "key": "091430db",
+  "text": "Lot thirteen: a box of shoes. Sold for six! And now... lot fourteen.",
+  "voice": "auctioneer"
  },
  {
-  "key": "097cef40",
-  "text": "It is leather, not plastic."
+  "key": "0954c465",
+  "text": "Excellent! True. Port Happy IS near the sea.",
+  "voice": "albert"
  },
  {
-  "key": "0abeebe4",
-  "text": "Ten from bidder thirteen!"
+  "key": "09b4eae4",
+  "text": "Careful: \"it has two wheels\". Not \"it have\".",
+  "voice": "penny"
  },
  {
-  "key": "0b69526c",
-  "text": "When will you come home?"
+  "key": "09da5034",
+  "text": "chicken, please!",
+  "voice": "customer_f"
  },
  {
-  "key": "0bc38ac4",
-  "text": "Deal! Take my money!"
+  "key": "09dc7d38",
+  "text": "And can you add three bottles of water?",
+  "voice": "customer"
+ },
+ {
+  "key": "09e420bd",
+  "text": "Four? Like the fisherman’s bag?",
+  "voice": "clerk"
+ },
+ {
+  "key": "09ec0010",
+  "text": "OK. Thank you, young man.",
+  "voice": "customer"
+ },
+ {
+  "key": "0aa0170b",
+  "text": "Here is ten pounds.",
+  "voice": "customer"
+ },
+ {
+  "key": "0b1a42a7",
+  "text": "Thank you. Now tell the class: why do you need English?",
+  "voice": "penny"
+ },
+ {
+  "key": "0b3e9596",
+  "text": "It has four wheels.",
+  "voice": "me"
+ },
+ {
+  "key": "0b96f9db",
+  "text": "Seven, seven, three, one. Not seven, seven, one, three.",
+  "voice": "clerk"
+ },
+ {
+  "key": "0bc83468",
+  "text": "Do you take cards?",
+  "voice": "tourist"
  },
  {
   "key": "0bde37a6",
-  "text": "Shopping list:. 2 cans of white paint. 1 big brush. 3 old rags"
+  "text": "Shopping list:. 2 cans of white paint. 1 big brush. 3 old rags",
+  "voice": "f"
+ },
+ {
+  "key": "0bf00620",
+  "text": "Ten from seventy-seven!",
+  "voice": "auctioneer"
+ },
+ {
+  "key": "0c0750ef",
+  "text": "Go on. I am listening.",
+  "voice": "manager"
+ },
+ {
+  "key": "0c16305b",
+  "text": "fragile",
+  "voice": "me"
+ },
+ {
+  "key": "0c583248",
+  "text": "A certificate? Nice. But it proves nothing about the bag.",
+  "voice": "manager"
+ },
+ {
+  "key": "0cabbd0d",
+  "text": "Can I have another pen?",
+  "voice": "me"
  },
  {
   "key": "0cbc8ba4",
-  "text": "sign"
+  "text": "sign",
+  "voice": "f"
  },
  {
-  "key": "0ccc55f1",
-  "text": "It is my suitcase. It is my grandfather’s watch."
- },
- {
-  "key": "0d103ff2",
-  "text": "There is a scratch on the glass."
- },
- {
-  "key": "0d28ad11",
-  "text": "Hey! That is my bag! My worms!"
- },
- {
-  "key": "0d3a38b0",
-  "text": "A small pink plastic suitcase with four wheels."
+  "key": "0cc2400d",
+  "text": "I lost my suitcase.",
+  "voice": "me"
  },
  {
   "key": "0d523ad5",
-  "text": "sock"
+  "text": "sock",
+  "voice": "f"
  },
  {
-  "key": "0dd6a1c0",
-  "text": "Kebab is food, not a subject. But I like your honesty."
+  "key": "0db3545f",
+  "text": "tea, please!",
+  "voice": "customer_f"
  },
  {
-  "key": "0df71bee",
-  "text": "Argh! This bird! I will be back, boy!"
+  "key": "0dda6139",
+  "text": "I am fine, thank you.",
+  "voice": "me"
  },
  {
-  "key": "0e50ea39",
-  "text": "I lost my suitcase."
+  "key": "0e1d3bfe",
+  "text": "I study English every day.",
+  "voice": "me"
  },
  {
-  "key": "0e6bde06",
-  "text": "Homework: find your bag tag number."
+  "key": "0e3a2b5a",
+  "text": "I see. Very broken. Let me look.",
+  "voice": "master"
  },
  {
-  "key": "0f746cf3",
-  "text": "Cherry jam. My grandmother made it."
+  "key": "0e50f286",
+  "text": "Chicken or fish?",
+  "voice": "me"
+ },
+ {
+  "key": "0e7191be",
+  "text": "cash",
+  "voice": "me"
+ },
+ {
+  "key": "0ee9e157",
+  "text": "Double seven, three, one.",
+  "voice": "penny"
  },
  {
   "key": "0f8a5260",
-  "text": "september"
+  "text": "September",
+  "voice": "f"
  },
  {
-  "key": "0fab1d92",
-  "text": "Can I have a large cola?"
- },
- {
-  "key": "0fb64cd8",
-  "text": "Is that... a pigeon? In the library?"
+  "key": "0fb29f35",
+  "text": "I cannot connect.",
+  "voice": "me"
  },
  {
   "key": "100e165b",
-  "text": "jacket"
+  "text": "jacket",
+  "voice": "f"
+ },
+ {
+  "key": "1011e4c6",
+  "text": "Sure. What day and what time?",
+  "voice": "student"
  },
  {
   "key": "102171e2",
-  "text": "Dear student,. classes start in 30 days.. First: an English level test.. — Royal University of Ingleton"
- },
- {
-  "key": "10707ceb",
-  "text": "A certificate? Nice. But it proves nothing about the bag."
+  "text": "Dear student,. classes start in 30 days.. First: an English level test.. — Royal University of Ingleton",
+  "voice": "f"
  },
  {
   "key": "10bc2abf",
-  "text": "apple"
- },
- {
-  "key": "10d683f8",
-  "text": "Pink? Yes! Here you go!"
+  "text": "apple",
+  "voice": "f"
  },
  {
   "key": "10db3984",
-  "text": "last price"
+  "text": "last price",
+  "voice": "f"
  },
  {
-  "key": "11877f4e",
-  "text": "Good morning, ladies and gentlemen! Lot one: a red bicycle helmet. Who starts at five pounds?"
+  "key": "1185f4be",
+  "text": "Day. Two numbers. Like 03.",
+  "voice": "clerk"
  },
  {
-  "key": "119866b7",
-  "text": "You are back! One hundred pounds, my friend."
+  "key": "11932dd5",
+  "text": "egg, please!",
+  "voice": "customer"
  },
  {
-  "key": "123ee376",
-  "text": "To my grandson."
+  "key": "11bcdadd",
+  "text": "Good luck! I will be very quiet.",
+  "voice": "student"
+ },
+ {
+  "key": "11c09c77",
+  "text": "Your university? Which one? We do not have a university here.",
+  "voice": "student"
+ },
+ {
+  "key": "1243d399",
+  "text": "Good. But check everything before you sign. Every detail.",
+  "voice": "albert"
  },
  {
   "key": "124aec70",
-  "text": "left"
+  "text": "left",
+  "voice": "f"
  },
  {
   "key": "127e5c5e",
-  "text": "discount"
+  "text": "discount",
+  "voice": "f"
  },
  {
-  "key": "1344fe4b",
-  "text": "I miss you."
+  "key": "128e8ed5",
+  "text": "No, dear. E — «и». I — «ай». Write it down.",
+  "voice": "penny"
  },
  {
-  "key": "13ad19f7",
-  "text": "Money talks, boy. Going once..."
+  "key": "12d53205",
+  "text": "Where do you live now?",
+  "voice": "albert"
  },
  {
-  "key": "13b0443d",
-  "text": "It is slow near the door. Sit by the window. The signal is better there."
+  "key": "12ee08d3",
+  "text": "Buy a cheap phrasebook. Buy a thermos. Sell tea. Grow.",
+  "voice": "albert"
  },
  {
-  "key": "14254f50",
-  "text": "Thank you for everything, Miss Penny."
+  "key": "1367c380",
+  "text": "Whatisyourname?",
+  "voice": "ash"
  },
  {
-  "key": "1506abeb",
-  "text": "sold for eight"
+  "key": "139182fe",
+  "text": "Is the manager here?",
+  "voice": "me"
+ },
+ {
+  "key": "1422e26a",
+  "text": "See you on Friday!",
+  "voice": "me"
+ },
+ {
+  "key": "14c6672f",
+  "text": "Would you like sugar?",
+  "voice": "me"
  },
  {
   "key": "152f19e6",
-  "text": "every day"
+  "text": "every day",
+  "voice": "f"
+ },
+ {
+  "key": "155d4f4c",
+  "text": "left",
+  "voice": "me"
  },
  {
   "key": "15683d3d",
-  "text": "no refunds"
+  "text": "no refunds",
+  "voice": "f"
  },
  {
-  "key": "15a7bdde",
-  "text": "Pink and plastic? I do not think so, dear."
+  "key": "1582d243",
+  "text": "There is an English course in town. Learn to write, then come back.",
+  "voice": "clerk"
  },
  {
-  "key": "15c37102",
-  "text": "I see. Very broken. Let me look."
- },
- {
-  "key": "160bdb89",
-  "text": "kebab seller"
+  "key": "1649a8b6",
+  "text": "Bags with no claim for thirty days are sold at an auction.",
+  "voice": "penny"
  },
  {
   "key": "1660eb12",
-  "text": "gate"
+  "text": "gate",
+  "voice": "f"
+ },
+ {
+  "key": "1666db9f",
+  "text": "Hey, mate! Kebab? Only five pounds!",
+  "voice": "ash"
  },
  {
   "key": "168c26dd",
-  "text": "January"
+  "text": "January",
+  "voice": "f"
  },
  {
-  "key": "170908d7",
-  "text": "It is black and leather."
+  "key": "16988865",
+  "text": "two",
+  "voice": "me"
  },
  {
-  "key": "17535365",
-  "text": "Large? Dear, you will swim in it!"
+  "key": "16c74208",
+  "text": "Hmm. Black, large, hard shell, a seven-seven number... The computer found this one.",
+  "voice": "clerk"
  },
  {
-  "key": "1769409c",
-  "text": "Mate! You look terrible. What is wrong?"
+  "key": "1740f60f",
+  "text": "It has two wheels. One wheel is noisy.",
+  "voice": "me"
  },
  {
-  "key": "17e449c8",
-  "text": "Really? Show me."
+  "key": "17aab952",
+  "text": "To my grandson.",
+  "voice": "me"
  },
  {
-  "key": "182b07b2",
-  "text": "Please bring your passport."
+  "key": "17d4f36f",
+  "text": "A bird did it.",
+  "voice": "me"
+ },
+ {
+  "key": "1893f000",
+  "text": "Seventy-seven thousand? No, dear. Read the numbers one by one.",
+  "voice": "clerk"
  },
  {
   "key": "18a7beee",
-  "text": "empty"
+  "text": "empty",
+  "voice": "f"
  },
  {
-  "key": "18e15985",
-  "text": "Day. Two numbers. Like 03."
+  "key": "18ac845a",
+  "text": "Phones on my desk, please. Ten questions. Twenty minutes.",
+  "voice": "penny"
  },
  {
-  "key": "191d51b9",
-  "text": "Usually ten or twenty pounds. But a bag with a gold watch... maybe more."
+  "key": "18d9932b",
+  "text": "Wonderful. Bring fifty pounds and a notebook.",
+  "voice": "penny"
+ },
+ {
+  "key": "18e8214f",
+  "text": "village",
+  "voice": "me"
+ },
+ {
+  "key": "1928be66",
+  "text": "What do you study?",
+  "voice": "journalist"
+ },
+ {
+  "key": "19810cae",
+  "text": "Right? But the sign says left...",
+  "voice": "tourist"
+ },
+ {
+  "key": "1a417aa9",
+  "text": "level",
+  "voice": "me"
+ },
+ {
+  "key": "1a744b0a",
+  "text": "An interview? About your university? Where you have never been?",
+  "voice": "albert"
  },
  {
   "key": "1a956a35",
-  "text": "thirty"
- },
- {
-  "key": "1a9f85c5",
-  "text": "And my grandfather’s gold watch."
+  "text": "thirty",
+  "voice": "f"
  },
  {
   "key": "1ab97f1f",
-  "text": "slowly"
+  "text": "slowly",
+  "voice": "f"
  },
  {
-  "key": "1ac0736d",
-  "text": "True... but maybe not for the newspaper, mate."
+  "key": "1aea5491",
+  "text": "teacher",
+  "voice": "me"
  },
  {
-  "key": "1bdfb616",
-  "text": "Mate! Big news! I got the food order for the auction! Fifty kebabs! I need you."
+  "key": "1b672faf",
+  "text": "No money? I need help. Rush hour is crazy!",
+  "voice": "ash"
  },
  {
-  "key": "1c324cfc",
-  "text": "wheel"
+  "key": "1b779b2e",
+  "text": "Go away!",
+  "voice": "me"
  },
  {
-  "key": "1c419400",
-  "text": "This is our library."
+  "key": "1b893077",
+  "text": "Thank you so much! You saved me!",
+  "voice": "me"
  },
  {
-  "key": "1c46267a",
-  "text": "Please stop the auction!"
+  "key": "1c2ccbc3",
+  "text": "Maybe. Fill in the form, and we will look.",
+  "voice": "clerk"
  },
  {
   "key": "1c90ef81",
-  "text": "lesson"
+  "text": "lesson",
+  "voice": "f"
  },
  {
-  "key": "1d87a34c",
-  "text": "Yes! Hot tea helps."
+  "key": "1cebe6fc",
+  "text": "Yes. Ash, Albert and a pigeon called Gary.",
+  "voice": "me"
  },
  {
-  "key": "1d8fa6a9",
-  "text": "Miss Penny! She is my cousin. Good. Then we can start."
+  "key": "1d2905d5",
+  "text": "screen",
+  "voice": "me"
  },
  {
-  "key": "1d957160",
-  "text": "Three from bidder seventy-seven! Four? Four from the lady. Sold for four!"
+  "key": "1d3ddf48",
+  "text": "Nice to meet you too!",
+  "voice": "me"
  },
  {
-  "key": "1dad9573",
-  "text": "I will write it in my language."
+  "key": "1d706786",
+  "text": "Not bad for a man with no AI! Here, your money.",
+  "voice": "ash"
+ },
+ {
+  "key": "1d7758cd",
+  "text": "lesson",
+  "voice": "me"
+ },
+ {
+  "key": "1d8a8919",
+  "text": "I arrived a month ago.",
+  "voice": "me"
+ },
+ {
+  "key": "1df0d73a",
+  "text": "onion",
+  "voice": "me"
+ },
+ {
+  "key": "1df97c7c",
+  "text": "Eighty pounds. Going once... going twice...",
+  "voice": "auctioneer"
+ },
+ {
+  "key": "1e096b68",
+  "text": "W. H. E. E. L.",
+  "voice": "penny"
+ },
+ {
+  "key": "1e577c09",
+  "text": "Gary! Give it back! That is homework!",
+  "voice": "ash"
+ },
+ {
+  "key": "1e68d4d7",
+  "text": "I will write it in my language.",
+  "voice": "me"
  },
  {
   "key": "1e75f8c9",
-  "text": "library rules. 1. Be quiet.. 2. No food or drinks.. 3. No phone calls in the reading room.. 4. Video calls: Room 2 only. Book at the desk."
+  "text": "library rules. 1. Be quiet.. 2. No food or drinks.. 3. No phone calls in the reading room.. 4. Video calls: Room 2 only. Book at the desk.",
+  "voice": "f"
  },
  {
-  "key": "1e7f8089",
-  "text": "Here is ten pounds."
+  "key": "1e809017",
+  "text": "tag",
+  "voice": "me"
  },
  {
-  "key": "1e86876a",
-  "text": "sixty seventy eighty."
+  "key": "1e85fca5",
+  "text": "Sorry, it is my mistake.",
+  "voice": "me"
  },
  {
-  "key": "1f02883a",
-  "text": "Spell your first name for me."
+  "key": "1eafba09",
+  "text": "Which flight were you on?",
+  "voice": "clerk"
  },
  {
-  "key": "1fe4c9c0",
-  "text": "Yes. Ash, Albert and a pigeon called Gary."
+  "key": "1eb70c1e",
+  "text": "No, everything is clear.",
+  "voice": "me"
+ },
+ {
+  "key": "1f25e9f1",
+  "text": "Oh no! What colour is it?",
+  "voice": "clerk"
+ },
+ {
+  "key": "1f28821b",
+  "text": "It is black and leather.",
+  "voice": "me"
+ },
+ {
+  "key": "1fa103fb",
+  "text": "cheaper",
+  "voice": "me"
  },
  {
   "key": "20093d88",
-  "text": "newspaper"
+  "text": "newspaper",
+  "voice": "f"
  },
  {
-  "key": "20a80100",
-  "text": "It has a red strap."
+  "key": "2058ab44",
+  "text": "Homework: write five sentences about your bag.",
+  "voice": "penny"
  },
  {
-  "key": "20cce011",
-  "text": "Good. Go on."
+  "key": "20c26f57",
+  "text": "rain",
+  "voice": "me"
+ },
+ {
+  "key": "20d971e9",
+  "text": "apple, please!",
+  "voice": "customer_f"
+ },
+ {
+  "key": "20de2900",
+  "text": "For free?! My friend, I have three children.",
+  "voice": "master"
+ },
+ {
+  "key": "211a656f",
+  "text": "Hello, I need twelve kebabs, no onion, for half past nine.",
+  "voice": "customer"
  },
  {
   "key": "21580954",
-  "text": "fake"
+  "text": "fake",
+  "voice": "f"
  },
  {
-  "key": "219de500",
-  "text": "Before you go: one practice form. Like at the airport."
+  "key": "215c08f6",
+  "text": "A polyglot? In my beginners class? Hmm.",
+  "voice": "penny"
  },
  {
-  "key": "21eb5036",
-  "text": "And worms for me! Ha! Just joking."
+  "key": "21ab68d8",
+  "text": "My favourite subject is speaking.",
+  "voice": "me"
  },
  {
-  "key": "2205c667",
-  "text": "Of course. Anything else?"
+  "key": "21fb597a",
+  "text": "Any questions?",
+  "voice": "clerk"
+ },
+ {
+  "key": "21fc8307",
+  "text": "Double seven, three, one. Thank you.",
+  "voice": "clerk"
  },
  {
   "key": "225e036d",
-  "text": "pink"
+  "text": "pink",
+  "voice": "f"
  },
  {
-  "key": "22cf7994",
-  "text": "Raise your number when you want to bid."
+  "key": "22a5ba80",
+  "text": "fake",
+  "voice": "me"
  },
  {
-  "key": "22d02b87",
-  "text": "Yes? Quickly, please."
+  "key": "22ff6522",
+  "text": "My CD! That bird is not a student!",
+  "voice": "rusty"
  },
  {
-  "key": "234d326e",
-  "text": "tea, please!"
+  "key": "23741fa9",
+  "text": "Chicken, please!",
+  "voice": "me"
  },
  {
   "key": "23a0d95c",
-  "text": "size"
+  "text": "size",
+  "voice": "f"
  },
  {
-  "key": "242c1537",
-  "text": "I took the wrong plane."
+  "key": "242d1800",
+  "text": "One hundred? Show me the cash, please.",
+  "voice": "auctioneer"
  },
  {
-  "key": "24454f81",
-  "text": "I am nineteen years old."
+  "key": "257d19b3",
+  "text": "There are one hundred and twelve stairs.",
+  "voice": "albert"
  },
  {
-  "key": "24f208e4",
-  "text": "message"
- },
- {
-  "key": "251d673b",
-  "text": "It has two wheels. One wheel is noisy."
+  "key": "25ad8a63",
+  "text": "He wants you nervous. Breathe. Count in English: thirty, forty, fifty...",
+  "voice": "albert"
  },
  {
   "key": "25d4a652",
-  "text": "potato"
+  "text": "potato",
+  "voice": "f"
  },
  {
-  "key": "265787d9",
-  "text": "At three o’clock, right?"
+  "key": "25f3a756",
+  "text": "PH 207. The Port Happy flight. Yes, many bags went to Londorf that day.",
+  "voice": "clerk"
  },
  {
-  "key": "26a81754",
-  "text": "Water? Why?"
+  "key": "26223b37",
+  "text": "A new phone! In a box! Only twenty pounds!",
+  "voice": "rusty"
  },
  {
-  "key": "26cc6eea",
-  "text": "Just sign the contract. Thirty pounds."
+  "key": "2684d33c",
+  "text": "Yes. Come back at five.",
+  "voice": "master"
  },
  {
-  "key": "2709fb05",
-  "text": "And one rule in my class: no phones. No AI. Your head only."
+  "key": "26c26367",
+  "text": "Hey... You need money? Work here today. No phone, no AI. Just you and English.",
+  "voice": "ash"
+ },
+ {
+  "key": "2720b64e",
+  "text": "Wow! A famous person in my library!",
+  "voice": "student"
+ },
+ {
+  "key": "27362dc8",
+  "text": "Yes? Quickly, please.",
+  "voice": "manager"
  },
  {
   "key": "27846215",
-  "text": "history — shelf 4. fragile: old maps"
+  "text": "history — shelf 4. fragile: old maps",
+  "voice": "f"
  },
  {
-  "key": "27938caa",
-  "text": "Go away!"
+  "key": "27895c7a",
+  "text": "I come from a small village.",
+  "voice": "me"
  },
  {
-  "key": "27e72360",
-  "text": "Your university? Which one? We do not have a university here."
+  "key": "28048541",
+  "text": "Can you repair it?",
+  "voice": "me"
  },
  {
-  "key": "27fd2b56",
-  "text": "Our course is six weeks. It costs five hundred pounds. Payment today, please."
+  "key": "28102c83",
+  "text": "I am the journalist. Ready? Where are you from?",
+  "voice": "albert"
  },
  {
-  "key": "2898c85b",
-  "text": "Pleasure doing business! Bye!"
+  "key": "281eeb1e",
+  "text": "a jar of jam",
+  "voice": "me"
+ },
+ {
+  "key": "283c1b05",
+  "text": "Sorry for the wait. Oh! It is you. The boy with no suitcase.",
+  "voice": "clerk"
+ },
+ {
+  "key": "28900701",
+  "text": "Sorry, I cannot. The passenger must write it.",
+  "voice": "clerk"
  },
  {
   "key": "28999611",
-  "text": "new"
+  "text": "new",
+  "voice": "f"
  },
  {
   "key": "28ff8847",
-  "text": "straight"
+  "text": "straight",
+  "voice": "f"
  },
  {
-  "key": "2934362d",
-  "text": "I arrived a month ago."
+  "key": "29091d2d",
+  "text": "J. A. M.",
+  "voice": "penny"
  },
  {
   "key": "29520bb4",
-  "text": "repair"
+  "text": "repair",
+  "voice": "f"
  },
  {
-  "key": "29b62905",
-  "text": "Tomorrow!"
- },
- {
-  "key": "29cde41c",
-  "text": "Eighty. Cash. Right now."
+  "key": "2a4ec1f5",
+  "text": "Soon, I hope.",
+  "voice": "me"
  },
  {
   "key": "2a5e5203",
-  "text": "contract"
+  "text": "contract",
+  "voice": "f"
  },
  {
-  "key": "2a799d8d",
-  "text": "No, I have no friends."
+  "key": "2b034d74",
+  "text": "Because people get thirsty?.. Is this a real shop?",
+  "voice": "customer"
  },
  {
-  "key": "2ba4b5cb",
-  "text": "one hundred"
+  "key": "2b1a9c47",
+  "text": "No, please. I am shy.",
+  "voice": "me"
  },
  {
-  "key": "2bd16ccd",
-  "text": "But... I am sorry. It is not in storage any more."
+  "key": "2b321137",
+  "text": "15:00",
+  "voice": "me"
  },
  {
-  "key": "2bdfc168",
-  "text": "Sorry, I cannot. The passenger must write it."
+  "key": "2b8bad77",
+  "text": "Andwhatdoyoudoinyourfreetime?",
+  "voice": "ash"
  },
  {
-  "key": "2be22b2f",
-  "text": "Exactly! Most beginners get this wrong."
+  "key": "2c727830",
+  "text": "There is a storage fee: twenty pounds. Rules are rules.",
+  "voice": "manager"
  },
  {
-  "key": "2c1dda53",
-  "text": "Two chicken kebabs and one large water, please."
- },
- {
-  "key": "2c4f11e0",
-  "text": "Right. See you at three."
+  "key": "2c742dd4",
+  "text": "Chicken, please.",
+  "voice": "me"
  },
  {
   "key": "2c7d2340",
-  "text": "Last call for Port Happy!"
+  "text": "Last call for Port Happy!",
+  "voice": "f"
  },
  {
-  "key": "2cdaadca",
-  "text": "Not bad for a man with no AI! Here, your money."
+  "key": "2c7fc16d",
+  "text": "It is for my university.",
+  "voice": "me"
  },
  {
-  "key": "2dba36dc",
-  "text": "Sorry, no black suitcases. Come back next week."
+  "key": "2d08be7a",
+  "text": "Excuse me! Is anybody here?",
+  "voice": "me"
  },
  {
-  "key": "2de45056",
-  "text": "salt, please!"
+  "key": "2d50d466",
+  "text": "They found it?! Free kebab! For the gold watch!",
+  "voice": "ash"
  },
  {
-  "key": "2e091c5d",
-  "text": "No, it is very easy. I am a polyglot."
- },
- {
-  "key": "2e14dcd6",
-  "text": "Go straight, then turn left."
- },
- {
-  "key": "2e52339e",
-  "text": "fragile! Can you not read?!"
- },
- {
-  "key": "2e5f3be7",
-  "text": "Smart boy... I will be back."
- },
- {
-  "key": "2e6e639f",
-  "text": "A noisy wheel. That is a good detail."
+  "key": "2dd11481",
+  "text": "True... but maybe not for the newspaper, mate.",
+  "voice": "ash"
  },
  {
   "key": "2e7fcbd3",
-  "text": "handle"
+  "text": "handle",
+  "voice": "f"
+ },
+ {
+  "key": "2eb99037",
+  "text": "Thank you!",
+  "voice": "me"
  },
  {
   "key": "2ebccf64",
-  "text": "airport auction. lost bags — friday, 10:00"
+  "text": "airport auction. lost bags — friday, 10:00",
+  "voice": "f"
  },
  {
-  "key": "2efdc3a3",
-  "text": "Five! Do I hear eight? Eight! Ten? Going once... going twice... sold for eight pounds!"
+  "key": "2ecc8fd9",
+  "text": "A new screen is one hundred pounds.",
+  "voice": "master"
  },
  {
-  "key": "2fdf4540",
-  "text": "Fifty!"
+  "key": "2fdcd4a4",
+  "text": "And the jar?",
+  "voice": "manager"
  },
  {
   "key": "3012ffd1",
-  "text": "going twice"
+  "text": "going twice",
+  "voice": "f"
  },
  {
-  "key": "30c71a35",
-  "text": "Can you repair it?"
+  "key": "30819551",
+  "text": "plane",
+  "voice": "me"
  },
  {
-  "key": "30fdd9cc",
-  "text": "After thirty days, bags go to the auction. Your bag is lot fourteen."
+  "key": "312ebf9f",
+  "text": "Hmm. \"Hard shell\" usually means plastic. Leather is \"soft\". Well... let us hope.",
+  "voice": "albert"
  },
  {
-  "key": "3134f65e",
-  "text": "OK. Thank you, young man."
+  "key": "31623edf",
+  "text": "mistake",
+  "voice": "me"
  },
  {
-  "key": "31ca3f5b",
-  "text": "Andwhatdoyoudoinyourfreetime?"
- },
- {
-  "key": "32ac03d9",
-  "text": "Soon, I hope."
+  "key": "31a4fc31",
+  "text": "Double seven, three, one.",
+  "voice": "me"
  },
  {
   "key": "32e9e90d",
-  "text": "colour: ____. size: ____. material: ____. wheels: ____. contents: ____"
+  "text": "colour: ____. size: ____. material: ____. wheels: ____. contents: ____",
+  "voice": "f"
  },
  {
   "key": "32eb045f",
-  "text": "refund"
+  "text": "refund",
+  "voice": "f"
  },
  {
   "key": "32f974ec",
-  "text": "yourself"
+  "text": "yourself",
+  "voice": "f"
  },
  {
-  "key": "337dbd77",
-  "text": "At five o’clock?"
+  "key": "33029cf1",
+  "text": "I understand. Goodbye.",
+  "voice": "customer"
  },
  {
-  "key": "34543eea",
-  "text": "Because people get thirsty?.. Is this a real shop?"
+  "key": "33674deb",
+  "text": "No. The CD may be empty. I read it.",
+  "voice": "me"
+ },
+ {
+  "key": "3414405e",
+  "text": "You never paid for my sleep course. Now I take your watch. Fair, yes?",
+  "voice": "rusty"
  },
  {
   "key": "346f3b69",
-  "text": "description"
+  "text": "description",
+  "voice": "f"
  },
  {
-  "key": "34c0390c",
-  "text": "And who is your teacher?"
+  "key": "34978484",
+  "text": "Yes, I can. But you need a new screen.",
+  "voice": "master"
  },
  {
-  "key": "34fabf69",
-  "text": "An honest answer. That is a start."
+  "key": "34a4e3e2",
+  "text": "OK! Here is thirty pounds!",
+  "voice": "me"
  },
  {
-  "key": "35d0756b",
-  "text": "No, please. I am shy."
+  "key": "34c9e9bd",
+  "text": "Sorry, no black suitcases. Come back next week.",
+  "voice": "clerk"
+ },
+ {
+  "key": "34f82cbd",
+  "text": "date",
+  "voice": "me"
+ },
+ {
+  "key": "35035496",
+  "text": "Bidder seventy-seven, do you have the money?",
+  "voice": "auctioneer"
+ },
+ {
+  "key": "352bcff4",
+  "text": "Kebab is food, not a subject. But I like your honesty.",
+  "voice": "albert"
+ },
+ {
+  "key": "3582b738",
+  "text": "Found it. Black, leather, red strap, two wheels, tag PH 7731.",
+  "voice": "clerk"
+ },
+ {
+  "key": "358cba81",
+  "text": "Just sign the contract. Thirty pounds.",
+  "voice": "rusty"
+ },
+ {
+  "key": "35b8fbc5",
+  "text": "Ha! Free kebab for you. Forever. Well... for a week.",
+  "voice": "ash"
+ },
+ {
+  "key": "35d960e8",
+  "text": "My best customer! I have a special offer for you.",
+  "voice": "rusty"
  },
  {
   "key": "35e5a311",
-  "text": "back IN 5 minutes. Please ring the bell."
+  "text": "back IN 5 minutes. Please ring the bell.",
+  "voice": "f"
  },
  {
-  "key": "35f7cbc2",
-  "text": "The watch is wrapped in a sock."
+  "key": "35f0360a",
+  "text": "Hey! And who am I? A kebab?",
+  "voice": "ash"
+ },
+ {
+  "key": "3623e63c",
+  "text": "Empty? Who told you that? Your AI?",
+  "voice": "rusty"
  },
  {
   "key": "3641595a",
-  "text": "ago"
+  "text": "ago",
+  "voice": "f"
  },
  {
   "key": "364b5f18",
-  "text": "password"
+  "text": "password",
+  "voice": "f"
  },
  {
-  "key": "36599df4",
-  "text": "Time is the best teacher. Your grandfather was a wise man."
+  "key": "368b3dcf",
+  "text": "I know what is inside.",
+  "voice": "me"
  },
  {
-  "key": "3714d99a",
-  "text": "Rule number one: do not lie. Say the truth. But not all of it."
- },
- {
-  "key": "373311f6",
-  "text": "B. L. A. C. K."
+  "key": "36c4fd33",
+  "text": "Fly? I am not a pigeon!",
+  "voice": "tourist"
  },
  {
   "key": "37386ae0",
-  "text": "ID"
+  "text": "ID",
+  "voice": "f"
  },
  {
   "key": "374d6405",
-  "text": "lot 14. Black leather suitcase, red strap.. Contents: socks, jam, gold watch.. auction: tomorrow, 10:00. Starting price: £10"
+  "text": "lot 14. Black leather suitcase, red strap.. Contents: socks, jam, gold watch.. auction: tomorrow, 10:00. Starting price: £10",
+  "voice": "f"
  },
  {
-  "key": "37758aa3",
-  "text": "You take the phone orders. In English. No translator. Ready?"
- },
- {
-  "key": "377be7f7",
-  "text": "fragile"
+  "key": "37aeb5cb",
+  "text": "Yes, all cards!",
+  "voice": "me"
  },
  {
   "key": "37fd327a",
-  "text": "room"
+  "text": "room",
+  "voice": "f"
+ },
+ {
+  "key": "385d77da",
+  "text": "Young man, I was a teacher for forty years. I know when a student lies.",
+  "voice": "albert"
+ },
+ {
+  "key": "38b90aee",
+  "text": "A noisy wheel. That is a good detail.",
+  "voice": "clerk"
+ },
+ {
+  "key": "38c6d4a7",
+  "text": "What is the weather like in your city?",
+  "voice": "ash"
  },
  {
   "key": "38e70f69",
-  "text": "minute"
+  "text": "minute",
+  "voice": "f"
  },
  {
-  "key": "39f5e332",
-  "text": "bread, please!"
+  "key": "399a3980",
+  "text": "I am from a small village.",
+  "voice": "me"
  },
  {
-  "key": "3a37f46b",
-  "text": "Yes, they are the same."
+  "key": "39a55e3e",
+  "text": "Yes! I will pay five hundred today!",
+  "voice": "me"
  },
  {
-  "key": "3a5fc6da",
-  "text": "Sure. But only one minute. I have customers!"
+  "key": "3a4930a3",
+  "text": "quiet",
+  "voice": "me"
  },
  {
-  "key": "3a5fee41",
-  "text": "Leather? Then it is a soft bag, not a hard shell."
+  "key": "3a793fd5",
+  "text": "Thank you! Good luck with your studies!",
+  "voice": "journalist"
+ },
+ {
+  "key": "3a8c49de",
+  "text": "A cafe! Ha. My kebab stall is a cafe now.",
+  "voice": "ash"
+ },
+ {
+  "key": "3b0f34e3",
+  "text": "Eating?.. OK. Great news anyway!",
+  "voice": "clerk"
  },
  {
   "key": "3b1787cc",
-  "text": "manager"
+  "text": "manager",
+  "voice": "f"
  },
  {
-  "key": "3b455378",
-  "text": "Yes, speaking."
+  "key": "3ba85227",
+  "text": "Sorry, I am almost done.",
+  "voice": "me"
  },
  {
-  "key": "3b5bc96a",
-  "text": "No, it is a big cat."
+  "key": "3bc716e9",
+  "text": "Hot? It is nine degrees and raining!",
+  "voice": "tourist"
  },
  {
-  "key": "3ba3ee83",
-  "text": "Hmm. \"Hard shell\" usually means plastic. Leather is \"soft\". Well... let us hope."
+  "key": "3c6d2cf5",
+  "text": "strap",
+  "voice": "me"
  },
  {
-  "key": "3c5c382a",
-  "text": "Thirteen? I said thirty. Three-zero."
+  "key": "3ce315f3",
+  "text": "It is black.",
+  "voice": "me"
  },
  {
-  "key": "3c694558",
-  "text": "thank you"
+  "key": "3ce7d599",
+  "text": "Perfect! You are so kind!",
+  "voice": "tourist"
  },
  {
   "key": "3d146cef",
-  "text": "sorry?"
+  "text": "sorry?",
+  "voice": "f"
  },
  {
-  "key": "3dd04a04",
-  "text": "Here you are."
+  "key": "3d2d4c57",
+  "text": "Good morning, ladies and gentlemen! Lot one: a red bicycle helmet. Who starts at five pounds?",
+  "voice": "auctioneer"
  },
  {
-  "key": "3de71094",
-  "text": "Good. Ninety it is."
+  "key": "3d5c6a7d",
+  "text": "Lot seven. Who bids fifteen? Fifteen! Twenty? Going once... going twice... sold!",
+  "voice": "albert"
  },
  {
-  "key": "3ec610f6",
-  "text": "Back already? I forgot... Oh. A phone in your hand. Zero points for honesty, dear."
+  "key": "3d66ee29",
+  "text": "Thirteen!",
+  "voice": "albert"
  },
  {
-  "key": "3fa0fbee",
-  "text": "OK! Here is thirty pounds!"
+  "key": "3df2f874",
+  "text": "tea, please!",
+  "voice": "customer"
+ },
+ {
+  "key": "3df8daea",
+  "text": "Thank you. We will check the storage and call you. Today or tomorrow.",
+  "voice": "clerk"
+ },
+ {
+  "key": "3e37ee64",
+  "text": "Large, please.",
+  "voice": "me"
+ },
+ {
+  "key": "3ef6ea86",
+  "text": "It does! You are a good seller.",
+  "voice": "tourist"
+ },
+ {
+  "key": "3f2e4b26",
+  "text": "Here. For my worms. And one more thing: I know the manager, Mr Grant. He is a fair man.",
+  "voice": "fisher"
  },
  {
   "key": "3ff21de3",
-  "text": "without"
+  "text": "without",
+  "voice": "f"
  },
  {
-  "key": "40a6cffa",
-  "text": "Happy? It looks very sad to me."
+  "key": "40548142",
+  "text": "Twenty pounds!",
+  "voice": "me"
  },
  {
-  "key": "40e88c60",
-  "text": "Coming! One moment, please!"
+  "key": "40d3782f",
+  "text": "The password is on the wall. Behind you.",
+  "voice": "student"
  },
  {
-  "key": "417d6a7e",
-  "text": "Give it to me for free!"
- },
- {
-  "key": "4197f1a9",
-  "text": "Hey! Boy from the airport! You found my bag. I owe you."
- },
- {
-  "key": "41bb5e6f",
-  "text": "He wants you nervous. Breathe. Count in English: thirty, forty, fifty..."
+  "key": "41506a05",
+  "text": "Two chicken kebabs and one large water, please.",
+  "voice": "customer"
  },
  {
   "key": "42454824",
-  "text": "to"
+  "text": "to",
+  "voice": "f"
  },
  {
-  "key": "430d9b31",
-  "text": "Sorry, cash only."
+  "key": "42db1a41",
+  "text": "No, thank you.",
+  "voice": "me"
  },
  {
-  "key": "435304b2",
-  "text": "Good evening! First, please fill in this registration form."
+  "key": "42f93916",
+  "text": "Are you sure? Let us open it and check.",
+  "voice": "clerk"
  },
  {
-  "key": "437a755d",
-  "text": "Twenty from thirteen! Do I hear thirty?"
+  "key": "43340104",
+  "text": "Pink and plastic? I do not think so, dear.",
+  "voice": "penny"
+ },
+ {
+  "key": "435485fb",
+  "text": "Twenty pounds.",
+  "voice": "me"
+ },
+ {
+  "key": "43e2b1a0",
+  "text": "black",
+  "voice": "me"
  },
  {
   "key": "43e36503",
-  "text": "shirt"
+  "text": "shirt",
+  "voice": "f"
  },
  {
-  "key": "4406d43c",
-  "text": "apple, please!"
+  "key": "43e63164",
+  "text": "How much does a lot usually cost?",
+  "voice": "me"
+ },
+ {
+  "key": "4567f73b",
+  "text": "A lie is like a loan. Every day you pay more.",
+  "voice": "albert"
  },
  {
   "key": "4577a0d7",
-  "text": "speaking"
+  "text": "speaking",
+  "voice": "f"
  },
  {
-  "key": "46856811",
-  "text": "My best customer! I have a special offer for you."
+  "key": "45b459f6",
+  "text": "Lessons are on Monday and Wednesday, at seven in the evening.",
+  "voice": "penny"
  },
  {
-  "key": "4709a235",
-  "text": "Thirteen!"
+  "key": "45b7dedf",
+  "text": "I do not believe you.",
+  "voice": "me"
+ },
+ {
+  "key": "45b7fcc7",
+  "text": "Mr Grant! Please wait!",
+  "voice": "me"
+ },
+ {
+  "key": "460fd5ff",
+  "text": "Mate! You are famous! Can I put your photo on my stall?",
+  "voice": "ash"
+ },
+ {
+  "key": "463d6403",
+  "text": "On a claim form you must describe your bag. Colour, size, material, details.",
+  "voice": "penny"
+ },
+ {
+  "key": "46c7b11a",
+  "text": "Miss Penny! She is my cousin. Good. Then we can start.",
+  "voice": "clerk"
+ },
+ {
+  "key": "46df2f1e",
+  "text": "Excuse me! Where is Hotel Sunrise?",
+  "voice": "tourist"
  },
  {
   "key": "471a1a63",
-  "text": "village"
- },
- {
-  "key": "47bf14fe",
-  "text": "I have work for you. Paint the stairs. Twenty pounds."
+  "text": "village",
+  "voice": "f"
  },
  {
   "key": "47c66702",
-  "text": "any more"
+  "text": "any more",
+  "voice": "f"
  },
  {
-  "key": "47cf48ce",
-  "text": "An interview? About your university? Where you have never been?"
+  "key": "47ec47a9",
+  "text": "signature",
+  "voice": "me"
  },
  {
-  "key": "4875bb64",
-  "text": "No, it is not me."
+  "key": "480d00cf",
+  "text": "You... read the small print? Who reads the small print?!",
+  "voice": "rusty"
  },
  {
-  "key": "489f9153",
-  "text": "Flight B A double five two."
+  "key": "4870e034",
+  "text": "An auction is fast. If you do not understand the numbers, you lose. Sit down.",
+  "voice": "albert"
  },
  {
-  "key": "49528370",
-  "text": "Hello, Grandma! He studies here every day!"
+  "key": "4873b669",
+  "text": "Kebabs for everyone! On the house!",
+  "voice": "ash"
  },
  {
-  "key": "495d4b56",
-  "text": "Careful. Thank you."
- },
- {
-  "key": "496ee163",
-  "text": "Time! Pens down."
+  "key": "48ef8c5f",
+  "text": "I cannot. Only the manager can. And he will be at the auction tomorrow.",
+  "voice": "clerk"
  },
  {
   "key": "497ae878",
-  "text": "cherry"
+  "text": "cherry",
+  "voice": "f"
  },
  {
   "key": "49861ec9",
-  "text": "time IS the best teacher. To my grandson. G."
+  "text": "time IS the best teacher. To my grandson. G.",
+  "voice": "f"
  },
  {
-  "key": "49b74432",
-  "text": "friday"
+  "key": "49a17ab7",
+  "text": "fair",
+  "voice": "me"
+ },
+ {
+  "key": "49bdae2c",
+  "text": "702? There is no flight 702. Check again.",
+  "voice": "clerk"
  },
  {
   "key": "49c69a10",
-  "text": "water"
+  "text": "water",
+  "voice": "f"
  },
  {
-  "key": "4ad13914",
-  "text": "My favourite subject is speaking."
+  "key": "4a2a3d76",
+  "text": "Good. Go on.",
+  "voice": "clerk"
  },
  {
-  "key": "4ad22b17",
-  "text": "Are you sure? Let us open it and check."
+  "key": "4a9cf39f",
+  "text": "Yes, she knows everything.",
+  "voice": "me"
  },
  {
-  "key": "4b87e3c7",
-  "text": "I understand. Goodbye."
+  "key": "4ab1a87b",
+  "text": "Hey! I said NO onion! This is full of onion!",
+  "voice": "customer"
  },
  {
-  "key": "4b8f31a9",
-  "text": "No call yet? Airports are slow. Let us practise. Describe your bag to me."
+  "key": "4ae13c27",
+  "text": "See you on Friday! And... nice shirt. Is that kebab sauce?",
+  "voice": "student"
+ },
+ {
+  "key": "4b79c70f",
+  "text": "Tell me something about the watch. Something special.",
+  "voice": "manager"
  },
  {
   "key": "4bd02db4",
-  "text": "large"
- },
- {
-  "key": "4be7d1c5",
-  "text": "Found it. Black, leather, red strap, two wheels, tag PH 7731."
+  "text": "large",
+  "voice": "f"
  },
  {
   "key": "4c5165c8",
-  "text": "lot"
+  "text": "lot",
+  "voice": "f"
  },
  {
-  "key": "4c67404d",
-  "text": "For you, dear... ten. You remind me of my grandson."
+  "key": "4caec97d",
+  "text": "Ten from bidder thirteen!",
+  "voice": "auctioneer"
  },
  {
-  "key": "4cd94784",
-  "text": "I am a student."
+  "key": "4cb0ddf9",
+  "text": "Sorry, it is too expensive for me.",
+  "voice": "me"
  },
  {
   "key": "4cdbc2a8",
-  "text": "bidder registration. 1. full name. 2. phone. 3. Which lots are you interested in?. 4. Payment: £30 cash"
+  "text": "bidder registration. 1. full name. 2. phone. 3. Which lots are you interested in?. 4. Payment: £30 cash",
+  "voice": "f"
  },
  {
-  "key": "4d6d172b",
-  "text": "J. A. M."
+  "key": "4d6318c8",
+  "text": "potato, please!",
+  "voice": "customer_f"
  },
  {
-  "key": "4d89950a",
-  "text": "There is an English course in town. Learn to write, then come back."
+  "key": "4d898bc7",
+  "text": "I can work.",
+  "voice": "me"
  },
  {
   "key": "4dd58d63",
-  "text": "please"
+  "text": "please",
+  "voice": "f"
  },
  {
-  "key": "4ef247f0",
-  "text": "Well, well. My old friend. Looking at lot fourteen too?"
+  "key": "4f0f9806",
+  "text": "Rule number one: do not lie. Say the truth. But not all of it.",
+  "voice": "albert"
  },
  {
   "key": "4f104694",
-  "text": "interview"
+  "text": "interview",
+  "voice": "f"
  },
  {
-  "key": "4f375f81",
-  "text": "Grey sock, blue stripe. Cherry jam. A gold watch... with a scratch on the glass."
+  "key": "4f2555dc",
+  "text": "It is for an interview. For a newspaper.",
+  "voice": "me"
  },
  {
-  "key": "4f5dda2b",
-  "text": "eighty"
+  "key": "4fb665dc",
+  "text": "Excellent. You are ready for the airport.",
+  "voice": "penny"
  },
  {
-  "key": "4f9beceb",
-  "text": "Can I borrow your phone?"
+  "key": "502b035c",
+  "text": "Seventy-seven thousand thirty-one.",
+  "voice": "me"
  },
  {
-  "key": "4fc3ff20",
-  "text": "Tell me something about the watch. Something special."
+  "key": "50660b9e",
+  "text": "OK. Forget the form. Tell me about your bag. Slowly. Everything.",
+  "voice": "clerk"
  },
  {
   "key": "506846c0",
-  "text": "cash only"
+  "text": "cash only",
+  "voice": "f"
  },
  {
   "key": "50bc7492",
-  "text": "pounds"
+  "text": "pounds",
+  "voice": "f"
+ },
+ {
+  "key": "50c30c39",
+  "text": "sock",
+  "voice": "me"
  },
  {
   "key": "50cac900",
-  "text": "bid"
+  "text": "bid",
+  "voice": "f"
  },
  {
-  "key": "511886bd",
-  "text": "Ten from seventy-seven!"
+  "key": "512636d6",
+  "text": "Forty!",
+  "voice": "albert"
  },
  {
   "key": "5127f14d",
-  "text": "type"
+  "text": "type",
+  "voice": "f"
  },
  {
-  "key": "514a9029",
-  "text": "No, it is very hot today."
+  "key": "51eb3880",
+  "text": "Deal! Take my money!",
+  "voice": "me"
  },
  {
-  "key": "52695beb",
-  "text": "milk, please!"
+  "key": "5209eac1",
+  "text": "Please, say something to your grandmother. In English.",
+  "voice": "journalist"
  },
  {
-  "key": "527b9471",
-  "text": "I cannot connect."
+  "key": "5298d116",
+  "text": "auction",
+  "voice": "me"
  },
  {
-  "key": "5325dad4",
-  "text": "port happy"
+  "key": "52a4fe7c",
+  "text": "september",
+  "voice": "me"
  },
  {
-  "key": "53cacdb9",
-  "text": "big"
+  "key": "5390d871",
+  "text": "So. Tell me what is inside. Not the list. Details only the owner knows.",
+  "voice": "manager"
  },
  {
-  "key": "5426147e",
-  "text": "What size are you?"
+  "key": "53f08cdb",
+  "text": "Of course. The Old Lighthouse, Sea Road, Port Happy.",
+  "voice": "albert"
  },
  {
-  "key": "5449903b",
-  "text": "Sorry, I am almost done."
+  "key": "5462bf4c",
+  "text": "No, that is all. Thank you!",
+  "voice": "customer"
+ },
+ {
+  "key": "54962fee",
+  "text": "To Londorf. Without me.",
+  "voice": "me"
+ },
+ {
+  "key": "54cd19b8",
+  "text": "message",
+  "voice": "me"
  },
  {
   "key": "54f3570f",
-  "text": "near"
+  "text": "near",
+  "voice": "f"
+ },
+ {
+  "key": "54f9e5a5",
+  "text": "I am nineteen years old.",
+  "voice": "me"
  },
  {
   "key": "551a2e5c",
-  "text": "our polyglot: \"I study english every day\". He lives near the sea and has a friend called Gary"
+  "text": "our polyglot: \"I study english every day\". He lives near the sea and has a friend called Gary",
+  "voice": "f"
  },
  {
-  "key": "5520fa46",
-  "text": "I live near the sea."
+  "key": "5567700f",
+  "text": "ph7731",
+  "voice": "me"
  },
  {
-  "key": "5571d57f",
-  "text": "A lie is like a loan. Every day you pay more."
+  "key": "556b46d4",
+  "text": "student",
+  "voice": "me"
+ },
+ {
+  "key": "55af5228",
+  "text": "Put this CD under your pillow. In the morning you speak English!",
+  "voice": "rusty"
  },
  {
   "key": "55c54c11",
-  "text": "screen"
+  "text": "screen",
+  "voice": "f"
  },
  {
-  "key": "55d9fa19",
-  "text": "Grandma, I love you."
+  "key": "560dbc81",
+  "text": "Strawberry? Are you sure?",
+  "voice": "manager"
  },
  {
-  "key": "55e1f6e5",
-  "text": "Good. Now work. The library needs fifty boxes of books moved. Lee will pay."
+  "key": "560fd24e",
+  "text": "Not yet. He comes at the end. Wait for him.",
+  "voice": "fisher"
  },
  {
-  "key": "561bf200",
-  "text": "The best answer. Journalists love honest people."
- },
- {
-  "key": "56780413",
-  "text": "No money? I need help. Rush hour is crazy!"
+  "key": "56493375",
+  "text": "It is a real phone, mate. Trust me.",
+  "voice": "rusty"
  },
  {
   "key": "568f4ba4",
-  "text": "black"
+  "text": "black",
+  "voice": "f"
  },
  {
-  "key": "569fd62d",
-  "text": "Thirty from seventy-seven! Forty from thirteen! Fifty?"
+  "key": "574da602",
+  "text": "Happy? It looks very sad to me.",
+  "voice": "master"
  },
  {
-  "key": "57f81de0",
-  "text": "Five sentences! Miss Penny will be proud. And Gary only ate one page."
+  "key": "57793143",
+  "text": "Is the delivery free?",
+  "voice": "customer"
  },
  {
-  "key": "57fdbf26",
-  "text": "I cannot. Only the manager can. And he will be at the auction tomorrow."
+  "key": "57cde3d8",
+  "text": "Homework: find your bag tag number.",
+  "voice": "penny"
  },
  {
-  "key": "58890e12",
-  "text": "Two cups of hot tea, please."
+  "key": "581d3ae0",
+  "text": "What is the password?",
+  "voice": "me"
  },
  {
-  "key": "58bfb67a",
-  "text": "See you on Friday! And... nice shirt. Is that kebab sauce?"
+  "key": "58264e25",
+  "text": "Be quiet, please!",
+  "voice": "me"
+ },
+ {
+  "key": "5829b852",
+  "text": "I live in a big castle.",
+  "voice": "me"
+ },
+ {
+  "key": "58670c30",
+  "text": "Time is the best teacher. Your grandfather was a wise man.",
+  "voice": "albert"
+ },
+ {
+  "key": "590740b2",
+  "text": "may",
+  "voice": "me"
+ },
+ {
+  "key": "590bdf6d",
+  "text": "kebab seller",
+  "voice": "me"
  },
  {
   "key": "597d11c6",
-  "text": "egg"
+  "text": "egg",
+  "voice": "f"
  },
  {
-  "key": "5a21901e",
-  "text": "Here you go. And it is so cold today!"
+  "key": "59f2c126",
+  "text": "Sure! \"The famous student eats here!\"",
+  "voice": "me"
  },
  {
-  "key": "5a58bdb2",
-  "text": "No, everything is clear."
+  "key": "59f744f7",
+  "text": "Cherry jam. My grandmother made it.",
+  "voice": "me"
  },
  {
-  "key": "5a5a6775",
-  "text": "Hot tea! Two pounds!"
- },
- {
-  "key": "5a95d515",
-  "text": "How much for four cups?"
- },
- {
-  "key": "5abf6583",
-  "text": "What do you study?"
- },
- {
-  "key": "5add2a5b",
-  "text": "Is it for a class?"
+  "key": "5aed2e74",
+  "text": "My suitcase is lost.",
+  "voice": "me"
  },
  {
   "key": "5b98d260",
-  "text": "work"
+  "text": "work",
+  "voice": "f"
  },
  {
   "key": "5bb421a2",
-  "text": "back"
- },
- {
-  "key": "5bb4365b",
-  "text": "Would you like sugar?"
- },
- {
-  "key": "5c2c4761",
-  "text": "And what is inside?"
- },
- {
-  "key": "5c3d9b67",
-  "text": "I will come back."
+  "text": "back",
+  "voice": "f"
  },
  {
   "key": "5c4cf4f7",
-  "text": "cheaper"
+  "text": "cheaper",
+  "voice": "f"
+ },
+ {
+  "key": "5c557af9",
+  "text": "Here it is! Black, large, hard shell. Just like your form.",
+  "voice": "clerk"
+ },
+ {
+  "key": "5c55d270",
+  "text": "What colour is the sock?",
+  "voice": "manager"
+ },
+ {
+  "key": "5c784751",
+  "text": "salt, please!",
+  "voice": "customer_f"
+ },
+ {
+  "key": "5ccaabeb",
+  "text": "Right. See you at three.",
+  "voice": "clerk"
  },
  {
   "key": "5cf37624",
-  "text": "favourite"
+  "text": "favourite",
+  "voice": "f"
  },
  {
   "key": "5d1cd035",
-  "text": "DD"
+  "text": "DD",
+  "voice": "f"
  },
  {
-  "key": "5d716310",
-  "text": "There is a jar of jam inside."
+  "key": "5dcc45c5",
+  "text": "Thank you so much! See you!",
+  "voice": "me"
  },
  {
-  "key": "5de74227",
-  "text": "Ha! The boy from class! Thank you! My worms are alive!"
+  "key": "5e91d171",
+  "text": "We found a bag that matches your form!",
+  "voice": "clerk"
  },
  {
-  "key": "5ec82667",
-  "text": "egg, please!"
+  "key": "5eded09c",
+  "text": "What is your favourite subject?",
+  "voice": "albert"
  },
  {
-  "key": "5f4e6bb5",
-  "text": "sandwich, please!"
+  "key": "5f16a297",
+  "text": "Hello, dear! What are you looking for?",
+  "voice": "doris"
  },
  {
-  "key": "5fab696d",
-  "text": "signature"
+  "key": "5f6e87db",
+  "text": "No sugar. Just milk, please.",
+  "voice": "customer"
+ },
+ {
+  "key": "5f74007a",
+  "text": "Grey, with a blue stripe.",
+  "voice": "me"
  },
  {
   "key": "5fb7b228",
-  "text": "watch"
+  "text": "watch",
+  "voice": "f"
  },
  {
-  "key": "5fc19840",
-  "text": "Hello! Is this the owner of bag PH 7731?"
+  "key": "5fbbbd2a",
+  "text": "A form? Then we start with letters. Capital letters.",
+  "voice": "penny"
  },
  {
-  "key": "5ff8e2ab",
-  "text": "On Friday at ten."
- },
- {
-  "key": "5ffd9163",
-  "text": "Thank you, Ted! See you on Sunday."
+  "key": "5fcfefc9",
+  "text": "soft",
+  "voice": "me"
  },
  {
   "key": "602e1e0f",
-  "text": "MM"
+  "text": "MM",
+  "voice": "f"
  },
  {
-  "key": "60ff35ff",
-  "text": "Well. One bag found, one happy fisherman. But where is yours?"
+  "key": "60961b8b",
+  "text": "After thirty days, bags go to the auction. Your bag is lot fourteen.",
+  "voice": "clerk"
  },
  {
-  "key": "6136afb5",
-  "text": "Here. For my worms. And one more thing: I know the manager, Mr Grant. He is a fair man."
+  "key": "60f06489",
+  "text": "Lot fourteen is withdrawn. This bag goes to its owner.",
+  "voice": "manager"
  },
  {
-  "key": "61ebb6e3",
-  "text": "OK, I have cash."
+  "key": "6127a85d",
+  "text": "Three from bidder seventy-seven! Four? Four from the lady. Sold for four!",
+  "voice": "auctioneer"
  },
  {
-  "key": "623fb1e4",
-  "text": "Hello, dear! What are you looking for?"
+  "key": "613cd5ac",
+  "text": "Now listen. Is this your bag?",
+  "voice": "penny"
  },
  {
-  "key": "625e9889",
-  "text": "Your suitcase? Can you prove it?"
+  "key": "6207a68a",
+  "text": "Before you go: one practice form. Like at the airport.",
+  "voice": "penny"
  },
  {
-  "key": "62667327",
-  "text": "What?! It was going twice! It is mine!"
+  "key": "62a7207c",
+  "text": "password",
+  "voice": "me"
  },
  {
-  "key": "62c787fa",
-  "text": "My suitcase is big and black."
+  "key": "62eac19f",
+  "text": "Chicken or fish?",
+  "voice": "stewardess"
  },
  {
-  "key": "62f344cd",
-  "text": "time is the best teacher"
+  "key": "63322729",
+  "text": "Eighty... cash... right now... Deal!",
+  "voice": "master"
  },
  {
-  "key": "637037e8",
-  "text": "It is happy."
+  "key": "63bc77ba",
+  "text": "Yes. This is Gary. He is my friend.",
+  "voice": "me"
  },
  {
-  "key": "6438a695",
-  "text": "Can I book room two?"
+  "key": "641ca3c9",
+  "text": "Straight, then left. Got it!",
+  "voice": "tourist"
+ },
+ {
+  "key": "647859c7",
+  "text": "I live in Londorf, in the university.",
+  "voice": "me"
  },
  {
   "key": "648512e3",
-  "text": "mistake"
+  "text": "mistake",
+  "voice": "f"
  },
  {
-  "key": "64dca995",
-  "text": "P H two oh seven."
+  "key": "64c21eaf",
+  "text": "It often rains.",
+  "voice": "me"
+ },
+ {
+  "key": "64e95711",
+  "text": "And my grandfather’s gold watch.",
+  "voice": "me"
  },
  {
   "key": "64ff7b9f",
-  "text": "found"
+  "text": "found",
+  "voice": "f"
  },
  {
   "key": "652b04df",
-  "text": "start"
+  "text": "start",
+  "voice": "f"
+ },
+ {
+  "key": "6541811b",
+  "text": "I will never lose my bag again. Never!",
+  "voice": "fisher"
  },
  {
   "key": "65950d80",
-  "text": "borrow"
+  "text": "borrow",
+  "voice": "f"
  },
  {
   "key": "65d5776b",
-  "text": "buy"
+  "text": "buy",
+  "voice": "f"
  },
  {
-  "key": "661a5ead",
-  "text": "A gold watch for ten pounds! Best deal of my life. I will bid one hundred if I must."
+  "key": "6611070d",
+  "text": "miss",
+  "voice": "me"
+ },
+ {
+  "key": "6612c6b2",
+  "text": "Can you make it cheaper?",
+  "voice": "me"
  },
  {
   "key": "661c3738",
-  "text": "opposite"
+  "text": "opposite",
+  "voice": "f"
  },
  {
-  "key": "663059ed",
-  "text": "Then it came back here. Bags from Londorf come back after two weeks."
+  "key": "6654753e",
+  "text": "kebab, please!",
+  "voice": "customer_f"
  },
  {
-  "key": "67e66bf3",
-  "text": "Hmm. Ninety. Last price."
+  "key": "6671fcf9",
+  "text": "Well, well. My old friend. Looking at lot fourteen too?",
+  "voice": "rusty"
  },
  {
-  "key": "6823aca9",
-  "text": "Sorry, it is my mistake."
+  "key": "67482470",
+  "text": "Now. capital letters or small letters?",
+  "voice": "penny"
  },
  {
-  "key": "686e31ae",
-  "text": "Yes. And now I can write in English."
+  "key": "678bb7fe",
+  "text": "A jacket! Nice. But you need a shirt. Take mine. It is clean! Almost.",
+  "voice": "ash"
  },
  {
-  "key": "6880d86b",
-  "text": "It is empty! It is fake!"
+  "key": "679a3429",
+  "text": "Fish, please.",
+  "voice": "me"
+ },
+ {
+  "key": "6810e756",
+  "text": "Now the hard part. Where will you do the interview? Not on a bench, I hope.",
+  "voice": "albert"
+ },
+ {
+  "key": "683b6bc1",
+  "text": "pink",
+  "voice": "me"
+ },
+ {
+  "key": "683c352a",
+  "text": "It is pink.",
+  "voice": "me"
+ },
+ {
+  "key": "685bd25e",
+  "text": "The journalist will ask about your studies. Here is the good news: you DO study. Every day.",
+  "voice": "albert"
  },
  {
   "key": "689219d9",
-  "text": "miss"
+  "text": "miss",
+  "voice": "f"
  },
  {
-  "key": "6905cf9d",
-  "text": "Is it difficult?"
+  "key": "68a97d4f",
+  "text": "I want to speak English well.",
+  "voice": "me"
  },
  {
-  "key": "695b2409",
-  "text": "Excellent! True. Port Happy IS near the sea."
+  "key": "68cca06d",
+  "text": "Double seven three one.",
+  "voice": "me"
+ },
+ {
+  "key": "6923970e",
+  "text": "Please stop the auction!",
+  "voice": "me"
+ },
+ {
+  "key": "6945e780",
+  "text": "Thirty!",
+  "voice": "me"
+ },
+ {
+  "key": "698b2e09",
+  "text": "time is the best teacher",
+  "voice": "me"
+ },
+ {
+  "key": "69ee3017",
+  "text": "Cherry. Homemade. Hmm.",
+  "voice": "manager"
+ },
+ {
+  "key": "6a873289",
+  "text": "Flight B A double five two.",
+  "voice": "penny"
  },
  {
   "key": "6ad52641",
-  "text": "10. contents (list the main items). 11. address IN port happy. 12. phone number. 13. signature"
+  "text": "10. contents (list the main items). 11. address IN port happy. 12. phone number. 13. signature",
+  "voice": "f"
  },
  {
   "key": "6ae0f3ac",
-  "text": "battery 1%. screen error"
+  "text": "battery 1%. screen error",
+  "voice": "f"
  },
  {
-  "key": "6b31ca99",
-  "text": "Where is the toilet?"
+  "key": "6b265be9",
+  "text": "prove",
+  "voice": "me"
+ },
+ {
+  "key": "6b4c8fad",
+  "text": "Can you fill it in for me, please?",
+  "voice": "me"
+ },
+ {
+  "key": "6bc0f823",
+  "text": "sold",
+  "voice": "me"
  },
  {
   "key": "6c2d2efd",
-  "text": "not mine"
+  "text": "not mine",
+  "voice": "f"
  },
  {
-  "key": "6c68960d",
-  "text": "Is the delivery free?"
+  "key": "6cd0e9df",
+  "text": "Psst! Here everybody bargains. Ask for a discount!",
+  "voice": "ash"
  },
  {
-  "key": "6cb0de65",
-  "text": "Two hours?! Oh no, I will take a taxi..."
+  "key": "6d0c587e",
+  "text": "socks",
+  "voice": "me"
  },
  {
   "key": "6d0fcf10",
-  "text": "missed call"
+  "text": "missed call",
+  "voice": "f"
+ },
+ {
+  "key": "6d1ec3c4",
+  "text": "registration",
+  "voice": "me"
+ },
+ {
+  "key": "6d43ebae",
+  "text": "Here is your change.",
+  "voice": "me"
+ },
+ {
+  "key": "6d4b9a5d",
+  "text": "At three o’clock, right?",
+  "voice": "me"
+ },
+ {
+  "key": "6d4ce5f8",
+  "text": "No, it is near. Two minutes.",
+  "voice": "me"
  },
  {
   "key": "6d6e904e",
-  "text": "arrived"
+  "text": "arrived",
+  "voice": "f"
  },
  {
-  "key": "6d7f8f1c",
-  "text": "Let me check. Hmm. Mate, there are mistakes."
- },
- {
-  "key": "6d825860",
-  "text": "Please, say something to your grandmother. In English."
+  "key": "6d977d6e",
+  "text": "Hmm. Your grandmother would say that. Not you.",
+  "voice": "albert"
  },
  {
   "key": "6dfb64c8",
-  "text": "interview. Friday, 10:00. Video call, 15 minutes. Topics: about you, your studies, your city"
+  "text": "interview. Friday, 10:00. Video call, 15 minutes. Topics: about you, your studies, your city",
+  "voice": "f"
  },
  {
-  "key": "6e1c8f1d",
-  "text": "Sure. What day and what time?"
- },
- {
-  "key": "6eb538e5",
-  "text": "Go straight, then turn right."
- },
- {
-  "key": "6eecc4d2",
-  "text": "sugar, please!"
- },
- {
-  "key": "6f5a4d88",
-  "text": "PH 207."
+  "key": "6f5e1c9d",
+  "text": "It is leather and old.",
+  "voice": "me"
  },
  {
   "key": "6faea555",
-  "text": "registration form. first name: ____. occupation: ____. level: beginner / intermediate / advanced. payment: cash / card"
+  "text": "registration form. first name: ____. occupation: ____. level: beginner / intermediate / advanced. payment: cash / card",
+  "voice": "f"
  },
  {
-  "key": "702c32d8",
-  "text": "Keep the change!"
+  "key": "6fb084fe",
+  "text": "Sure. But only one minute. I have customers!",
+  "voice": "ash"
  },
  {
-  "key": "70af5e24",
-  "text": "Yes. Come back at five."
+  "key": "6fb5b8bd",
+  "text": "fifty",
+  "voice": "me"
+ },
+ {
+  "key": "6fe830e2",
+  "text": "cheese, please!",
+  "voice": "customer_f"
+ },
+ {
+  "key": "701d7c63",
+  "text": "My flight was on the third of May.",
+  "voice": "me"
+ },
+ {
+  "key": "709756f6",
+  "text": "The watch is wrapped in a sock.",
+  "voice": "me"
  },
  {
   "key": "70c67e32",
-  "text": "box"
+  "text": "box",
+  "voice": "f"
+ },
+ {
+  "key": "70d76421",
+  "text": "How do you spell it?",
+  "voice": "me"
+ },
+ {
+  "key": "70e3bdb5",
+  "text": "When will you come home?",
+  "voice": "journalist"
+ },
+ {
+  "key": "71424690",
+  "text": "How much is it?",
+  "voice": "me"
  },
  {
   "key": "71430585",
-  "text": "sugar"
+  "text": "sugar",
+  "voice": "f"
  },
  {
-  "key": "71bbdeba",
-  "text": "Is the manager here?"
+  "key": "718c0a93",
+  "text": "Boy! Look! Mr Grant is here! By the door! Go!",
+  "voice": "fisher"
+ },
+ {
+  "key": "71db6c4c",
+  "text": "Large? Dear, you will swim in it!",
+  "voice": "doris"
  },
  {
   "key": "71e2c611",
-  "text": "AI helper. Your subscription has expired.. Price: 20 pounds a month."
+  "text": "AI helper. Your subscription has expired.. Price: 20 pounds a month.",
+  "voice": "f"
+ },
+ {
+  "key": "71ecc64a",
+  "text": "I work in a cafe and I walk by the sea.",
+  "voice": "me"
+ },
+ {
+  "key": "71ff181b",
+  "text": "Write your name here, please. In capital letters.",
+  "voice": "student"
  },
  {
   "key": "721c6d16",
-  "text": "onion"
+  "text": "onion",
+  "voice": "f"
  },
  {
-  "key": "7296f66e",
-  "text": "Here it is! Black, large, hard shell. Just like your form."
+  "key": "7259a61a",
+  "text": "Money talks, boy. Going once...",
+  "voice": "rusty"
+ },
+ {
+  "key": "727005e7",
+  "text": "sold for eight",
+  "voice": "me"
  },
  {
   "key": "729d01bd",
-  "text": "change"
+  "text": "change",
+  "voice": "f"
+ },
+ {
+  "key": "72f9699c",
+  "text": "sugar, please!",
+  "voice": "customer"
+ },
+ {
+  "key": "72f97c95",
+  "text": "OK, mate. I am the journalist. A very bad journalist. Fast questions. Ready?",
+  "voice": "ash"
+ },
+ {
+  "key": "72fccee6",
+  "text": "No problem, take your time.",
+  "voice": "customer"
+ },
+ {
+  "key": "72fee269",
+  "text": "Your phone will be ready at five o’clock.",
+  "voice": "master"
  },
  {
   "key": "735386f8",
-  "text": "connected. Speed: very slow"
+  "text": "connected. Speed: very slow",
+  "voice": "f"
  },
  {
-  "key": "73622b6a",
-  "text": "Hmm. Your grandmother would say that. Not you."
+  "key": "739f3767",
+  "text": "Good! Always say that. What do you do in your free time?",
+  "voice": "ash"
  },
  {
-  "key": "73b57dd9",
-  "text": "This box is empty."
+  "key": "741d232c",
+  "text": "soup, please!",
+  "voice": "customer_f"
  },
  {
-  "key": "7446bd33",
-  "text": "I can work."
+  "key": "7438db41",
+  "text": "My favourite subject is kebab.",
+  "voice": "me"
  },
  {
-  "key": "74944bb6",
-  "text": "Thank you. Here is your number."
+  "key": "74d022d0",
+  "text": "B. L. A. C. K.",
+  "voice": "penny"
  },
  {
-  "key": "74d55f98",
-  "text": "Large, please."
+  "key": "752ff878",
+  "text": "For you, dear... ten. You remind me of my grandson.",
+  "voice": "doris"
  },
  {
-  "key": "74e10904",
-  "text": "Yes, eating."
+  "key": "772fbcbf",
+  "text": "Strawberry jam. From a shop.",
+  "voice": "me"
  },
  {
-  "key": "755c0879",
-  "text": "Yes, it is difficult. But I like it."
- },
- {
-  "key": "756436f4",
-  "text": "Is it far?"
- },
- {
-  "key": "767542a3",
-  "text": "Put this CD under your pillow. In the morning you speak English!"
- },
- {
-  "key": "771091f6",
-  "text": "W. H. E. E. L."
- },
- {
-  "key": "77688e8b",
-  "text": "grandfather"
+  "key": "77a20070",
+  "text": "milk, please!",
+  "voice": "customer_f"
  },
  {
   "key": "786dd8a0",
-  "text": "broken"
+  "text": "broken",
+  "voice": "f"
+ },
+ {
+  "key": "78a20966",
+  "text": "A gold watch for ten pounds! Best deal of my life. I will bid one hundred if I must.",
+  "voice": "rusty"
  },
  {
   "key": "78e32de5",
-  "text": "right"
+  "text": "right",
+  "voice": "f"
  },
  {
-  "key": "79b90784",
-  "text": "Lessons are on Monday and Wednesday, at seven in the evening."
+  "key": "7980625c",
+  "text": "PH 207.",
+  "voice": "me"
  },
  {
   "key": "79ca8529",
-  "text": "difficult"
+  "text": "difficult",
+  "voice": "f"
  },
  {
-  "key": "79db2262",
-  "text": "They found it?! Free kebab! For the gold watch!"
- },
- {
-  "key": "79e3a07f",
-  "text": "You never paid for my sleep course. Now I take your watch. Fair, yes?"
- },
- {
-  "key": "7a0a0616",
-  "text": "Young man, I was a teacher for forty years. I know when a student lies."
+  "key": "7a466f1b",
+  "text": "My birthday is in June.",
+  "voice": "penny"
  },
  {
   "key": "7aa4075a",
-  "text": "screen — £100. battery — £30. case — £5"
+  "text": "screen — £100. battery — £30. case — £5",
+  "voice": "f"
  },
  {
-  "key": "7ade5685",
-  "text": "No, thank you."
+  "key": "7c151528",
+  "text": "Welcome on board! Our flight to Port Happy takes nine hours.",
+  "voice": "captain"
  },
  {
-  "key": "7b6b2771",
-  "text": "Do you have friends there?"
+  "key": "7c9dcffa",
+  "text": "Tag PH 7731. And the bag says... PH 7731. Interesting.",
+  "voice": "manager"
  },
  {
-  "key": "7bf2d5ba",
-  "text": "Now. capital letters or small letters?"
+  "key": "7d59b44b",
+  "text": "Slow? With the auction on Friday? You are a strange boy.",
+  "voice": "clerk"
  },
  {
-  "key": "7d89a213",
-  "text": "Nine out of ten! And no phone. I am proud of you."
- },
- {
-  "key": "7dbf28c9",
-  "text": "Mate, a watched phone never rings. Help me with the orders."
- },
- {
-  "key": "7dc4989d",
-  "text": "prove"
- },
- {
-  "key": "7dff6e70",
-  "text": "Seventy-seven thousand thirty-one."
- },
- {
-  "key": "7e16da20",
-  "text": "Oh no! What colour is it?"
- },
- {
-  "key": "7e407b6a",
-  "text": "No, that is all. Thank you!"
+  "key": "7d60b003",
+  "text": "It is a big black suitcase.",
+  "voice": "me"
  },
  {
   "key": "7e89edb6",
-  "text": "mine"
+  "text": "mine",
+  "voice": "f"
+ },
+ {
+  "key": "7ec78950",
+  "text": "A bird? Gary again! He is a famous criminal here.",
+  "voice": "master"
  },
  {
   "key": "7ee93563",
-  "text": "hundred"
- },
- {
-  "key": "7eea1fd5",
-  "text": "Good morning! What happened to your phone?"
+  "text": "hundred",
+  "voice": "f"
  },
  {
   "key": "7fcbd1fa",
-  "text": "1) londorf language academy: 6 weeks, £500. 2) free english club: Sundays only, speaking, no writing. 3) miss penny: Evening English, 10 lessons, £50. 4) rusty's fast english: speak in 1 day! £30"
+  "text": "1) londorf language academy: 6 weeks, £500. 2) free english club: Sundays only, speaking, no writing. 3) miss penny: Evening English, 10 lessons, £50. 4) rusty's fast english: speak in 1 day! £30",
+  "voice": "f"
  },
  {
-  "key": "7fd1d4f5",
-  "text": "Welcome, student! My method is simple. You sleep, and you learn!"
- },
- {
-  "key": "801e90c6",
-  "text": "Strawberry? Are you sure?"
- },
- {
-  "key": "80f23908",
-  "text": "Eating?.. OK. Great news anyway!"
- },
- {
-  "key": "815319fd",
-  "text": "Eighty pounds. Going once... going twice..."
- },
- {
-  "key": "816969f2",
-  "text": "Fly, please."
+  "key": "80980741",
+  "text": "Exactly! Most beginners get this wrong.",
+  "voice": "penny"
  },
  {
   "key": "82416065",
-  "text": "June"
+  "text": "June",
+  "voice": "f"
+ },
+ {
+  "key": "8262b381",
+  "text": "fragile! Can you not read?!",
+  "voice": "student"
  },
  {
   "key": "826e1638",
-  "text": "bell"
- },
- {
-  "key": "829868f5",
-  "text": "Prove it! Ha! At an auction, money talks."
- },
- {
-  "key": "83409a83",
-  "text": "I do not believe you."
- },
- {
-  "key": "835b3dd7",
-  "text": "Empty? Who told you that? Your AI?"
+  "text": "bell",
+  "voice": "f"
  },
  {
   "key": "83b29ad6",
-  "text": "jacket, blue, size M — £15. tie, red — £3. shirt, white — £5"
+  "text": "jacket, blue, size M — £15. tie, red — £3. shirt, white — £5",
+  "voice": "f"
  },
  {
-  "key": "83c8dd4c",
-  "text": "Great news!"
+  "key": "843c56c3",
+  "text": "I need thirty pounds.",
+  "voice": "me"
  },
  {
-  "key": "8421bba7",
-  "text": "On a form, people spell names and words. Letter by letter."
+  "key": "846f2c94",
+  "text": "Twenty from thirteen! Do I hear thirty?",
+  "voice": "auctioneer"
  },
  {
-  "key": "844dd31d",
-  "text": "Any questions?"
- },
- {
-  "key": "8456d7fe",
-  "text": "It is pink."
- },
- {
-  "key": "8466f4a2",
-  "text": "readmorebooks"
+  "key": "847eab4d",
+  "text": "I was a teacher for forty years. Rule number one: invest in yourself.",
+  "voice": "albert"
  },
  {
   "key": "848019df",
-  "text": "answer"
+  "text": "answer",
+  "voice": "f"
  },
  {
-  "key": "84abe568",
-  "text": "How much does a lot usually cost?"
+  "key": "850805be",
+  "text": "readmorebooks",
+  "voice": "me"
+ },
+ {
+  "key": "850f285c",
+  "text": "bid",
+  "voice": "me"
  },
  {
   "key": "853af930",
-  "text": "lot 12 — Pink umbrella. lot 13 — Box of shoes. lot 14 — Black leather suitcase. gold watch inside!. lot 15 — Guitar (no strings)"
+  "text": "lot 12 — Pink umbrella. lot 13 — Box of shoes. lot 14 — Black leather suitcase. gold watch inside!. lot 15 — Guitar (no strings)",
+  "voice": "f"
  },
  {
   "key": "8583378f",
-  "text": "forty"
+  "text": "forty",
+  "voice": "f"
  },
  {
-  "key": "8599a2bb",
-  "text": "potato, please!"
+  "key": "859707ea",
+  "text": "A small pink plastic suitcase with four wheels.",
+  "voice": "penny"
  },
  {
-  "key": "85cb730f",
-  "text": "Twenty pounds."
+  "key": "86baa4d4",
+  "text": "Thirty pounds, please. Cash.",
+  "voice": "clerk"
  },
  {
-  "key": "861f5f4e",
-  "text": "Thank you. I could not do it without you."
+  "key": "86e2f3b0",
+  "text": "Ha! True again. I am honoured.",
+  "voice": "albert"
  },
  {
-  "key": "8653cc48",
-  "text": "An auction is fast. If you do not understand the numbers, you lose. Sit down."
+  "key": "873551f4",
+  "text": "Five sentences! Miss Penny will be proud. And Gary only ate one page.",
+  "voice": "ash"
  },
  {
-  "key": "869d2ae8",
-  "text": "My suitcase is lost."
+  "key": "874b2587",
+  "text": "You passed. Your head did it, not the phone. Next time trust it from the start.",
+  "voice": "penny"
  },
  {
-  "key": "86a0b37d",
-  "text": "How do you spell it?"
+  "key": "87820148",
+  "text": "There are socks and a jar of jam inside.",
+  "voice": "me"
  },
  {
-  "key": "8703723c",
-  "text": "Slow? With the auction on Friday? You are a strange boy."
+  "key": "880f2d15",
+  "text": "big",
+  "voice": "me"
  },
  {
-  "key": "87817e45",
-  "text": "Lot nine: a guitar. Twelve pounds from bidder thirteen!"
+  "key": "8836f4ec",
+  "text": "seventy seven",
+  "voice": "me"
  },
  {
-  "key": "87bea593",
-  "text": "Yes, the delivery is free."
- },
- {
-  "key": "87cdfdda",
-  "text": "I will never lose my bag again. Never!"
- },
- {
-  "key": "87d90998",
-  "text": "ph207"
- },
- {
-  "key": "87dab8c9",
-  "text": "OK, mate. I am the journalist. A very bad journalist. Fast questions. Ready?"
- },
- {
-  "key": "8831cf09",
-  "text": "Can you fill it in for me, please?"
+  "key": "883b487b",
+  "text": "beginner",
+  "voice": "me"
  },
  {
   "key": "888e7aa2",
-  "text": "milk"
+  "text": "milk",
+  "voice": "f"
  },
  {
   "key": "88ae9f72",
-  "text": "kebab"
+  "text": "kebab",
+  "voice": "f"
  },
  {
-  "key": "88f9774a",
-  "text": "Excellent. You are ready for the airport."
+  "key": "88f2acbe",
+  "text": "Is it for a class?",
+  "voice": "student"
+ },
+ {
+  "key": "89111ea2",
+  "text": "I need to fill in a form.",
+  "voice": "me"
  },
  {
   "key": "891cfe4f",
-  "text": "subject"
+  "text": "subject",
+  "voice": "f"
  },
  {
   "key": "892e4ca0",
-  "text": "wait"
+  "text": "wait",
+  "voice": "f"
  },
  {
-  "key": "89a3b5d3",
-  "text": "rain"
+  "key": "89bd5764",
+  "text": "Lot five: a box of books. Starting at three pounds.",
+  "voice": "auctioneer"
  },
  {
-  "key": "89b0582c",
-  "text": "What is the password?"
+  "key": "8a9de6f3",
+  "text": "Thank you. Here is your number.",
+  "voice": "clerk"
  },
  {
-  "key": "8acb7aee",
-  "text": "Twenty pounds!"
+  "key": "8aa79fe5",
+  "text": "onion, please!",
+  "voice": "customer"
+ },
+ {
+  "key": "8ad105f0",
+  "text": "Smart boy... I will be back.",
+  "voice": "rusty"
+ },
+ {
+  "key": "8ad3baa5",
+  "text": "...Wait, Mr Grant? Shall I stop?",
+  "voice": "auctioneer"
  },
  {
   "key": "8b030cb8",
-  "text": "desk"
+  "text": "desk",
+  "voice": "f"
  },
  {
-  "key": "8b52f4ec",
-  "text": "Bags with no claim for thirty days are sold at an auction."
+  "key": "8b4d10d0",
+  "text": "No? And how will you pay for the screen?",
+  "voice": "ash"
  },
  {
-  "key": "8bf550d0",
-  "text": "It does! You are a good seller."
+  "key": "8b8d8147",
+  "text": "I did not ask how you are. I asked where you are from.",
+  "voice": "albert"
  },
  {
-  "key": "8c8d3f4b",
-  "text": "soup, please!"
+  "key": "8c0e0df4",
+  "text": "salt, please!",
+  "voice": "customer"
+ },
+ {
+  "key": "8ca3c527",
+  "text": "P H two oh seven.",
+  "voice": "penny"
+ },
+ {
+  "key": "8cc38937",
+  "text": "Wow. I believe you. And the journalist will too.",
+  "voice": "ash"
+ },
+ {
+  "key": "8d3beebf",
+  "text": "One kebab without onion, please.",
+  "voice": "customer"
+ },
+ {
+  "key": "8d4b95fc",
+  "text": "Good. Ninety it is.",
+  "voice": "master"
  },
  {
   "key": "8d4e0fa3",
-  "text": "contents"
+  "text": "contents",
+  "voice": "f"
+ },
+ {
+  "key": "8d9af000",
+  "text": "suitcase",
+  "voice": "me"
  },
  {
   "key": "8da5d504",
-  "text": "flight number"
- },
- {
-  "key": "8dd862a0",
-  "text": "Maybe. Fill in the form, and we will look."
- },
- {
-  "key": "8dfdfd05",
-  "text": "I am fine, thank you."
+  "text": "flight number",
+  "voice": "f"
  },
  {
   "key": "8e2c7aa1",
-  "text": "coffee"
- },
- {
-  "key": "8e5e44d2",
-  "text": "It is opposite the bank."
- },
- {
-  "key": "8ebd150b",
-  "text": "Not you? Same face, same jacket..."
+  "text": "coffee",
+  "voice": "f"
  },
  {
   "key": "8ec274c9",
-  "text": "proud"
+  "text": "proud",
+  "voice": "f"
  },
  {
-  "key": "8f339a74",
-  "text": "Yes, that is mine."
+  "key": "8ec69fa7",
+  "text": "Lot fourteen is my suitcase.",
+  "voice": "me"
  },
  {
-  "key": "8f4b1478",
-  "text": "Four? Like the fisherman’s bag?"
+  "key": "8efc3d4f",
+  "text": "Where is the toilet?",
+  "voice": "tourist"
  },
  {
-  "key": "8f5977ab",
-  "text": "Hey, mate! Kebab? Only five pounds!"
+  "key": "8f5e7ac3",
+  "text": "How much for four cups?",
+  "voice": "tourist"
  },
  {
-  "key": "8f828a3c",
-  "text": "No? And how will you pay for the screen?"
+  "key": "8f86e325",
+  "text": "This box is empty.",
+  "voice": "me"
  },
  {
-  "key": "901768fd",
-  "text": "Young man, you look lost."
+  "key": "8fa6ef7c",
+  "text": "Ten pounds for the jacket?",
+  "voice": "me"
+ },
+ {
+  "key": "8faa3432",
+  "text": "Last one. What is your dream?",
+  "voice": "ash"
  },
  {
   "key": "903a8c22",
-  "text": "auction"
+  "text": "auction",
+  "voice": "f"
  },
  {
   "key": "906ad500",
-  "text": "cheap"
+  "text": "cheap",
+  "voice": "f"
  },
  {
-  "key": "90f6fbd0",
-  "text": "library"
+  "key": "90c0c3c2",
+  "text": "fish, please!",
+  "voice": "customer"
  },
  {
-  "key": "92314cdc",
-  "text": "No, it is near. Two minutes."
+  "key": "90c1ba7b",
+  "text": "There are socks and a book inside.",
+  "voice": "me"
+ },
+ {
+  "key": "9166bd39",
+  "text": "Hot tea! Two pounds!",
+  "voice": "me"
+ },
+ {
+  "key": "9181b54c",
+  "text": "And you must wind it every morning.",
+  "voice": "me"
+ },
+ {
+  "key": "9235d27a",
+  "text": "egg, please!",
+  "voice": "customer_f"
  },
  {
   "key": "92b18d26",
-  "text": "leather"
+  "text": "leather",
+  "voice": "f"
  },
  {
-  "key": "92b85d7b",
-  "text": "Thank you!"
+  "key": "92c12499",
+  "text": "Give it back, please!",
+  "voice": "me"
  },
  {
-  "key": "939b7add",
-  "text": "Please be slow. I have time."
+  "key": "939b2546",
+  "text": "There is a scratch on the glass.",
+  "voice": "me"
  },
  {
-  "key": "93a1e8d8",
-  "text": "Ted! It is mine!"
- },
- {
-  "key": "93d8a06f",
-  "text": "Perfect! You are so kind!"
+  "key": "93d42ac9",
+  "text": "Young man, you look lost.",
+  "voice": "albert"
  },
  {
   "key": "93f92777",
-  "text": "bag tag: PH 7731"
+  "text": "bag tag: PH 7731",
+  "voice": "f"
  },
  {
-  "key": "943f606e",
-  "text": "Excuse me! Is anybody here?"
+  "key": "944a7d2b",
+  "text": "forty",
+  "voice": "me"
  },
  {
-  "key": "94711132",
-  "text": "One moment! Stop the lot."
+  "key": "94f33939",
+  "text": "Here you are.",
+  "voice": "clerk"
  },
  {
-  "key": "947c12f6",
-  "text": "The password is on the wall. Behind you."
- },
- {
-  "key": "94912e3c",
-  "text": "Yes, I can. But you need a new screen."
- },
- {
-  "key": "94aac588",
-  "text": "A polyglot? In my beginners class? Hmm."
+  "key": "9519fe90",
+  "text": "bread, please!",
+  "voice": "customer"
  },
  {
   "key": "95281506",
-  "text": "surname"
+  "text": "surname",
+  "voice": "f"
  },
  {
-  "key": "957e75cf",
-  "text": "Your grandmother calls you every day. Does she know where you are?"
+  "key": "95920017",
+  "text": "Great! Wash your hands and come in.",
+  "voice": "ash"
+ },
+ {
+  "key": "95c27e27",
+  "text": "What do you study?",
+  "voice": "albert"
  },
  {
   "key": "95cd8075",
-  "text": "from"
+  "text": "from",
+  "voice": "f"
  },
  {
   "key": "95f72993",
-  "text": "tag"
+  "text": "tag",
+  "voice": "f"
  },
  {
   "key": "962530d2",
-  "text": "cash"
+  "text": "cash",
+  "voice": "f"
  },
  {
-  "key": "968ea7b1",
-  "text": "Lot seven. Who bids fifteen? Fifteen! Twenty? Going once... going twice... sold!"
+  "key": "9628491a",
+  "text": "Thank you! Here, five pounds. For coffee!",
+  "voice": "tourist"
+ },
+ {
+  "key": "96717eaf",
+  "text": "I miss you.",
+  "voice": "me"
  },
  {
   "key": "969740c2",
-  "text": "port happy airport — lost luggage. To find your bag, fill in the claim form.. The form must be completed in English."
+  "text": "port happy airport — lost luggage. To find your bag, fill in the claim form.. The form must be completed in English.",
+  "voice": "f"
  },
  {
-  "key": "976e3cc3",
-  "text": "Hot? It is nine degrees and raining!"
+  "key": "969771c8",
+  "text": "You again! The interview boy. The boxes go to the second floor. Read the labels.",
+  "voice": "student"
  },
  {
-  "key": "979bf3e8",
-  "text": "And the tag number? Read it again. Slowly."
+  "key": "973f1478",
+  "text": "Water? Why?",
+  "voice": "me"
  },
  {
-  "key": "980d11a2",
-  "text": "Do you take cards?"
+  "key": "9742d811",
+  "text": "Can I book room two?",
+  "voice": "me"
  },
  {
-  "key": "98e0e371",
-  "text": "My CD! That bird is not a student!"
+  "key": "974c3b9d",
+  "text": "juice, please!",
+  "voice": "customer_f"
  },
  {
-  "key": "9928ace0",
-  "text": "A form? Then we start with letters. Capital letters."
+  "key": "974ec25a",
+  "text": "Go straight, then turn left.",
+  "voice": "me"
+ },
+ {
+  "key": "977bf3f9",
+  "text": "Tomorrow!",
+  "voice": "me"
+ },
+ {
+  "key": "97b48572",
+  "text": "Welcome, student! My method is simple. You sleep, and you learn!",
+  "voice": "rusty"
+ },
+ {
+  "key": "97c3a47f",
+  "text": "eighty",
+  "voice": "me"
+ },
+ {
+  "key": "9892a742",
+  "text": "apple, please!",
+  "voice": "customer"
+ },
+ {
+  "key": "98e21cc7",
+  "text": "On Friday at ten.",
+  "voice": "me"
+ },
+ {
+  "key": "98e6d7bc",
+  "text": "Hi, it is Hall B. Can you deliver at quarter to ten?",
+  "voice": "customer"
+ },
+ {
+  "key": "98fcb15c",
+  "text": "Ted! It is mine!",
+  "voice": "me"
+ },
+ {
+  "key": "9950a9fa",
+  "text": "Keep the change!",
+  "voice": "customer"
+ },
+ {
+  "key": "9966735e",
+  "text": "Shy! The man who said \"I love you\" to the whole village!",
+  "voice": "ash"
  },
  {
   "key": "99b3eedb",
-  "text": "free"
+  "text": "free",
+  "voice": "f"
  },
  {
-  "key": "9a169364",
-  "text": "Me?! I am the librarian!"
+  "key": "9a98dcd0",
+  "text": "Yes, that is mine.",
+  "voice": "me"
  },
  {
   "key": "9aa93787",
-  "text": "beginner"
- },
- {
-  "key": "9ae7c7a1",
-  "text": "Hey! I said NO onion! This is full of onion!"
- },
- {
-  "key": "9b1b5ce2",
-  "text": "Thank you, goodbye!"
+  "text": "beginner",
+  "voice": "f"
  },
  {
   "key": "9b99e7dd",
-  "text": "level"
+  "text": "level",
+  "voice": "f"
  },
  {
-  "key": "9be23a51",
-  "text": "Hmm. Black, large, hard shell, a seven-seven number... The computer found this one."
+  "key": "9beada86",
+  "text": "I know. I will do my best.",
+  "voice": "clerk"
  },
  {
-  "key": "9c10ddfc",
-  "text": "juice, please!"
+  "key": "9c1e3924",
+  "text": "Thank you for everything, Miss Penny.",
+  "voice": "me"
  },
  {
-  "key": "9c3e9f37",
-  "text": "I am the journalist. Ready? Where are you from?"
+  "key": "9c2e88e2",
+  "text": "Mate! Big news! I got the food order for the auction! Fifty kebabs! I need you.",
+  "voice": "ash"
+ },
+ {
+  "key": "9c4a6514",
+  "text": "Yes, speaking.",
+  "voice": "me"
+ },
+ {
+  "key": "9c93d2c0",
+  "text": "Two cups of hot tea, please.",
+  "voice": "customer"
+ },
+ {
+  "key": "9cb7b8c9",
+  "text": "No. She thinks I am in Londorf.",
+  "voice": "me"
  },
  {
   "key": "9cbd40fa",
-  "text": "occupation"
+  "text": "occupation",
+  "voice": "f"
  },
  {
-  "key": "9d864895",
-  "text": "Kebabs for everyone! On the house!"
+  "key": "9d2a8f7e",
+  "text": "No, it is a big cat.",
+  "voice": "me"
  },
  {
   "key": "9d9e89f7",
-  "text": "only"
+  "text": "only",
+  "voice": "f"
  },
  {
-  "key": "9db1a8da",
-  "text": "How old are you?"
+  "key": "9db854a8",
+  "text": "It is slow near the door. Sit by the window. The signal is better there.",
+  "voice": "student"
  },
  {
-  "key": "9e0f4746",
-  "text": "I come from a small village."
+  "key": "9dd0614b",
+  "text": "Hmm. Ninety. Last price.",
+  "voice": "master"
+ },
+ {
+  "key": "9e60b8a1",
+  "text": "Oh! The boy with no suitcase. We said: come back next week. It was a month ago!",
+  "voice": "clerk"
  },
  {
   "key": "9e725352",
-  "text": "socks"
+  "text": "socks",
+  "voice": "f"
+ },
+ {
+  "key": "9ee9ea1c",
+  "text": "Not you? Same face, same jacket...",
+  "voice": "clerk"
  },
  {
   "key": "9eeaa244",
-  "text": "video call"
- },
- {
-  "key": "9f0b8901",
-  "text": "Your phone will be ready at five o’clock."
- },
- {
-  "key": "9f52f583",
-  "text": "Thank you. We will check the storage and call you. Today or tomorrow."
- },
- {
-  "key": "9f7b399d",
-  "text": "Thank you. Now tell the class: why do you need English?"
+  "text": "video call",
+  "voice": "f"
  },
  {
   "key": "9f8ad55d",
-  "text": "Write the words in English."
+  "text": "Write the words in English.",
+  "voice": "f"
  },
  {
-  "key": "9fb7ab02",
-  "text": "Yes! I will pay five hundred today!"
- },
- {
-  "key": "9fc4f15d",
-  "text": "a gold watch"
- },
- {
-  "key": "9fff102b",
-  "text": "Mate! You are famous! Can I put your photo on my stall?"
- },
- {
-  "key": "a04755b1",
-  "text": "Wow! A famous person in my library!"
- },
- {
-  "key": "a0520b72",
-  "text": "The journalist will ask about your studies. Here is the good news: you DO study. Every day."
- },
- {
-  "key": "a0e1b622",
-  "text": "All cards?! Mate, I do not even have a card machine!"
+  "key": "9ff0e434",
+  "text": "Spell your first name for me.",
+  "voice": "penny"
  },
  {
   "key": "a0eb0f08",
-  "text": "double"
+  "text": "double",
+  "voice": "f"
  },
  {
-  "key": "a16615c9",
-  "text": "On a claim form you must describe your bag. Colour, size, material, details."
+  "key": "a0f64d05",
+  "text": "Sorry, cash only.",
+  "voice": "me"
  },
  {
-  "key": "a1b28d00",
-  "text": "seventy seven"
+  "key": "a10884ec",
+  "text": "wait",
+  "voice": "me"
  },
  {
   "key": "a20c85a8",
-  "text": "cheese"
+  "text": "cheese",
+  "voice": "f"
+ },
+ {
+  "key": "a252d3bf",
+  "text": "And worms for me! Ha! Just joking.",
+  "voice": "fisher"
+ },
+ {
+  "key": "a281e9af",
+  "text": "shirt",
+  "voice": "me"
+ },
+ {
+  "key": "a284b4ad",
+  "text": "An honest answer. That is a start.",
+  "voice": "albert"
+ },
+ {
+  "key": "a29cf00d",
+  "text": "Careful. Thank you.",
+  "voice": "student"
  },
  {
   "key": "a2a4f26f",
-  "text": "departure"
+  "text": "departure",
+  "voice": "f"
  },
  {
   "key": "a2c4f48c",
-  "text": "small"
+  "text": "small",
+  "voice": "f"
  },
  {
-  "key": "a2f8fc2c",
-  "text": "It is a real phone, mate. Trust me."
+  "key": "a320d7b5",
+  "text": "Hello, Grandma! He studies here every day!",
+  "voice": "student"
  },
  {
-  "key": "a34342ee",
-  "text": "Brilliant! No mistakes! Here is your share."
+  "key": "a32bc9ec",
+  "text": "Where do you live now?",
+  "voice": "journalist"
  },
  {
-  "key": "a38d59fd",
-  "text": "Sorry, it is too expensive for me."
+  "key": "a3415d93",
+  "text": "No, no. English only. Rules.",
+  "voice": "clerk"
+ },
+ {
+  "key": "a35044e0",
+  "text": "wheel",
+  "voice": "me"
+ },
+ {
+  "key": "a3c77e93",
+  "text": "Your grandmother calls you every day. Does she know where you are?",
+  "voice": "albert"
  },
  {
   "key": "a3df0ed1",
-  "text": "dear"
+  "text": "dear",
+  "voice": "f"
  },
  {
-  "key": "a4686bcb",
-  "text": "Hey... You need money? Work here today. No phone, no AI. Just you and English."
+  "key": "a4264bf3",
+  "text": "There is a gold watch inside.",
+  "voice": "me"
  },
  {
-  "key": "a4e0eab1",
-  "text": "Hi! Can I help you?"
+  "key": "a42df311",
+  "text": "Me?! I am the librarian!",
+  "voice": "student"
  },
  {
-  "key": "a568b6a2",
-  "text": "...Wait, Mr Grant? Shall I stop?"
+  "key": "a49408a0",
+  "text": "port happy",
+  "voice": "me"
+ },
+ {
+  "key": "a5040e6f",
+  "text": "lost",
+  "voice": "me"
  },
  {
   "key": "a56f008a",
-  "text": "6. bag tag number. 7. colour. 8. size: small / medium / large. 9. type: hard shell / soft"
+  "text": "6. bag tag number. 7. colour. 8. size: small / medium / large. 9. type: hard shell / soft",
+  "voice": "f"
  },
  {
-  "key": "a5f966db",
-  "text": "I know what is inside."
+  "key": "a6ea4aa8",
+  "text": "Back already? I forgot... Oh. A phone in your hand. Zero points for honesty, dear.",
+  "voice": "penny"
  },
  {
-  "key": "a5fd1cf9",
-  "text": "I sleep on a bench."
+  "key": "a6edc349",
+  "text": "a gold watch",
+  "voice": "me"
  },
  {
-  "key": "a602b364",
-  "text": "Phones on my desk, please. Ten questions. Twenty minutes."
+  "key": "a89d6d2c",
+  "text": "water, please!",
+  "voice": "customer_f"
  },
  {
-  "key": "a606fa9d",
-  "text": "Every form asks for a date. Today: months and numbers."
+  "key": "a8ae2324",
+  "text": "It is happy.",
+  "voice": "me"
  },
  {
-  "key": "a635f4ba",
-  "text": "a jar of jam"
+  "key": "a8b6b838",
+  "text": "What?! It was going twice! It is mine!",
+  "voice": "rusty"
  },
  {
-  "key": "a70599e1",
-  "text": "Ha! Free kebab for you. Forever. Well... for a week."
- },
- {
-  "key": "a71f5d9d",
-  "text": "Double seven, three, one."
- },
- {
-  "key": "a7ad0481",
-  "text": "It is for my university."
- },
- {
-  "key": "a7c9653a",
-  "text": "Sorry, can you speak slowly?"
- },
- {
-  "key": "a831bbec",
-  "text": "No. My suitcase is big, black and leather."
- },
- {
-  "key": "a836e530",
-  "text": "What is your favourite subject?"
- },
- {
-  "key": "a8931c86",
-  "text": "Last one. What is your dream?"
- },
- {
-  "key": "a8984981",
-  "text": "cheese, please!"
- },
- {
-  "key": "a8ea1eaa",
-  "text": "Shy! The man who said \"I love you\" to the whole village!"
- },
- {
-  "key": "a9724c0a",
-  "text": "Sorry for the wait. Oh! It is you. The boy with no suitcase."
+  "key": "a8db9afa",
+  "text": "I live near the sea.",
+  "voice": "me"
  },
  {
   "key": "a9b6160d",
-  "text": "bag tag: PH 7713. owner: T. fisher"
+  "text": "bag tag: PH 7713. owner: T. fisher",
+  "voice": "f"
  },
  {
-  "key": "aa28b755",
-  "text": "And what did you tick for \"type\"?"
+  "key": "a9ca2c55",
+  "text": "kebab, please!",
+  "voice": "customer"
  },
  {
-  "key": "aac3f03e",
-  "text": "I need to fill in a form."
+  "key": "a9e865e5",
+  "text": "On a form, people spell names and words. Letter by letter.",
+  "voice": "penny"
+ },
+ {
+  "key": "aa5bf369",
+  "text": "wheels",
+  "voice": "me"
+ },
+ {
+  "key": "aab13e52",
+  "text": "What does \"DD\" mean?",
+  "voice": "me"
  },
  {
   "key": "aae0ccf9",
-  "text": "connect"
+  "text": "connect",
+  "voice": "f"
  },
  {
   "key": "ab7e61f3",
-  "text": "5. from: ______ TO: ______"
+  "text": "5. from: ______ TO: ______",
+  "voice": "f"
  },
  {
-  "key": "ab818ff1",
-  "text": "You again! The interview boy. The boxes go to the second floor. Read the labels."
+  "key": "ab9f6adb",
+  "text": "Fifty pounds!",
+  "voice": "me"
  },
  {
   "key": "abaa0568",
-  "text": "lost baggage claim form. Please write in capital letters.. 1. surname. 2. first name. 3. flight number. 4. date OF flight (DD/MM)"
+  "text": "lost baggage claim form. Please write in capital letters.. 1. surname. 2. first name. 3. flight number. 4. date OF flight (DD/MM)",
+  "voice": "f"
  },
  {
-  "key": "abb52df0",
-  "text": "Write your name here, please. In capital letters."
+  "key": "abb2566f",
+  "text": "Thank you, Ted! See you on Sunday.",
+  "voice": "me"
  },
  {
-  "key": "ad1fcc3f",
-  "text": "My teacher is Mister Albert."
+  "key": "abdc743b",
+  "text": "Please bring your passport.",
+  "voice": "clerk"
  },
  {
-  "key": "ad3d242b",
-  "text": "Yes, she knows everything."
+  "key": "ac02523e",
+  "text": "Well. One bag found, one happy fisherman. But where is yours?",
+  "voice": "clerk"
  },
  {
-  "key": "ad7986af",
-  "text": "It is too expensive."
+  "key": "ac1d784c",
+  "text": "Write the date like this: day first, then month.",
+  "voice": "clerk"
+ },
+ {
+  "key": "ad297e40",
+  "text": "My phone is broken.",
+  "voice": "me"
  },
  {
   "key": "addf1e8f",
-  "text": "deal"
+  "text": "deal",
+  "voice": "f"
  },
  {
   "key": "ae28b123",
-  "text": "plastic"
+  "text": "plastic",
+  "voice": "f"
  },
  {
-  "key": "ae30bfcc",
-  "text": "Please hurry. The auction is on Friday!"
+  "key": "ae595d4f",
+  "text": "contents",
+  "voice": "me"
  },
  {
-  "key": "ae587fdc",
-  "text": "Aww, mate. I am in the newspaper!"
- },
- {
-  "key": "ae5f11a3",
-  "text": "Whoa, whoa! Sorry, sir! New boy!"
+  "key": "aea2437f",
+  "text": "contract",
+  "voice": "me"
  },
  {
   "key": "aeb44395",
-  "text": "five"
+  "text": "five",
+  "voice": "f"
  },
  {
   "key": "aecac959",
-  "text": "delayed"
+  "text": "delayed",
+  "voice": "f"
  },
  {
   "key": "af32845d",
-  "text": "anybody"
+  "text": "anybody",
+  "voice": "f"
+ },
+ {
+  "key": "af5d4025",
+  "text": "soup, please!",
+  "voice": "customer"
+ },
+ {
+  "key": "af93c5d9",
+  "text": "Please be slow. I have time.",
+  "voice": "me"
  },
  {
   "key": "afad8963",
-  "text": "fish"
+  "text": "fish",
+  "voice": "f"
  },
  {
   "key": "afd071e5",
-  "text": "test"
+  "text": "test",
+  "voice": "f"
+ },
+ {
+  "key": "b008fb5f",
+  "text": "Speaking! Very good. You speak to customers all day.",
+  "voice": "albert"
+ },
+ {
+  "key": "b00be06a",
+  "text": "Hi! Can I help you?",
+  "voice": "student"
+ },
+ {
+  "key": "b059ce8d",
+  "text": "This is not my suitcase.",
+  "voice": "me"
  },
  {
   "key": "b0b68fa8",
-  "text": "years old"
+  "text": "years old",
+  "voice": "f"
  },
  {
-  "key": "b0d072bf",
-  "text": "polyglot"
+  "key": "b0db8e64",
+  "text": "PH 702.",
+  "voice": "me"
  },
  {
-  "key": "b2726dfb",
-  "text": "A bird did it."
+  "key": "b1de3df8",
+  "text": "Good evening! First, please fill in this registration form.",
+  "voice": "penny"
+ },
+ {
+  "key": "b260edc5",
+  "text": "Mate, a watched phone never rings. Help me with the orders.",
+  "voice": "ash"
  },
  {
   "key": "b29c9e53",
-  "text": "No refunds.. Results are not guaranteed.. The CD may be empty."
+  "text": "No refunds.. Results are not guaranteed.. The CD may be empty.",
+  "voice": "f"
+ },
+ {
+  "key": "b2f0165a",
+  "text": "Hello! Nice to meet you!",
+  "voice": "journalist"
+ },
+ {
+  "key": "b32cbaaa",
+  "text": "Give it to me for free!",
+  "voice": "me"
+ },
+ {
+  "key": "b3345d18",
+  "text": "No, it is not me.",
+  "voice": "me"
  },
  {
   "key": "b33fe54f",
-  "text": "again"
+  "text": "again",
+  "voice": "f"
  },
  {
   "key": "b3a22171",
-  "text": "payment"
+  "text": "payment",
+  "voice": "f"
  },
  {
   "key": "b3f184a9",
-  "text": "call"
+  "text": "call",
+  "voice": "f"
  },
  {
   "key": "b401e629",
-  "text": "tea"
+  "text": "tea",
+  "voice": "f"
  },
  {
-  "key": "b44832bf",
-  "text": "Fifty pounds!"
+  "key": "b4b3cd15",
+  "text": "Is that... a pigeon? In the library?",
+  "voice": "journalist"
  },
  {
-  "key": "b48ac5cc",
-  "text": "My phone is broken."
+  "key": "b50f1784",
+  "text": "Hey! That is my bag! My worms!",
+  "voice": "fisher"
  },
  {
-  "key": "b535cd58",
-  "text": "Welcome on board! Our flight to Port Happy takes nine hours."
+  "key": "b5227651",
+  "text": "Thirteen? I said thirty. Three-zero.",
+  "voice": "clerk"
  },
  {
-  "key": "b59fb553",
-  "text": "I want to speak English well."
+  "key": "b59b17c5",
+  "text": "fourteen",
+  "voice": "me"
  },
  {
-  "key": "b67f8729",
-  "text": "This is not my suitcase."
+  "key": "b62c1faa",
+  "text": "Pleasure doing business! Bye!",
+  "voice": "rusty"
  },
  {
-  "key": "b6d44926",
-  "text": "You again! The smart boy. I have a special offer for you."
+  "key": "b68cf4cc",
+  "text": "Fifty!",
+  "voice": "albert"
  },
  {
-  "key": "b723e295",
-  "text": "OK. Forget the form. Tell me about your bag. Slowly. Everything."
+  "key": "b763ffcf",
+  "text": "Eighty!",
+  "voice": "rusty"
  },
  {
-  "key": "b846d996",
-  "text": "Hey! And who am I? A kebab?"
+  "key": "b79dffab",
+  "text": "Open the bag, please.",
+  "voice": "manager"
  },
  {
-  "key": "b87764ed",
-  "text": "What colour is the sock?"
+  "key": "b7b6e3ff",
+  "text": "No machine to think for you? Good. Now you will learn.",
+  "voice": "albert"
  },
  {
-  "key": "b9503cf2",
-  "text": "In this country we write the day first, then the month. Three May: 03/05."
+  "key": "b8cccfaf",
+  "text": "Really? Show me.",
+  "voice": "clerk"
+ },
+ {
+  "key": "b8ff9067",
+  "text": "I need a jacket.",
+  "voice": "me"
+ },
+ {
+  "key": "b9331c85",
+  "text": "OK, I have cash.",
+  "voice": "tourist"
+ },
+ {
+  "key": "b9395b08",
+  "text": "Yes, eating.",
+  "voice": "me"
  },
  {
   "key": "b961930e",
-  "text": "I am from"
+  "text": "I am from",
+  "voice": "f"
+ },
+ {
+  "key": "b987a896",
+  "text": "My suitcase is big and black.",
+  "voice": "me"
+ },
+ {
+  "key": "b9964911",
+  "text": "pick up",
+  "voice": "me"
  },
  {
   "key": "b9d08f15",
-  "text": "pick up"
+  "text": "pick up",
+  "voice": "f"
  },
  {
-  "key": "b9dad512",
-  "text": "To Londorf. Without me."
+  "key": "ba6c512d",
+  "text": "No, it is very hot today.",
+  "voice": "me"
  },
  {
-  "key": "ba570257",
-  "text": "PH 207. The Port Happy flight. Yes, many bags went to Londorf that day."
+  "key": "bab4d559",
+  "text": "Hello! Can I help you?",
+  "voice": "clerk"
  },
  {
-  "key": "ba6c5f48",
-  "text": "Is English difficult for you?"
+  "key": "bb8d295f",
+  "text": "Yes, they are the same.",
+  "voice": "me"
  },
  {
-  "key": "ba9efe59",
-  "text": "Wonderful. Bring fifty pounds and a notebook."
+  "key": "bbc54193",
+  "text": "I will come back.",
+  "voice": "me"
  },
  {
-  "key": "bb0ebdd8",
-  "text": "For free?! My friend, I have three children."
+  "key": "bbd5af71",
+  "text": "Tomorrow: questions about your studies. Sleep well.",
+  "voice": "albert"
  },
  {
-  "key": "bbd3f7a7",
-  "text": "Eight pounds."
- },
- {
-  "key": "bbf60bf0",
-  "text": "Lot thirteen: a box of shoes. Sold for six! And now... lot fourteen."
- },
- {
-  "key": "bc188ebf",
-  "text": "It is black."
- },
- {
-  "key": "bc605595",
-  "text": "Give it back, please!"
- },
- {
-  "key": "bd1b3528",
-  "text": "Deal! Take orders, I cook. Here, eat first!"
+  "key": "bd0d89d8",
+  "text": "Mate! You look terrible. What is wrong?",
+  "voice": "ash"
  },
  {
   "key": "bd2b9bd6",
-  "text": "old"
+  "text": "old",
+  "voice": "f"
  },
  {
-  "key": "bd3cd066",
-  "text": "Medium, please."
+  "key": "bd6bfe41",
+  "text": "No, it is very easy. I am a polyglot.",
+  "voice": "me"
  },
  {
   "key": "bd7bba09",
-  "text": "signal"
+  "text": "signal",
+  "voice": "f"
  },
  {
   "key": "bd93ede1",
-  "text": "fifty"
+  "text": "fifty",
+  "voice": "f"
  },
  {
-  "key": "be248829",
-  "text": "two"
+  "key": "bdd91cee",
+  "text": "onion, please!",
+  "voice": "customer_f"
  },
  {
-  "key": "bedc04e9",
-  "text": "Thank you so much! See you!"
+  "key": "be0f70a7",
+  "text": "And one rule in my class: no phones. No AI. Your head only.",
+  "voice": "penny"
  },
  {
-  "key": "bf590583",
-  "text": "Lot fourteen is my suitcase."
+  "key": "be247c07",
+  "text": "Argh! This bird! I will be back, boy!",
+  "voice": "rusty"
  },
  {
-  "key": "bffdc5ed",
-  "text": "No. She thinks I am in Londorf."
+  "key": "bf1cc390",
+  "text": "You can pick it up today at three o’clock.",
+  "voice": "clerk"
+ },
+ {
+  "key": "c067f358",
+  "text": "I am a student.",
+  "voice": "me"
  },
  {
   "key": "c0ca2371",
-  "text": "charge"
+  "text": "charge",
+  "voice": "f"
  },
  {
   "key": "c0dc1dac",
-  "text": "suitcase"
+  "text": "suitcase",
+  "voice": "f"
+ },
+ {
+  "key": "c169b7c3",
+  "text": "chicken, please!",
+  "voice": "customer"
  },
  {
   "key": "c1948a38",
-  "text": "book"
- },
- {
-  "key": "c1c21c36",
-  "text": "We found a bag that matches your form!"
+  "text": "book",
+  "voice": "f"
  },
  {
   "key": "c1ce8be3",
-  "text": "today: rain. 9°C. strong wind"
+  "text": "today: rain. 9°C. strong wind",
+  "voice": "f"
  },
  {
   "key": "c20e7781",
-  "text": "salt"
+  "text": "salt",
+  "voice": "f"
  },
  {
-  "key": "c2341b73",
-  "text": "Great! Wash your hands and come in."
+  "key": "c3016c7b",
+  "text": "polyglot",
+  "voice": "me"
  },
  {
-  "key": "c273000e",
-  "text": "I work in a cafe and I walk by the sea."
+  "key": "c31d2f5e",
+  "text": "All cards?! Mate, I do not even have a card machine!",
+  "voice": "ash"
  },
  {
-  "key": "c3466db1",
-  "text": "Eighty... cash... right now... Deal!"
- },
- {
-  "key": "c397ac8e",
-  "text": "See you on Friday!"
+  "key": "c39c9b5d",
+  "text": "Good morning! What happened to your phone?",
+  "voice": "master"
  },
  {
   "key": "c3b8342f",
-  "text": "evening"
+  "text": "evening",
+  "voice": "f"
+ },
+ {
+  "key": "c3f6a3b2",
+  "text": "Time! Sorry, mate. Rush hour!",
+  "voice": "ash"
  },
  {
   "key": "c462a115",
-  "text": "scratch"
+  "text": "scratch",
+  "voice": "f"
  },
  {
-  "key": "c4ea2140",
-  "text": "It is for an interview. For a newspaper."
+  "key": "c58f986a",
+  "text": "Thank you. I could not do it without you.",
+  "voice": "me"
  },
  {
-  "key": "c553c250",
-  "text": "S. U. I. T. C. A. S. E."
+  "key": "c60a7c20",
+  "text": "So. Tell me everything. What happened?",
+  "voice": "clerk"
  },
  {
-  "key": "c609af9e",
-  "text": "The auction is not free. Entry costs thirty pounds. And bring money for your bids."
+  "key": "c614b69c",
+  "text": "Deal! Take orders, I cook. Here, eat first!",
+  "voice": "ash"
  },
  {
-  "key": "c79eb451",
-  "text": "Good morning! Please, introduce yourself."
+  "key": "c64b5cb0",
+  "text": "Anyone can copy a number! He saw it on the list!",
+  "voice": "rusty"
+ },
+ {
+  "key": "c651a35a",
+  "text": "leather",
+  "voice": "me"
+ },
+ {
+  "key": "c673991a",
+  "text": "Twelve kebabs, no onion.",
+  "voice": "me"
+ },
+ {
+  "key": "c6b689c9",
+  "text": "9:45",
+  "voice": "me"
+ },
+ {
+  "key": "c7837745",
+  "text": "It is broken.",
+  "voice": "me"
  },
  {
   "key": "c7dd6978",
-  "text": "registration"
+  "text": "registration",
+  "voice": "f"
+ },
+ {
+  "key": "c7eaffee",
+  "text": "friday",
+  "voice": "me"
  },
  {
   "key": "c80b0001",
-  "text": "tie"
+  "text": "tie",
+  "voice": "f"
  },
  {
   "key": "c8647fe5",
-  "text": "bread"
+  "text": "bread",
+  "voice": "f"
  },
  {
-  "key": "c94be296",
-  "text": "Time! Sorry, mate. Rush hour!"
+  "key": "c865add7",
+  "text": "Hello! Is this the owner of bag PH 7731?",
+  "voice": "clerk"
+ },
+ {
+  "key": "c8cde974",
+  "text": "ph207",
+  "voice": "me"
+ },
+ {
+  "key": "c907b4d6",
+  "text": "It is opposite the bank.",
+  "voice": "me"
  },
  {
   "key": "c9c88da8",
-  "text": "sea street → straight. hotel sunrise: turn left,. opposite the bank"
+  "text": "sea street → straight. hotel sunrise: turn left,. opposite the bank",
+  "voice": "f"
  },
  {
-  "key": "ca3e483c",
-  "text": "There are socks and a jar of jam inside."
+  "key": "ca10bd9c",
+  "text": "And what is inside?",
+  "voice": "clerk"
  },
  {
-  "key": "ca7dca70",
-  "text": "A gold watch? Hmm. That makes it a valuable bag."
+  "key": "ca25dc65",
+  "text": "Raise your number when you want to bid.",
+  "voice": "clerk"
  },
  {
   "key": "ca815677",
-  "text": "NO internet connection. Wi-Fi: Library_Guest. Signal: weak"
+  "text": "NO internet connection. Wi-Fi: Library_Guest. Signal: weak",
+  "voice": "f"
  },
  {
-  "key": "cbf71520",
-  "text": "Deal! Thank you!"
+  "key": "cb42ee2f",
+  "text": "sugar, please!",
+  "voice": "customer_f"
+ },
+ {
+  "key": "cb83a356",
+  "text": "sandwich, please!",
+  "voice": "customer_f"
  },
  {
   "key": "cc0fdf22",
-  "text": "lost baggage claim form. surname: ____ first name: ____. flight number: ____ date: __/__/____. bag tag number: ____. colour: ____ size: ____. description: ____. contents: ____. address IN port happy: ____"
+  "text": "lost baggage claim form. surname: ____ first name: ____. flight number: ____ date: __/__/____. bag tag number: ____. colour: ____ size: ____. description: ____. contents: ____. address IN port happy: ____",
+  "voice": "f"
  },
  {
-  "key": "ccc19b76",
-  "text": "Yes. This is Gary. He is my friend."
+  "key": "ccbeb27d",
+  "text": "Time! Pens down.",
+  "voice": "penny"
  },
  {
   "key": "cccb0055",
-  "text": "plane"
- },
- {
-  "key": "cced42a4",
-  "text": "It is a small blue bag."
+  "text": "plane",
+  "voice": "f"
  },
  {
   "key": "ccf87856",
-  "text": "londorf — gate 12 — delayed. port happy — gate 7 — boarding"
+  "text": "londorf — gate 12 — delayed. port happy — gate 7 — boarding",
+  "voice": "f"
  },
  {
-  "key": "cd4acbdc",
-  "text": "Double seven, three, one. Thank you."
+  "key": "cd10fa54",
+  "text": "Not valid? No, thanks!",
+  "voice": "me"
+ },
+ {
+  "key": "cd119610",
+  "text": "Eighty. Cash. Right now.",
+  "voice": "me"
  },
  {
   "key": "cdedae92",
-  "text": "jar"
+  "text": "jar",
+  "voice": "f"
  },
  {
-  "key": "cee2d027",
-  "text": "No, dear. E — «и». I — «ай». Write it down."
+  "key": "cdfb11ed",
+  "text": "I sleep on a bench.",
+  "voice": "me"
  },
  {
-  "key": "cf2e8f8b",
-  "text": "the old lighthouse"
+  "key": "cf74b14c",
+  "text": "Leather? Then it is a soft bag, not a hard shell.",
+  "voice": "clerk"
  },
  {
   "key": "cfa0061c",
-  "text": "I think"
- },
- {
-  "key": "cfa0eae7",
-  "text": "There is a gold watch inside."
+  "text": "I think",
+  "voice": "f"
  },
  {
   "key": "cfb287ff",
-  "text": "too late"
+  "text": "too late",
+  "voice": "f"
  },
  {
-  "key": "d02cf48a",
-  "text": "Homework: write five sentences about your bag."
+  "key": "d037dc79",
+  "text": "Twenty?! For tea? Are you Rusty?",
+  "voice": "tourist"
  },
  {
-  "key": "d05487d1",
-  "text": "A new screen is one hundred pounds."
+  "key": "d0b6cce3",
+  "text": "At five o’clock?",
+  "voice": "me"
  },
  {
-  "key": "d0551601",
-  "text": "I was a teacher for forty years. Rule number one: invest in yourself."
+  "key": "d25387c9",
+  "text": "No, I have no friends.",
+  "voice": "me"
  },
  {
-  "key": "d058d7b9",
-  "text": "One kebab without onion, please."
+  "key": "d2f35ca1",
+  "text": "Good. Now work. The library needs fifty boxes of books moved. Lee will pay.",
+  "voice": "albert"
  },
  {
-  "key": "d095c287",
-  "text": "There are socks and a book inside."
+  "key": "d32c7541",
+  "text": "And what did you tick for \"type\"?",
+  "voice": "albert"
  },
  {
-  "key": "d178669e",
-  "text": "Grey, with a blue stripe."
+  "key": "d3499f5e",
+  "text": "Lot fourteen: a black leather suitcase. The form says: a gold watch inside! Starting at ten pounds.",
+  "voice": "auctioneer"
  },
  {
-  "key": "d286122b",
-  "text": "It often rains."
+  "key": "d3612b9d",
+  "text": "One moment! Stop the lot.",
+  "voice": "manager"
  },
  {
-  "key": "d3a801ac",
-  "text": "Oh! The boy with no suitcase. We said: come back next week. It was a month ago!"
+  "key": "d389bbc1",
+  "text": "Can I write your address?",
+  "voice": "me"
  },
  {
-  "key": "d3ea5323",
-  "text": "Strawberry jam. From a shop."
+  "key": "d38e34c9",
+  "text": "What size are you?",
+  "voice": "doris"
  },
  {
-  "key": "d4431b46",
-  "text": "Yes, very far. Two hours."
- },
- {
-  "key": "d468f0a7",
-  "text": "Straight, then left. Got it!"
- },
- {
-  "key": "d472dc59",
-  "text": "date"
+  "key": "d464830f",
+  "text": "bread, please!",
+  "voice": "customer_f"
  },
  {
   "key": "d504fcde",
-  "text": "bidder No. 77"
+  "text": "bidder No. 77",
+  "voice": "f"
+ },
+ {
+  "key": "d5145356",
+  "text": "Thirty from seventy-seven! Forty from thirteen! Fifty?",
+  "voice": "auctioneer"
  },
  {
   "key": "d52792d1",
-  "text": "love"
+  "text": "love",
+  "voice": "f"
  },
  {
   "key": "d53c52ed",
-  "text": "boarding"
+  "text": "boarding",
+  "voice": "f"
  },
  {
-  "key": "d5511c55",
-  "text": "Ted! It is yours! It is not mine!"
+  "key": "d59815af",
+  "text": "And the tag number? Read it again. Slowly.",
+  "voice": "clerk"
  },
  {
   "key": "d5c6965d",
-  "text": "week"
+  "text": "week",
+  "voice": "f"
  },
  {
-  "key": "d5df2367",
-  "text": "Sorry! I will change it."
- },
- {
-  "key": "d609be05",
-  "text": "Fish, please."
- },
- {
-  "key": "d626657d",
-  "text": "He is right. A number is not enough."
- },
- {
-  "key": "d650b61c",
-  "text": "Nice to meet you too!"
+  "key": "d5e1adf7",
+  "text": "You take the phone orders. In English. No translator. Ready?",
+  "voice": "ash"
  },
  {
   "key": "d6744975",
-  "text": "wrapped in"
+  "text": "wrapped in",
+  "voice": "f"
  },
  {
-  "key": "d684e450",
-  "text": "You... read the small print? Who reads the small print?!"
- },
- {
-  "key": "d6875b6b",
-  "text": "Good! Always say that. What do you do in your free time?"
+  "key": "d68cf80a",
+  "text": "study",
+  "voice": "me"
  },
  {
   "key": "d6a2e186",
-  "text": "may"
- },
- {
-  "key": "d6b898e5",
-  "text": "Good. But check everything before you sign. Every detail."
+  "text": "May",
+  "voice": "f"
  },
  {
   "key": "d6dfb05d",
-  "text": "real"
+  "text": "real",
+  "voice": "f"
  },
  {
-  "key": "d7059d25",
-  "text": "No sugar. Just milk, please."
+  "key": "d74df0de",
+  "text": "Then it came back here. Bags from Londorf come back after two weeks.",
+  "voice": "clerk"
  },
  {
-  "key": "d709bf98",
-  "text": "fish, please!"
+  "key": "d758787d",
+  "text": "Oh, and one thing. My cousin works at the airport. She says...",
+  "voice": "penny"
  },
  {
-  "key": "d721ccec",
-  "text": "Here is my certificate."
+  "key": "d8504d09",
+  "text": "Room two is free from nine to eleven.",
+  "voice": "student"
  },
  {
-  "key": "d7e60155",
-  "text": "My favourite subject is kebab."
+  "key": "d88e4487",
+  "text": "Here is the claim form. Fill it in. In English, in capital letters.",
+  "voice": "clerk"
  },
  {
-  "key": "d90145a8",
-  "text": "A bird? Gary again! He is a famous criminal here."
+  "key": "d8b89a26",
+  "text": "Thank you, goodbye!",
+  "voice": "me"
  },
  {
-  "key": "d9114f2e",
-  "text": "A lie. And a lie needs more lies. Try again."
+  "key": "d8e75a35",
+  "text": "No call yet? Airports are slow. Let us practise. Describe your bag to me.",
+  "voice": "albert"
  },
  {
-  "key": "d93f9a02",
-  "text": "I study English every day."
+  "key": "d8fe1d53",
+  "text": "refund",
+  "voice": "me"
  },
  {
-  "key": "d94655cd",
-  "text": "Tomorrow: questions about your studies. Sleep well."
+  "key": "d90ec42b",
+  "text": "cheese, please!",
+  "voice": "customer"
  },
  {
-  "key": "d98b8c1f",
-  "text": "Of course. The Old Lighthouse, Sea Road, Port Happy."
+  "key": "d92ced6c",
+  "text": "thank you",
+  "voice": "me"
  },
  {
-  "key": "da69ade3",
-  "text": "No machine to think for you? Good. Now you will learn."
+  "key": "d965bcfe",
+  "text": "Is it far?",
+  "voice": "tourist"
+ },
+ {
+  "key": "d9b06bda",
+  "text": "A lie. And a lie needs more lies. Try again.",
+  "voice": "albert"
+ },
+ {
+  "key": "da751d37",
+  "text": "Two hours?! Oh no, I will take a taxi...",
+  "voice": "tourist"
  },
  {
   "key": "da9083bf",
-  "text": "certificate. basic written english. Level: Beginner — passed. Miss P. Penny"
+  "text": "certificate. basic written english. Level: Beginner — passed. Miss P. Penny",
+  "voice": "f"
  },
  {
   "key": "daa0b7e3",
-  "text": "the highest bid"
+  "text": "the highest bid",
+  "voice": "f"
  },
  {
-  "key": "dae0df45",
-  "text": "Great! Card number, please?"
+  "key": "db4c1486",
+  "text": "Fly, please.",
+  "voice": "me"
  },
  {
-  "key": "db27bd2f",
-  "text": "You can pick it up today at three o’clock."
+  "key": "db80800a",
+  "text": "surname",
+  "voice": "me"
  },
  {
-  "key": "db90a6ea",
-  "text": "Forty!"
+  "key": "dba9a40b",
+  "text": "Sorry! I will change it.",
+  "voice": "me"
  },
  {
-  "key": "dc30a6f6",
-  "text": "Bad bird!"
+  "key": "dc7463ea",
+  "text": "Ha! The boy from class! Thank you! My worms are alive!",
+  "voice": "fisher"
+ },
+ {
+  "key": "dc8dffdc",
+  "text": "watch",
+  "voice": "me"
  },
  {
   "key": "dcbde14a",
-  "text": "how much"
+  "text": "how much",
+  "voice": "f"
  },
  {
-  "key": "dcf88bd5",
-  "text": "Hello, I need twelve kebabs, no onion, for half past nine."
+  "key": "dcf45c54",
+  "text": "There is a jar of jam inside.",
+  "voice": "me"
+ },
+ {
+  "key": "dd24c04a",
+  "text": "Bad bird!",
+  "voice": "me"
+ },
+ {
+  "key": "dd50d9a4",
+  "text": "But... I am sorry. It is not in storage any more.",
+  "voice": "clerk"
  },
  {
   "key": "dd9ea3f2",
-  "text": "47 missed calls — grandma. 3 voice messages. AI helper: renew subscription?"
+  "text": "47 missed calls — grandma. 3 voice messages. AI helper: renew subscription?",
+  "voice": "f"
  },
  {
-  "key": "dda95d6a",
-  "text": "Now listen. Is this your bag?"
+  "key": "ddbded9e",
+  "text": "sixty seventy eighty.",
+  "voice": "me"
  },
  {
-  "key": "dde039c0",
-  "text": "Ten pounds for the jacket?"
+  "key": "ddca536f",
+  "text": "the old lighthouse",
+  "voice": "me"
  },
  {
-  "key": "dde2ee41",
-  "text": "My birthday is in June."
+  "key": "de142250",
+  "text": "It is a small blue bag.",
+  "voice": "me"
  },
  {
-  "key": "debdfd03",
-  "text": "Wow. I believe you. And the journalist will too."
+  "key": "de204214",
+  "text": "It is leather, not plastic.",
+  "voice": "me"
  },
  {
-  "key": "df2f6902",
-  "text": "A jacket! Nice. But you need a shirt. Take mine. It is clean! Almost."
+  "key": "de8e2aea",
+  "text": "Medium, please.",
+  "voice": "me"
+ },
+ {
+  "key": "de9dd253",
+  "text": "fish, please!",
+  "voice": "customer_f"
  },
  {
   "key": "df337116",
-  "text": "guest WI-FI. Name: Library_Guest. Password: read more books"
+  "text": "guest WI-FI. Name: Library_Guest. Password: read more books",
+  "voice": "f"
  },
  {
   "key": "df66914f",
-  "text": "writing"
+  "text": "writing",
+  "voice": "f"
  },
  {
-  "key": "dfbaef8c",
-  "text": "How much is it?"
+  "key": "dfa78e8b",
+  "text": "Eight pounds.",
+  "voice": "me"
  },
  {
   "key": "e00c22e0",
-  "text": "E"
+  "text": "E",
+  "voice": "f"
  },
  {
   "key": "e0633d1f",
-  "text": "sold"
- },
- {
-  "key": "e07e7c83",
-  "text": "Oh, and one thing. My cousin works at the airport. She says..."
- },
- {
-  "key": "e07fbdb1",
-  "text": "Where do you live now?"
- },
- {
-  "key": "e09c9fae",
-  "text": "Hi, it is Hall B. Can you deliver at quarter to ten?"
+  "text": "sold",
+  "voice": "f"
  },
  {
   "key": "e0edcc7b",
-  "text": "jam"
+  "text": "jam",
+  "voice": "f"
  },
  {
-  "key": "e13b738c",
-  "text": "Good luck! I will be very quiet."
+  "key": "e109016f",
+  "text": "Well done. You did it in English. Alone. Without lies. Almost.",
+  "voice": "albert"
  },
  {
-  "key": "e1d28abe",
-  "text": "Cherry. Homemade. Hmm."
+  "key": "e11a667f",
+  "text": "You are back! One hundred pounds, my friend.",
+  "voice": "master"
+ },
+ {
+  "key": "e15d1012",
+  "text": "Brilliant! No mistakes! Here is your share.",
+  "voice": "ash"
+ },
+ {
+  "key": "e181b071",
+  "text": "Go straight, then turn right.",
+  "voice": "me"
  },
  {
   "key": "e20c2606",
-  "text": "G"
+  "text": "G",
+  "voice": "f"
  },
  {
-  "key": "e2118a81",
-  "text": "Medium. Here, try this one."
+  "key": "e2180ac4",
+  "text": "Come back when you have the money, my friend.",
+  "voice": "master"
  },
  {
   "key": "e234733b",
-  "text": "lost"
+  "text": "lost",
+  "voice": "f"
  },
  {
-  "key": "e33d5d06",
-  "text": "And where was the bag sent?"
+  "key": "e2deac09",
+  "text": "Perfect description!",
+  "voice": "penny"
  },
  {
-  "key": "e35d9242",
-  "text": "So. Tell me what is inside. Not the list. Details only the owner knows."
+  "key": "e30c4b47",
+  "text": "Yes, the delivery is free.",
+  "voice": "me"
+ },
+ {
+  "key": "e32fe617",
+  "text": "Psst! Ticket to Londorf. Only fifty pounds. Today only!",
+  "voice": "rusty"
  },
  {
   "key": "e37ab7cb",
-  "text": "demo box — empty. For shop windows only.. Not for sale."
+  "text": "demo box — empty. For shop windows only.. Not for sale.",
+  "voice": "f"
  },
  {
-  "key": "e3d8b02b",
-  "text": "Speaking! Very good. You speak to customers all day."
+  "key": "e3c167e0",
+  "text": "Yes! Hot tea helps.",
+  "voice": "me"
+ },
+ {
+  "key": "e3f2867d",
+  "text": "I want to learn to write.",
+  "voice": "me"
  },
  {
   "key": "e40c292c",
-  "text": "A"
+  "text": "A",
+  "voice": "f"
  },
  {
   "key": "e44c61f9",
-  "text": "zero / oh"
- },
- {
-  "key": "e4bb7824",
-  "text": "Come here!"
+  "text": "zero / oh",
+  "voice": "f"
  },
  {
   "key": "e4c35bdc",
-  "text": "hard"
+  "text": "hard",
+  "voice": "f"
  },
  {
-  "key": "e4ca7198",
-  "text": "And you must wind it every morning."
+  "key": "e4e3f311",
+  "text": "Ted! It is yours! It is not mine!",
+  "voice": "me"
  },
  {
-  "key": "e4d10078",
-  "text": "Open the bag, please."
+  "key": "e50b0b28",
+  "text": "Lot nine: a guitar. Twelve pounds from bidder thirteen!",
+  "voice": "auctioneer"
  },
  {
-  "key": "e55c79a6",
-  "text": "I live in a big castle."
+  "key": "e586834c",
+  "text": "Is English difficult for you?",
+  "voice": "albert"
+ },
+ {
+  "key": "e59dd792",
+  "text": "Hey! Boy from the airport! You found my bag. I owe you.",
+  "voice": "fisher"
+ },
+ {
+  "key": "e5b96f7f",
+  "text": "one hundred",
+  "voice": "me"
  },
  {
   "key": "e612948b",
-  "text": "too big"
+  "text": "too big",
+  "voice": "f"
  },
  {
-  "key": "e61c592a",
-  "text": "It has four wheels."
- },
- {
-  "key": "e61c7279",
-  "text": "Double seven three one."
- },
- {
-  "key": "e6edb10b",
-  "text": "Thirty pounds, please. Cash."
+  "key": "e61eac1b",
+  "text": "Of course. Anything else?",
+  "voice": "me"
  },
  {
   "key": "e7252e76",
-  "text": "wrong"
+  "text": "wrong",
+  "voice": "f"
  },
  {
-  "key": "e7a56392",
-  "text": "Here is your change."
+  "key": "e75cf685",
+  "text": "Do you have friends there?",
+  "voice": "ash"
  },
  {
-  "key": "e7c34a12",
-  "text": "Chicken or fish?"
+  "key": "e79e1914",
+  "text": "The best answer. Journalists love honest people.",
+  "voice": "albert"
+ },
+ {
+  "key": "e7efaee0",
+  "text": "And who is your teacher?",
+  "voice": "albert"
+ },
+ {
+  "key": "e8048798",
+  "text": "Here is my certificate.",
+  "voice": "me"
+ },
+ {
+  "key": "e81a8c56",
+  "text": "How old are you?",
+  "voice": "albert"
  },
  {
   "key": "e85afaf2",
-  "text": "soon"
+  "text": "soon",
+  "voice": "f"
  },
  {
-  "key": "e87ecd49",
-  "text": "I want to learn to write."
+  "key": "e85c6ed2",
+  "text": "Yes. And now I can write in English.",
+  "voice": "me"
+ },
+ {
+  "key": "e89fa6d3",
+  "text": "Every form asks for a date. Today: months and numbers.",
+  "voice": "penny"
+ },
+ {
+  "key": "e8ac324c",
+  "text": "Ha! Anyone can guess jam! What about the watch?",
+  "voice": "rusty"
  },
  {
   "key": "e8bee3ea",
-  "text": "my name is"
+  "text": "my name is",
+  "voice": "f"
  },
  {
-  "key": "e98a02f8",
-  "text": "Not valid? No, thanks!"
- },
- {
-  "key": "ea2dece0",
-  "text": "Chicken, please."
+  "key": "e98edd8b",
+  "text": "It is too expensive.",
+  "voice": "me"
  },
  {
   "key": "ea353217",
-  "text": "quiet"
+  "text": "quiet",
+  "voice": "f"
  },
  {
   "key": "ea44dd0f",
-  "text": "cold"
+  "text": "cold",
+  "voice": "f"
  },
  {
-  "key": "ea94a5d7",
-  "text": "Perfect description!"
+  "key": "eb3f9a35",
+  "text": "Coming! One moment, please!",
+  "voice": "clerk"
  },
  {
   "key": "ebb76fff",
-  "text": "juice"
+  "text": "juice",
+  "voice": "f"
+ },
+ {
+  "key": "ebc9f181",
+  "text": "milk, please!",
+  "voice": "customer"
+ },
+ {
+  "key": "ebece879",
+  "text": "Nine out of ten! And no phone. I am proud of you.",
+  "voice": "penny"
  },
  {
   "key": "ec0c35c4",
-  "text": "I"
+  "text": "I",
+  "voice": "f"
  },
  {
-  "key": "ec86f419",
-  "text": "Can I have another pen?"
- },
- {
-  "key": "ecde35c5",
-  "text": "Read me the tag number, please."
+  "key": "ec2745b7",
+  "text": "You again! The smart boy. I have a special offer for you.",
+  "voice": "rusty"
  },
  {
   "key": "ed0777e9",
-  "text": "strap"
- },
- {
-  "key": "ed2f4876",
-  "text": "coffee, please!"
- },
- {
-  "key": "ed35fd7c",
-  "text": "Thirty!"
- },
- {
-  "key": "ed442d52",
-  "text": "Sure! \"The famous student eats here!\""
- },
- {
-  "key": "ed71062c",
-  "text": "Come back when you have the money, my friend."
+  "text": "strap",
+  "voice": "f"
  },
  {
   "key": "ed9a1a21",
-  "text": "bag tag"
- },
- {
-  "key": "ed9cfd93",
-  "text": "Mr Grant! Please wait!"
- },
- {
-  "key": "edb5b7ff",
-  "text": "There are one hundred and twelve stairs."
+  "text": "bag tag",
+  "voice": "f"
  },
  {
   "key": "edbc2ec9",
-  "text": "weak"
+  "text": "weak",
+  "voice": "f"
+ },
+ {
+  "key": "ee1ff79c",
+  "text": "Our course is six weeks. It costs five hundred pounds. Payment today, please.",
+  "voice": "customer"
  },
  {
   "key": "ee4a05ee",
-  "text": "study"
+  "text": "study",
+  "voice": "f"
+ },
+ {
+  "key": "ee7a50b4",
+  "text": "Deal! Thank you!",
+  "voice": "me"
  },
  {
   "key": "ee89e0f0",
-  "text": "March"
+  "text": "March",
+  "voice": "f"
  },
  {
-  "key": "ee9cf2ed",
-  "text": "Yours?! With my name on it? And my worms?"
- },
- {
-  "key": "eed0c55f",
-  "text": "Buy a cheap phrasebook. Buy a thermos. Sell tea. Grow."
+  "key": "eeae7e30",
+  "text": "Let me check. Hmm. Mate, there are mistakes.",
+  "voice": "ash"
  },
  {
   "key": "ef0c3a7d",
-  "text": "J"
+  "text": "J",
+  "voice": "f"
  },
  {
-  "key": "ef0d2239",
-  "text": "Bidder seventy-seven, do you have the money?"
+  "key": "ef87112f",
+  "text": "Great! Card number, please?",
+  "voice": "customer"
  },
  {
-  "key": "ef7886d6",
-  "text": "Thank you! Good luck with your studies!"
+  "key": "efb5706b",
+  "text": "A gold watch? Hmm. That makes it a valuable bag.",
+  "voice": "clerk"
  },
  {
-  "key": "efccb6d2",
-  "text": "Psst! Ticket to Londorf. Only fifty pounds. Today only!"
+  "key": "efcad754",
+  "text": "This is our library.",
+  "voice": "me"
  },
  {
-  "key": "f00de03d",
-  "text": "Can I write your address?"
+  "key": "f03d0862",
+  "text": "juice, please!",
+  "voice": "customer"
  },
  {
-  "key": "f01beeef",
-  "text": "Twenty?! For tea? Are you Rusty?"
+  "key": "f07eea64",
+  "text": "Is it difficult?",
+  "voice": "journalist"
  },
  {
-  "key": "f02599ab",
-  "text": "So. Tell me everything. What happened?"
+  "key": "f09ced74",
+  "text": "Medium. Here, try this one.",
+  "voice": "doris"
  },
  {
   "key": "f0ce14c6",
-  "text": "I live"
+  "text": "I live",
+  "voice": "f"
  },
  {
   "key": "f0dfd78b",
-  "text": "bring"
+  "text": "bring",
+  "voice": "f"
  },
  {
-  "key": "f1070c02",
-  "text": "Your grandfather’s watch... OK. Let me look in the computer again."
- },
- {
-  "key": "f1593cd3",
-  "text": "I need a jacket."
+  "key": "f13efb51",
+  "text": "The auction is not free. Entry costs thirty pounds. And bring money for your bids.",
+  "voice": "clerk"
  },
  {
   "key": "f161ff1c",
-  "text": "chicken"
+  "text": "chicken",
+  "voice": "f"
  },
  {
-  "key": "f16d31bd",
-  "text": "Not yet. He comes at the end. Wait for him."
- },
- {
-  "key": "f1f9c326",
-  "text": "Go on. I am listening."
+  "key": "f1fd913b",
+  "text": "slowly",
+  "voice": "me"
  },
  {
   "key": "f22e851d",
-  "text": "wheels"
+  "text": "wheels",
+  "voice": "f"
  },
  {
-  "key": "f22fc699",
-  "text": "It is broken."
+  "key": "f27c994f",
+  "text": "It is empty! It is fake!",
+  "voice": "me"
  },
  {
-  "key": "f2985f22",
-  "text": "Seven, seven, three, one. Not seven, seven, one, three."
+  "key": "f29b71f0",
+  "text": "No. My suitcase is big, black and leather.",
+  "voice": "me"
  },
  {
-  "key": "f2f75da2",
-  "text": "Room two is free from nine to eleven."
+  "key": "f2ae6e62",
+  "text": "I have work for you. Paint the stairs. Twenty pounds.",
+  "voice": "albert"
  },
  {
-  "key": "f35d98ba",
-  "text": "Here is the claim form. Fill it in. In English, in capital letters."
+  "key": "f3004eb8",
+  "text": "coffee, please!",
+  "voice": "customer"
  },
  {
-  "key": "f421bb13",
-  "text": "I live in Londorf, in the university."
+  "key": "f33c0b68",
+  "text": "Read me the tag number, please.",
+  "voice": "clerk"
+ },
+ {
+  "key": "f3cd1655",
+  "text": "potato, please!",
+  "voice": "customer"
+ },
+ {
+  "key": "f3f0aed4",
+  "text": "Five! Do I hear eight? Eight! Ten? Going once... going twice... sold for eight pounds!",
+  "voice": "auctioneer"
+ },
+ {
+  "key": "f3f85531",
+  "text": "Great news!",
+  "voice": "clerk"
  },
  {
   "key": "f449c4b5",
-  "text": "soft"
+  "text": "soft",
+  "voice": "f"
  },
  {
   "key": "f4667bee",
-  "text": "renew"
+  "text": "renew",
+  "voice": "f"
  },
  {
-  "key": "f4adc08c",
-  "text": "A new phone! In a box! Only twenty pounds!"
+  "key": "f50a782a",
+  "text": "Ninety is OK.",
+  "voice": "me"
  },
  {
   "key": "f5293257",
-  "text": "ticket — not valid. Do not use. Sample only."
+  "text": "ticket — not valid. Do not use. Sample only.",
+  "voice": "f"
  },
  {
-  "key": "f5788741",
-  "text": "Lot five: a box of books. Starting at three pounds."
+  "key": "f56c4347",
+  "text": "And where was the bag sent?",
+  "voice": "clerk"
+ },
+ {
+  "key": "f5d7b8f8",
+  "text": "Come here!",
+  "voice": "me"
  },
  {
   "key": "f624f702",
-  "text": "soup"
+  "text": "soup",
+  "voice": "f"
+ },
+ {
+  "key": "f6270635",
+  "text": "Pink? Yes! Here you go!",
+  "voice": "clerk"
  },
  {
   "key": "f69717fd",
-  "text": "label"
+  "text": "label",
+  "voice": "f"
  },
  {
-  "key": "f6a0e6f9",
-  "text": "water, please!"
+  "key": "f70335a2",
+  "text": "Usually ten or twenty pounds. But a bag with a gold watch... maybe more.",
+  "voice": "clerk"
  },
  {
-  "key": "f70f86cb",
-  "text": "Thank you so much! You saved me!"
+  "key": "f733f77c",
+  "text": "Here you go. And it is so cold today!",
+  "voice": "tourist"
  },
  {
   "key": "f739c3bc",
-  "text": "quick"
+  "text": "quick",
+  "voice": "f"
  },
  {
   "key": "f73d2622",
-  "text": "voice message"
- },
- {
-  "key": "f746f803",
-  "text": "ph7731"
+  "text": "voice message",
+  "voice": "f"
  },
  {
   "key": "f749db6d",
-  "text": "inside"
+  "text": "inside",
+  "voice": "f"
  },
  {
   "key": "f75afb6b",
-  "text": "ring"
+  "text": "ring",
+  "voice": "f"
  },
  {
-  "key": "f782de27",
-  "text": "It is a big black suitcase."
+  "key": "f8ad281c",
+  "text": "Prove it! Ha! At an auction, money talks.",
+  "voice": "rusty"
  },
  {
-  "key": "f85af996",
-  "text": "Ninety is OK."
- },
- {
-  "key": "f871becc",
-  "text": "No problem, take your time."
- },
- {
-  "key": "f8f9c6bb",
-  "text": "Psst! Here everybody bargains. Ask for a discount!"
- },
- {
-  "key": "f90c7d97",
-  "text": "My flight was on the third of May."
- },
- {
-  "key": "f92e047d",
-  "text": "chicken, please!"
- },
- {
-  "key": "f98cae97",
-  "text": "No. The CD may be empty. I read it."
- },
- {
-  "key": "f9a736eb",
-  "text": "Anyone can copy a number! He saw it on the list!"
- },
- {
-  "key": "f9c652af",
-  "text": "Seventy-seven thousand? No, dear. Read the numbers one by one."
- },
- {
-  "key": "f9faa1ff",
-  "text": "There is a storage fee: twenty pounds. Rules are rules."
- },
- {
-  "key": "fa4fc7ed",
-  "text": "Gary! Give it back! That is homework!"
+  "key": "fa4cabbc",
+  "text": "It has a red strap.",
+  "voice": "me"
  },
  {
   "key": "fa56340f",
-  "text": "cup"
+  "text": "cup",
+  "voice": "f"
  },
  {
-  "key": "fabe3dbe",
-  "text": "Eighty!"
+  "key": "fadb3604",
+  "text": "He is right. A number is not enough.",
+  "voice": "manager"
  },
  {
-  "key": "fae00f02",
-  "text": "Careful: \"it has two wheels\". Not \"it have\"."
- },
- {
-  "key": "fb95c220",
-  "text": "Right? But the sign says left..."
+  "key": "fae5b4c8",
+  "text": "Please hurry. The auction is on Friday!",
+  "voice": "me"
  },
  {
   "key": "fc0c4ef4",
-  "text": "Y"
+  "text": "Y",
+  "voice": "f"
  },
  {
-  "key": "fc1318a4",
-  "text": "Whatisyourname?"
- },
- {
-  "key": "fc134aab",
-  "text": "I did not ask how you are. I asked where you are from."
- },
- {
-  "key": "fc5abc6a",
-  "text": "Silent? Good. See you on Sunday, loser."
- },
- {
-  "key": "fc925e51",
-  "text": "Be quiet, please!"
+  "key": "fc24e4d7",
+  "text": "Good. True and simple.",
+  "voice": "albert"
  },
  {
   "key": "fcaf7fb5",
-  "text": "Choose your language:. english / УКРАЇНСЬКА / РУССКИЙ"
+  "text": "Choose your language:. english / УКРАЇНСЬКА / РУССКИЙ",
+  "voice": "f"
  },
  {
-  "key": "fcc82c2c",
-  "text": "I am from a small village."
- },
- {
-  "key": "fcf49898",
-  "text": "Lot fourteen is withdrawn. This bag goes to its owner."
+  "key": "fcfa4dc3",
+  "text": "I took the wrong plane.",
+  "voice": "me"
  },
  {
   "key": "fd6a0c8e",
-  "text": "battery"
+  "text": "battery",
+  "voice": "f"
  },
  {
-  "key": "fda2ba1f",
-  "text": "Yes, all cards!"
+  "key": "fd7d93e5",
+  "text": "It is my suitcase. It is my grandfather’s watch.",
+  "voice": "me"
  },
  {
-  "key": "fdaf7d94",
-  "text": "Which flight were you on?"
+  "key": "fd84f69f",
+  "text": "water, please!",
+  "voice": "customer"
  },
  {
-  "key": "fe5c0480",
-  "text": "Excuse me! Where is Hotel Sunrise?"
- },
- {
-  "key": "fe938497",
-  "text": "I need thirty pounds."
+  "key": "fdc81480",
+  "text": "Aww, mate. I am in the newspaper!",
+  "voice": "ash"
  },
  {
   "key": "fe9c11ec",
-  "text": "restart"
+  "text": "restart",
+  "voice": "f"
  },
  {
   "key": "fec3a7d4",
-  "text": "hot"
+  "text": "hot",
+  "voice": "f"
  },
  {
-  "key": "fee45773",
-  "text": "Good. True and simple."
+  "key": "fecbf79f",
+  "text": "Silent? Good. See you on Sunday, loser.",
+  "voice": "rusty"
  },
  {
-  "key": "fef0296b",
-  "text": "One hundred? Show me the cash, please."
+  "key": "fef62ba1",
+  "text": "Your grandfather’s watch... OK. Let me look in the computer again.",
+  "voice": "clerk"
  },
  {
-  "key": "fefd124c",
-  "text": "Ha! True again. I am honoured."
- },
- {
-  "key": "ff4539c8",
-  "text": "Thank you! Here, five pounds. For coffee!"
- },
- {
-  "key": "ff6799f6",
-  "text": "And can you add three bottles of water?"
- },
- {
-  "key": "ff97c6f6",
-  "text": "Hello! Can I help you?"
- },
- {
-  "key": "ffc03e57",
-  "text": "onion, please!"
- },
- {
-  "key": "ffe6a14b",
-  "text": "Write the date like this: day first, then month."
+  "key": "ff30428f",
+  "text": "Whoa, whoa! Sorry, sir! New boy!",
+  "voice": "ash"
  }
 ]

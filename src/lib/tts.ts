@@ -2,6 +2,7 @@
 import { toast } from './toast';
 import { RECORDED } from './voiceManifest';
 import { speakable, voiceKey } from './voiceKey';
+import { audioContext } from './sfx';
 
 let voicesReady: Promise<SpeechSynthesisVoice[]> | null = null;
 
@@ -126,23 +127,48 @@ if (typeof document !== 'undefined') {
   document.addEventListener('pointerdown', unlock, true);
 }
 
-/** Plays the recording of this phrase if there is one. */
-function playRecorded(text: string, locale: string): boolean {
+/** A phrase that could not start through the <audio> element (not unlocked yet) plays through Web Audio instead. */
+let ctxSource: AudioBufferSourceNode | null = null;
+function stopCtx() { try { ctxSource?.stop(); } catch { /* already stopped */ } ctxSource = null; }
+async function playViaContext(url: string) {
+  const c = audioContext();
+  if (!c) return;
+  try {
+    const buf = await c.decodeAudioData(await (await fetch(url)).arrayBuffer());
+    stopCtx();
+    const src = c.createBufferSource();
+    src.buffer = buf; src.connect(c.destination); src.start();
+    ctxSource = src;
+  } catch { /* no sound this time; never fall back to the robotic phone voice for a recorded phrase */ }
+}
+
+/**
+ * Plays the recording of this phrase in this character's voice (falls back to the main voice's recording).
+ * A phrase cut off by the next one (AbortError) is simply dropped: before, it went to the phone's voice, so the
+ * chat sounded «recorded girl, robot, recorded girl».
+ */
+function playRecorded(text: string, locale: string, voice: string): boolean {
   if (!locale.startsWith('en')) return false;
-  const key = voiceKey(text);
+  let key = voiceKey(text, voice);
+  if (!recorded.has(key)) key = voiceKey(text);
   if (!recorded.has(key)) return false;
   if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+  stopCtx();
+  const url = `${import.meta.env.BASE_URL}voice/${key}.mp3`;
   const a = getPlayer();
   a.pause();
-  a.src = `${import.meta.env.BASE_URL}voice/${key}.mp3`;
-  void a.play().catch(() => speakLive(text, locale));
+  a.src = url;
+  void a.play().catch((e: unknown) => {
+    if (e instanceof DOMException && e.name === 'AbortError') return;
+    void playViaContext(url);
+  });
   return true;
 }
 
-/** Speaks an English phrase: the recording if there is one, otherwise the phone's own voice. */
-export function speak(text: string, locale: string, rate = 1) {
+/** Speaks an English phrase: the recording if there is one (in `voice`, see src/story/voices.ts), otherwise the phone's own voice. */
+export function speak(text: string, locale: string, rate = 1, voice = 'f') {
   if (!text) return;
-  if (playRecorded(text, locale)) return;
+  if (playRecorded(text, locale, voice)) return;
   speakLive(text, locale, rate);
 }
 
@@ -154,6 +180,7 @@ export function speak(text: string, locale: string, rate = 1) {
 export function speakLive(text: string, locale: string, rate = 1) {
   if (!('speechSynthesis' in window) || !text) return;
   player?.pause();
+  stopCtx();
   muteHint();
   void loadVoices(); // warms the list for the next phrase
   if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
