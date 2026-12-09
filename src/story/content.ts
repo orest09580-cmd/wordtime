@@ -1,7 +1,9 @@
 import type { Chapter, Teaser, Word } from './types';
 import { CHAPTER_2 } from './chapter2';
 import { CHAPTER_3 } from './chapter3';
-import { CHAPTER_4, CHAPTER_5_TEASER } from './chapter4';
+import { CHAPTER_4 } from './chapter4';
+import { CHAPTER_5 } from './chapter5';
+import { CHAPTER_6, CHAPTER_7_TEASER } from './chapter6';
 
 export { CHAPTER_2 };
 
@@ -456,10 +458,10 @@ export const CHAPTER_1: Chapter = {
 };
 
 /** Every released chapter, in order. Add a chapter here (and raise wt_private.story_released()) to ship it. */
-export const CHAPTERS: Chapter[] = [CHAPTER_1, CHAPTER_2, CHAPTER_3, CHAPTER_4];
+export const CHAPTERS: Chapter[] = [CHAPTER_1, CHAPTER_2, CHAPTER_3, CHAPTER_4, CHAPTER_5, CHAPTER_6];
 
 /** The next chapter, announced as «скоро» once every released one is done. */
-export const NEXT_TEASER: Teaser = CHAPTER_5_TEASER;
+export const NEXT_TEASER: Teaser = CHAPTER_7_TEASER;
 
 /** All episodes across chapters, in story order (the server counts them as story_eps). */
 export const ALL_EPISODES = CHAPTERS.flatMap((c) => c.episodes);

@@ -4,7 +4,7 @@ export interface L { ru: string; uk: string }
 export type Who =
   | 'zina' | 'me' | 'ash' | 'rusty' | 'albert' | 'stewardess' | 'captain' | 'clerk' | 'gary' | 'narrator' | 'speaker' | 'ai'
   | 'jogger' | 'police' | 'inspector' | 'angela' | 'penny' | 'doris' | 'consul'
-  | 'master' | 'tourist' | 'customer' | 'journalist' | 'student';
+  | 'master' | 'tourist' | 'customer' | 'journalist' | 'student' | 'fisher' | 'auctioneer' | 'manager';
 
 /** Changes to the hero's scales. Numbers are added; `flag` is remembered for later branches. */
 export interface Effects { money?: number; health?: number; food?: number; energy?: number; sus?: number; bank?: number; flag?: string }
@@ -13,7 +13,7 @@ export interface Word { en: string; tr: L }
 
 export type Step =
   /** A new place: the header changes. `bg` is a CSS gradient key from story.css. */
-  | { k: 'scene'; place: L; bg: 'airport' | 'plane' | 'street' | 'bench' | 'stall' | 'night' | 'police' | 'lighthouse' | 'roof' | 'class' | 'office' | 'shop' | 'library' | 'rain' }
+  | { k: 'scene'; place: L; bg: 'airport' | 'plane' | 'street' | 'bench' | 'stall' | 'night' | 'police' | 'lighthouse' | 'roof' | 'class' | 'office' | 'shop' | 'library' | 'rain' | 'hall' }
   | { k: 'say'; who: Who; text: L; mood?: 'happy' | 'angry' | 'shock' }
   /** Someone speaks English: shown with a translation and a play button. */
   | { k: 'en'; who: Who; en: string; tr: L }

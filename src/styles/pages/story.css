@@ -387,3 +387,4 @@
 .pg-story .st-lost-text { font-size: 14px; font-weight: 700; color: var(--muted); margin: 6px 0 14px; line-height: 1.4; }
 .pg-story .st-lives-hint { display: flex; gap: 10px; align-items: center; font-size: 13.5px; font-weight: 800; line-height: 1.35; padding: 12px 14px; }
 .pg-story .st-lives-hint b { font-size: 20px; }
+.pg-story .st-scene.bg-hall { background: linear-gradient(165deg, #B8343F, #7A1E3A 55%, #2E1430); }
