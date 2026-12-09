@@ -13,10 +13,10 @@ export const feedbackPrefs = {
   get sound() { return soundOn; },
   get vibro() { return vibroOn; },
   setSound(on: boolean) { soundOn = on; try { localStorage.setItem(SFX_KEY, on ? '1' : '0'); } catch { /* ignore */ } if (on) play('right'); },
-  setVibro(on: boolean) { vibroOn = on; try { localStorage.setItem(VIBRO_KEY, on ? '1' : '0'); } catch { /* ignore */ } if (on) buzz('tap'); },
+  setVibro(on: boolean) { vibroOn = on; try { localStorage.setItem(VIBRO_KEY, on ? '1' : '0'); } catch { /* ignore */ } if (on) buzz('press'); },
 };
 
-type Kind = 'tap' | 'success' | 'error' | 'fire' | 'gift' | 'right' | 'wrong' | 'win';
+type Kind = 'tap' | 'press' | 'success' | 'error' | 'fire' | 'gift' | 'right' | 'wrong' | 'win';
 /** Kinds that make a sound; everything else only vibrates. */
 const LOUD: Kind[] = ['fire', 'gift', 'right', 'wrong', 'win'];
 
@@ -111,20 +111,23 @@ function buzz(kind: Kind) {
   if (!vibroOn) return;
   const h = window.Telegram?.WebApp?.HapticFeedback;
   if (h) {
-    if (kind === 'tap') h.impactOccurred('light');
+    if (kind === 'tap') return;
+    if (kind === 'press') h.impactOccurred('light');
     else if (kind === 'error' || kind === 'wrong') h.notificationOccurred('error');
     else if (kind === 'right') h.impactOccurred('light');
     else if (kind === 'fire') { h.impactOccurred('heavy'); setTimeout(() => h.notificationOccurred('success'), 350); }
     else h.notificationOccurred('success');
     return;
   }
-  navigator.vibrate?.(kind === 'tap' || kind === 'right' ? 10 : kind === 'error' || kind === 'wrong' ? 80 : kind === 'fire' ? [60, 60, 120] : [20, 40, 20]);
+  if (kind === 'tap') return;
+  navigator.vibrate?.(kind === 'press' || kind === 'right' ? 10 : kind === 'error' || kind === 'wrong' ? 80 : kind === 'fire' ? [60, 60, 120] : [20, 40, 20]);
 }
 
 let lastTap = 0;
 /** Sound + vibration together. A tap right after another (the global listener and a page's own call) counts once. */
 export function feedback(kind: Kind) {
-  if (kind === 'tap') {
+  if (kind === 'tap') return; // plain taps (cards, tabs, links) stay silent and still
+  if (kind === 'press') {
     const now = Date.now();
     if (now - lastTap < 120) return;
     lastTap = now;
@@ -133,11 +136,21 @@ export function feedback(kind: Kind) {
   buzz(kind);
 }
 
-/** Every press on a button-like element gets a light vibration (no sound). */
+/**
+ * Action buttons (Купить, Забрать, Начать, Отлично…) give a light vibration when pressed. Cards, tiles, tabs, links and
+ * scrolling do not vibrate (Orest, 2026-12-09: «вибрация только когда нажимаю на кнопку, типа купить»). Results
+ * (bought, claimed, right/wrong answer) vibrate on their own through haptic.success/error/right/wrong.
+ * It listens to `click`, which the browser sends only when the finger lifts without moving.
+ * A new kind of action button: add its class here (or put data-vibe on it).
+ */
+const ACTION_BUTTONS = [
+  '.wt-btn', '.wt-btn-gold', '.sx-sheet-btn', '.r-btn', '.pc-btn', '.s-btn', '.qx-claim', '.buy-vip-btn', '.tx-starter',
+  '.tx-pack', '.save-btn', '.start-btn', '.play-btn', '.end-btn', '.p-btn', '[data-vibe]',
+].join(', ');
 export function initTapFeedback() {
   if (typeof document === 'undefined') return;
-  document.addEventListener('pointerdown', (e) => {
-    const el = (e.target as Element | null)?.closest?.('button, a, [role="button"], .day-card, label, input[type="checkbox"]');
-    if (el && !(el as HTMLButtonElement).disabled) feedback('tap');
+  document.addEventListener('click', (e) => {
+    const el = (e.target as Element | null)?.closest?.(ACTION_BUTTONS);
+    if (el && !(el as HTMLButtonElement).disabled) feedback('press');
   }, { capture: true, passive: true });
 }
