@@ -6,7 +6,6 @@ import { usePlayer, useProgress, type Mode as ProgressMode, type Player } from '
 import { haptic } from '../lib/telegram';
 import { cap } from '../lib/format';
 import { chapterStart } from '../story/progress';
-import { toast } from '../lib/toast';
 
 export interface GameMode {
   id: string; path: string; /** Story chapter that opens it: one new game per chapter. */ ch: number; icon: string; key: string; title: string; desc: string;
@@ -47,44 +46,50 @@ export function ModeGate({ id, children }: { id: string; children: React.ReactNo
 
 export function useStartMode() {
   const navigate = useNavigate();
-  const { t } = useI18n();
+  // No toast here: the lessons banner says what a lesson pays, the reward popup shows it at the end.
   return (m: GameMode) => {
     haptic.tap();
     localStorage.setItem(LAST_KEY, m.id);
     navigate(m.path);
-    toast(t('mode_start_hint', 'Играй и учись: за каждый урок 🔑 ключ, ⏳ TIME и 💪 сила'));
   };
 }
 
-/** Grid of game tiles; locked games show the story episode they open after. */
-export function ModeGrid({ layout = 'grid' }: { layout?: 'grid' | 'list' }) {
+/** The lesson list: one card per game; locked games show the chapter that opens them. */
+export function ModeGrid() {
   const { t } = useI18n();
   const { data: player } = usePlayer();
   const progress = useProgress();
   const start = useStartMode();
+  const open = MODES.filter((m) => modeOpen(m, player));
+  const newest = open[open.length - 1];
   return (
-    <div className={`mode-${layout}`}>
-      {MODES.map((m) => {
+    <div className="lsn-list">
+      {MODES.map((m, i) => {
         const locked = !modeOpen(m, player);
         const lvl = progress.data?.find((p) => p.mode === m.progress)?.level;
+        const fresh = !locked && m === newest && !lvl && open.length > 1;
         return (
           <button
             key={m.id}
-            className={`mode-tile${locked ? ' locked' : ''}`}
-            style={{ '--c': `var(--${m.color})`, '--cs': `var(--${m.color}-soft)`, '--cd': `var(--${m.color}-d)` } as React.CSSProperties}
+            className={`lsn-card${locked ? ' locked' : ''}`}
+            style={{ '--c': `var(--${m.color})`, '--cs': `var(--${m.color}-soft)`, '--cd': `var(--${m.color}-d)`, '--ct': `var(--${m.color}-text, var(--${m.color}))`, '--i': i } as React.CSSProperties}
             disabled={locked}
             onClick={() => start(m)}
           >
-            {!locked && m.badge === 'NEW' && <span className="wt-badge green mode-badge">{t('badge_new', 'NEW')}</span>}
-            {!locked && m.badge === 'X2' && <span className="wt-badge pink mode-badge">x2 EXP</span>}
-            <span className="mode-ico">{locked ? <IconLock /> : m.icon}</span>
-            <span className="mode-text">
-              <span className="mode-title">{cap(t(`${m.key}_title`, m.title))}</span>
-              {layout === 'list' && <span className="mode-desc">{t(`${m.key}_desc`, m.desc)}</span>}
-              <span className="mode-meta">
-                {locked ? t('mode_from_ch', 'Откроется в главе {n}', { n: m.ch }) : lvl ? t('mode_your_lvl', 'Уровень {lvl}', { lvl }) : t('mode_start', 'Начать')}
+            <span className="lsn-ico">{locked ? <IconLock /> : m.icon}</span>
+            <span className="lsn-body">
+              <span className="lsn-title">
+                {cap(t(`${m.key}_title`, m.title))}
+                {fresh && <span className="lsn-new">{t('lsn_new', 'новая')}</span>}
+              </span>
+              <span className="lsn-desc">{t(`${m.key}_desc`, m.desc)}</span>
+              <span className="lsn-chips">
+                {locked
+                  ? <span className="lsn-chip lock">{t('mode_from_ch', 'Откроется в главе {n}', { n: m.ch })}</span>
+                  : <span className="lsn-chip">{lvl ? t('mode_your_lvl', 'Уровень {lvl}', { lvl }) : t('mode_start', 'Начать')}</span>}
               </span>
             </span>
+            {!locked && <span className="lsn-go" aria-hidden><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" /></svg></span>}
           </button>
         );
       })}
@@ -97,19 +102,34 @@ export default function Mode() {
   const navigate = useNavigate();
   const { data: player } = usePlayer();
   const target = languages.find((l) => l.code === player?.target_lang);
+  const opened = MODES.filter((m) => modeOpen(m, player)).length;
 
   return (
     <Page name="mode" tab="play">
       <main>
         <div className="wt-header">
-          <h1>{t('mode_header_v2', 'Все игры')}</h1>
+          <h1>{t('tab_lessons', 'Уроки')}</h1>
           {target && (
             <button className="wt-lang-chip" onClick={() => navigate('/settings')}>
               <span>{target.flag}</span> <b>{target.native_name}</b>
             </button>
           )}
         </div>
-        <ModeGrid layout="list" />
+
+        <div className="lsn-hero">
+          <div className="lsn-hero-text">
+            <b>{t('lsn_hero_title', 'Учись и зарабатывай')}</b>
+            <span>{t('lsn_hero_desc', 'Каждый пройденный урок даёт награды для истории')}</span>
+          </div>
+          <div className="lsn-hero-rewards">
+            <span><i>🔑</i>+1</span>
+            <span><i>💪</i>+10%</span>
+            <span><i>⏳</i>TIME</span>
+          </div>
+          <div className="lsn-hero-count">{t('lsn_open_count', 'Открыто игр: {n} из {m}', { n: opened, m: MODES.length })}</div>
+        </div>
+
+        <ModeGrid />
       </main>
     </Page>
   );

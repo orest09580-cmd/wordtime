@@ -362,7 +362,7 @@ function Hub() {
   };
 
   return (
-    <Page name="story" back="/">
+    <Page name="story" exactBack back="/">
       <main className="st-hub">
         <div className="wt-header">
           <div className="wt-back" role="button" onClick={() => navigate('/')}><IconBack /> <span>{tx(UI.home)}</span></div>
@@ -698,7 +698,7 @@ function Player() {
   const total = ep.steps.length;
   const left = queue.length;
   return (
-    <Page name="story" back="/story" className="st-play-page">
+    <Page name="story" exactBack back="/story" className="st-play-page">
       <div className="st-play">
         <div className="st-top">
           <button className="st-x" onClick={() => navigate('/story')} aria-label="close"><IconBack /></button>
@@ -769,7 +769,7 @@ function Job() {
   };
 
   return (
-    <Page name="story" back="/story">
+    <Page name="story" exactBack back="/story">
       <main className="st-job">
         <div className="wt-header">
           <div className="wt-back" role="button" onClick={() => navigate('/story')}><IconBack /> <span>{tx(UI.title)}</span></div>
@@ -840,7 +840,7 @@ function Me() {
     { ico: '👵', v: `${s.sus}%`, label: UI.sus, pct: s.sus, c: 'pink' },
   ];
   return (
-    <Page name="story" back="/story">
+    <Page name="story" exactBack back="/story">
       <main className="st-me">
         <div className="wt-header">
           <div className="wt-back" role="button" onClick={() => navigate('/story')}><IconBack /> <span>{tx(currentChapter(s.done).title)}</span></div>
@@ -946,7 +946,7 @@ function Complete() {
   const next = CHAPTERS[CHAPTERS.indexOf(CH) + 1];
   const zina = CH.zinaEnd ?? (s.flags.includes('smart') ? ZINA.chapterSmart : ZINA.chapterScammed);
   return (
-    <Page name="story" back="/story" className="st-complete-page">
+    <Page name="story" exactBack back="/story" className="st-complete-page">
       <main className="st-complete">
         <div className="st-confetti" aria-hidden>{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--i': i } as React.CSSProperties} />)}</div>
         <div className="st-complete-badge">✓</div>

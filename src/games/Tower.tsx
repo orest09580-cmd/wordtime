@@ -1,3 +1,4 @@
+import { BackIcon } from '../components/BackLink';
 import { useEffect, useRef, useState } from 'react';
 import { Page } from '../components/Page';
 import { useI18n } from '../lib/i18n';
@@ -181,7 +182,7 @@ export default function Tower() {
           <div className="score-title">{t('tower_height', 'ВЫСОТА БАШНИ')}</div>
           <div className="score-val">{score}</div>
         </div>
-        <div style={{ width: 60 }} />
+        <div style={{ width: 60, display: 'flex', justifyContent: 'flex-end' }}><BackIcon to="/play" /></div>
       </div>
 
       <canvas id="gameCanvas" ref={canvasRef} />

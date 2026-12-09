@@ -33,7 +33,7 @@ export default function Profile() {
   const level = storyLevel(eps);
   const ch = chapterOf(eps);
   const pct = Math.min(1, ch.inChapter / ch.size);
-  const streak = liveStreak(p.streak, p.last_played_date);
+  const streak = liveStreak(p.streak, p.last_played_date, p.streak_shield_until);
   const name = p.display_name || p.username;
   const chTitle = CHAPTERS[ch.chapter - 1]?.title ?? (ch.chapter === NEXT_TEASER.n ? NEXT_TEASER.title : undefined);
   const done = ACHIEVEMENTS.filter((a) => level >= a.level).length;

@@ -1,42 +1,79 @@
-/* cases: legacy layout re-themed onto the design tokens in global.css. */
-.pg-cases { min-height: 100dvh; }
-.pg-cases .resources-bar { display: flex; justify-content: space-around; background: var(--glass); border: 2px solid var(--glass-border); border-radius: 20px; padding: 15px 10px; margin-bottom: 30px; }
-.pg-cases .res-item { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.pg-cases .res-icon { font-size: 16px; }
-.pg-cases .res-val { font-size: 14px; font-weight: 900; letter-spacing: 0.5px; font-variant-numeric: tabular-nums; }
-.pg-cases .v-exp { color: var(--orange-text); }
-.pg-cases .v-time { color: var(--blue-text); }
-.pg-cases .v-sparks { color: var(--primary-text); }
-.pg-cases .inventory-grid { display: flex; flex-direction: column; gap: 15px; }
-.pg-cases .case-card { background: var(--card); border: 2px solid var(--glass-border); border-radius: 22px; padding: 20px; display: flex; align-items: center; gap: 20px; position: relative; overflow: hidden; transition: 0.3s; box-shadow: 0 3px 0 var(--line); }
-.pg-cases .case-card.empty { opacity: 0.5; filter: grayscale(1); }
-.pg-cases .case-img { width: 75px; height: 75px; background: var(--fill); border-radius: 18px; display: flex; justify-content: center; align-items: center; font-size: 40px; border: 2px solid var(--line); }
-.pg-cases .case-info { flex: 1; }
-.pg-cases .case-name { font-size: 13px; font-weight: 900; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 1px; }
-.pg-cases .case-count { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-.pg-cases .case-count span { color: var(--orange-text); }
-.pg-cases .open-btn { background: var(--card); border: 2px solid var(--line); color: var(--muted); font-weight: 900; font-size: 12px; padding: 12px 18px; border-radius: var(--pill); cursor: pointer; text-transform: uppercase; transition: 0.3s; box-shadow: 0 3px 0 var(--line); }
-.pg-cases .case-card:not(.empty) .open-btn { background: var(--orange); color: #fff; box-shadow: 0 4px 0 var(--orange-d); }
-.pg-cases .open-btn:active { transform: translateY(3px) scale(0.98); box-shadow: none; }
-.pg-cases .open-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.pg-cases .loot-overlay { position: fixed; inset: 0; background: var(--overlay); z-index: 3000; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.4s; }
-.pg-cases .loot-overlay.show { opacity: 1; pointer-events: auto; }
-.pg-cases .loot-box { text-align: center; width: 85%; }
-.pg-cases .spinning-case { font-size: 100px; margin-bottom: 30px; display: inline-block; }
-.pg-cases .spin-anim { animation: cases__caseRoll 1.5s cubic-bezier(0.5, 0, 0.2, 1) infinite; }
-.pg-cases .reward-reveal { display: none; transform: scale(0.5); opacity: 0; transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-.pg-cases .reward-reveal.show { display: block; transform: scale(1); opacity: 1; }
-.pg-cases .reward-icon { font-size: 80px; margin-bottom: 15px; }
-.pg-cases .reward-name { font-size: 24px; font-weight: 900; color: var(--text); margin-bottom: 10px; }
-.pg-cases .reward-val { font-size: 40px; font-weight: 900; color: var(--orange-text); margin-bottom: 35px; }
-@keyframes cases__caseRoll {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  25% { transform: rotate(8deg) scale(1.1); }
-  75% { transform: rotate(-8deg) scale(1.1); }
+/* Parcels from Baba Zina: drawn boxes on coloured stages, a shake-and-burst opening. */
+.parcel-art { display: block; width: 100%; height: 100%; }
+.parcel-art svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.parcel-art.idle svg { animation: pc-bob 3s ease-in-out infinite; transform-origin: 50% 90%; }
+.parcel-art.shake svg { animation: pc-shake .5s ease-in-out infinite; transform-origin: 50% 90%; }
+
+.pg-cases .pc-hero {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px 0; border-radius: 24px; overflow: hidden;
+  background: linear-gradient(135deg, var(--orange-soft), var(--pink-soft)); border: 2px solid var(--line);
 }
-.pg-cases .claim-reward-btn { background: var(--teal); color: #fff; font-size: 14px; font-weight: 900; padding: 18px 45px; border-radius: var(--pill); cursor: pointer; box-shadow: 0 4px 0 var(--teal-d); }
-@keyframes cases__pulseTab {
-  0% { opacity: 0.5; transform: translateX(-50%) scale(0.9); }
-  100% { opacity: 1; transform: translateX(-50%) scale(1.2); }
+.pg-cases .pc-hero img { width: 92px; align-self: flex-end; }
+.pg-cases .pc-hero div { padding-bottom: 14px; display: flex; flex-direction: column; gap: 3px; }
+.pg-cases .pc-hero h1 { font-size: 20px; font-weight: 900; line-height: 1.15; }
+.pg-cases .pc-hero span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.pg-cases .pc-hero b {
+  align-self: flex-start; margin-top: 4px; padding: 4px 10px; border-radius: var(--pill); background: var(--card);
+  font-size: 13px; font-weight: 900; color: var(--orange-text);
 }
-.pg-cases .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+
+.pg-cases .pc-list { display: flex; flex-direction: column; gap: 12px; }
+.pg-cases .pc-card {
+  display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 24px;
+  background: var(--card); border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line);
+  animation: pc-in .35s calc(var(--i) * 60ms) ease-out both;
+}
+.pg-cases .pc-stage {
+  position: relative; width: 112px; height: 112px; flex-shrink: 0; border-radius: 20px; padding: 8px;
+  background: radial-gradient(circle at 50% 40%, #fff 0%, var(--cs) 70%); border: 2px solid var(--cs);
+}
+.pg-cases .pc-count {
+  position: absolute; top: -8px; right: -8px; min-width: 30px; height: 30px; padding: 0 8px; border-radius: var(--pill);
+  display: grid; place-items: center; background: var(--c); color: #fff; font-size: 14px; font-weight: 900;
+  box-shadow: 0 3px 0 var(--cd); border: 2px solid var(--card);
+}
+.pg-cases .pc-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.pg-cases .pc-info b { font-size: 17px; font-weight: 900; line-height: 1.2; }
+.pg-cases .pc-odds { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.pg-cases .pc-odds span { padding: 3px 8px; border-radius: var(--pill); background: var(--fill); font-size: 12px; font-weight: 900; white-space: nowrap; }
+.pg-cases .pc-odds i { font-style: normal; font-size: 11px; font-weight: 800; color: var(--muted); }
+.pg-cases .pc-btn {
+  border: 0; padding: 11px 14px; border-radius: var(--pill); background: var(--c); color: #fff;
+  font-size: 14px; font-weight: 900; box-shadow: 0 3px 0 var(--cd);
+}
+.pg-cases .pc-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.pg-cases .pc-btn.ghost { background: var(--cs); color: var(--text); box-shadow: none; }
+.pg-cases .pc-btn.big { width: 100%; padding: 15px; font-size: 16px; margin-top: 6px; }
+.pg-cases .pc-card.empty .pc-stage { filter: grayscale(.25); opacity: .85; }
+
+/* Opening */
+.pg-cases .pc-overlay {
+  position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: 24px;
+  background: var(--overlay); opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+.pg-cases .pc-overlay.show { opacity: 1; pointer-events: auto; }
+.pg-cases .pc-loot {
+  position: relative; width: 100%; max-width: 320px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 28px 22px 22px; border-radius: 28px; background: var(--card); box-shadow: var(--shadow-lg); overflow: hidden; text-align: center;
+  animation: pc-pop .35s cubic-bezier(.2,1.5,.4,1) both;
+}
+.pg-cases .pc-loot .parcel-art { width: 160px; height: 160px; position: relative; z-index: 1; }
+.pg-cases .pc-rays {
+  position: absolute; left: 50%; top: 110px; width: 420px; height: 420px; margin: -210px 0 0 -210px; opacity: 0; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255,199,44,.35) 0 10deg, transparent 10deg 24deg);
+  border-radius: 50%; transition: opacity .3s;
+}
+.pg-cases .pc-rays.on { opacity: 1; animation: pc-spin 8s linear infinite; }
+.pg-cases .pc-prize { position: relative; z-index: 1; font-size: 84px; line-height: 1.1; animation: pc-pop .5s cubic-bezier(.2,1.6,.4,1) both; }
+.pg-cases .pc-loot-sub { position: relative; z-index: 1; font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.pg-cases .pc-loot-title { position: relative; z-index: 1; font-size: 24px; font-weight: 900; }
+.pg-cases .pc-loot .pc-btn { position: relative; z-index: 1; --c: var(--green); --cd: var(--green-d); }
+
+@keyframes pc-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-2deg); } }
+@keyframes pc-shake { 0%, 100% { transform: rotate(0) scale(1); } 25% { transform: rotate(-8deg) scale(1.03); } 75% { transform: rotate(8deg) scale(1.03); } }
+@keyframes pc-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes pc-spin { to { transform: rotate(360deg); } }
+@keyframes pc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .parcel-art.idle svg, .pg-cases .pc-rays.on, .pg-cases .pc-card { animation: none; }
+}

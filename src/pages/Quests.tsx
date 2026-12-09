@@ -1,32 +1,61 @@
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
+import { BackLink } from '../components/BackLink';
 import { useI18n } from '../lib/i18n';
 import { rpc } from '../lib/supabase';
 import { useAction, usePlayer } from '../lib/game';
 import { haptic } from '../lib/telegram';
-import { cap, fmt } from '../lib/format';
+import { fmt } from '../lib/format';
 
 interface Stage { goal: number; c: number; p: number }
-interface Quest { id: string; icon: string; key: string; title: string; desc: string; task: string; stages: Stage[] }
+interface L { ru: string; uk: string }
+interface Quest { id: string; icon: string; color: string; title: L; task: L; stages: Stage[] }
 
 const s = (goal: number, c: number, p: number): Stage => ({ goal, c, p });
+const r = (ru: string, uk: string): L => ({ ru, uk });
 
 // Must match wt_private.quest_stages on the server, which is what actually pays out (TIME and Сила, in %).
-const QUESTS: Quest[] = [
-  { id: 'story_eps', icon: '📖', key: 'q_story', title: 'ВНУК В ДОРОГЕ', desc: 'Проходи эпизоды истории.', task: 'quest_task_story|Пройти {goal} эпизодов', stages: [s(3, 50, 50), s(10, 150, 100), s(20, 300, 150), s(30, 500, 200), s(50, 1000, 300)] },
-  { id: 'days_online', icon: '🗓️', key: 'q_days', title: 'СТАРОЖИЛА ПРОЕКТА', desc: 'Будь с нами каждый день и забирай награды.', task: 'quest_task_days|Пробыть на проекте {goal} дней', stages: [s(7, 50, 50), s(14, 150, 100), s(30, 500, 200)] },
-  { id: 'wp_level', icon: '🎫', key: 'q_wp', title: 'WORDPASS ЭЛИТА', desc: 'Прокачивай уровни в боевом пропуске.', task: 'quest_task_wp|Достигнуть {goal} уровня в WordPass', stages: [s(10, 100, 50), s(20, 250, 100), s(30, 500, 200)] },
-  { id: 'pair_level', icon: '🎴', key: 'q_pair', title: 'МАСТЕР ПАР', desc: 'Достигни крутых высот в режиме "Найди пару".', task: 'quest_task_pair|Достигнуть {goal} уровня в Найди пару', stages: [s(50, 75, 50), s(100, 200, 100), s(150, 450, 150), s(200, 1000, 200)] },
-  { id: 'tf_level', icon: '⚖️', key: 'q_tf', title: 'ДЕТЕКТОР ЛЖИ', desc: 'Прокачай свои инстинкты в режиме True/False.', task: 'quest_task_tf|Достигнуть {goal} уровня в True/False', stages: [s(25, 50, 50), s(75, 175, 100), s(150, 400, 150), s(250, 1000, 200)] },
-  { id: 'rush_rounds', icon: '🔥', key: 'q_rush', title: 'СПИДРАННЕР', desc: 'Пройди уровни на время в режиме Speed Rush.', task: 'quest_task_rush|Пройти {goal} раундов в Speed Rush', stages: [s(10, 75, 50), s(20, 200, 100), s(30, 500, 200)] },
-  { id: 'tower_height', icon: '🏢', key: 'q_tower2', title: 'АРХИТЕКТОР', desc: 'Строй самую высокую башню в Башне слов.', task: 'quest_task_tower|Построить башню из {goal} блоков', stages: [s(10, 50, 50), s(25, 125, 100), s(50, 300, 150), s(75, 600, 200)] },
-  { id: 'ninja_combo', icon: '⚔️', key: 'q_ninja2', title: 'МАСТЕР КАТАНЫ', desc: 'Делай большие комбо в Ниндзя слов.', task: 'quest_task_ninja2|Сделать комбо x{goal} в Ниндзя слов', stages: [s(20, 50, 50), s(40, 150, 100), s(60, 400, 200)] },
-  { id: 'invite_friends', icon: '🤝', key: 'q_invite', title: 'АМБАССАДОР', desc: 'Приглашай друзей по своей ссылке.', task: 'quest_task_invite|Пригласить {goal} друзей', stages: [s(1, 100, 100), s(5, 250, 150), s(10, 500, 200), s(25, 1250, 300)] },
+const GROUPS: { title: L; quests: Quest[] }[] = [
+  {
+    title: r('История', 'Історія'),
+    quests: [
+      { id: 'chapters_done', icon: '📕', color: 'orange', title: r('Летопись внука', 'Літопис онука'), task: r('Пройти глав: {goal}', 'Пройти розділів: {goal}'), stages: [s(1, 100, 50), s(2, 250, 100), s(3, 400, 150), s(5, 800, 200), s(10, 2000, 300)] },
+      { id: 'story_eps', icon: '📖', color: 'pink', title: r('Внук в дороге', 'Онук у дорозі'), task: r('Пройти эпизодов: {goal}', 'Пройти епізодів: {goal}'), stages: [s(3, 50, 50), s(10, 150, 100), s(20, 300, 150), s(30, 500, 200), s(50, 1000, 300)] },
+    ],
+  },
+  {
+    title: r('Каждый день', 'Щодня'),
+    quests: [
+      { id: 'streak_best', icon: '🔥', color: 'red', title: r('Огонёк не гаснет', 'Вогник не згасає'), task: r('Серия {goal} дней подряд', 'Серія {goal} днів поспіль'), stages: [s(3, 50, 30), s(7, 150, 60), s(14, 300, 100), s(30, 700, 200), s(60, 1500, 300)] },
+      { id: 'days_online', icon: '🗓️', color: 'blue', title: r('Старожила', 'Старожил'), task: r('Заходить в игру {goal} дней', 'Заходити в гру {goal} днів'), stages: [s(7, 50, 50), s(14, 150, 100), s(30, 500, 200)] },
+      { id: 'gifts_claimed', icon: '🥧', color: 'yellow', title: r('Бабушкин любимчик', 'Бабусин улюбленець'), task: r('Забрать гостинцев: {goal}', 'Забрати гостинців: {goal}'), stages: [s(3, 50, 30), s(10, 150, 60), s(25, 350, 100), s(60, 900, 200)] },
+      { id: 'cases_opened', icon: '📦', color: 'teal', title: r('Почта от Зины', 'Пошта від Зіни'), task: r('Открыть посылок: {goal}', 'Відкрити посилок: {goal}'), stages: [s(1, 50, 30), s(5, 150, 60), s(15, 400, 100), s(40, 1000, 200)] },
+    ],
+  },
+  {
+    title: r('Уроки', 'Уроки'),
+    quests: [
+      { id: 'pair_level', icon: '🧩', color: 'green', title: r('Мастер пар', 'Майстер пар'), task: r('Уровень {goal} в «Найди пару»', 'Рівень {goal} у «Знайди пару»'), stages: [s(50, 75, 50), s(100, 200, 100), s(150, 450, 150), s(200, 1000, 200)] },
+      { id: 'tf_level', icon: '⚖️', color: 'blue', title: r('Детектор лжи', 'Детектор брехні'), task: r('Уровень {goal} в «Правда или ложь»', 'Рівень {goal} у «Правда чи брехня»'), stages: [s(25, 50, 50), s(75, 175, 100), s(150, 400, 150), s(250, 1000, 200)] },
+      { id: 'rush_rounds', icon: '⚡', color: 'orange', title: r('Спидраннер', 'Спідранер'), task: r('Раундов в Speed Rush: {goal}', 'Раундів у Speed Rush: {goal}'), stages: [s(10, 75, 50), s(20, 200, 100), s(30, 500, 200)] },
+      { id: 'tower_height', icon: '🏗️', color: 'primary', title: r('Архитектор', 'Архітектор'), task: r('Башня из {goal} блоков', 'Вежа з {goal} блоків'), stages: [s(10, 50, 50), s(25, 125, 100), s(50, 300, 150), s(75, 600, 200)] },
+      { id: 'ninja_combo', icon: '⚔️', color: 'red', title: r('Мастер катаны', 'Майстер катани'), task: r('Комбо x{goal} в «Ниндзя слов»', 'Комбо x{goal} у «Ніндзя слів»'), stages: [s(20, 50, 50), s(40, 150, 100), s(60, 400, 200)] },
+    ],
+  },
+  {
+    title: r('Друзья и сезон', 'Друзі та сезон'),
+    quests: [
+      { id: 'invite_friends', icon: '🤝', color: 'pink', title: r('Амбассадор', 'Амбасадор'), task: r('Пригласить друзей: {goal}', 'Запросити друзів: {goal}'), stages: [s(1, 100, 100), s(5, 250, 150), s(10, 500, 200), s(25, 1250, 300)] },
+      { id: 'wp_level', icon: '❄️', color: 'blue', title: r('WordPass элита', 'WordPass еліта'), task: r('Уровень {goal} в WordPass', 'Рівень {goal} у WordPass'), stages: [s(10, 100, 50), s(20, 250, 100), s(30, 500, 200)] },
+    ],
+  },
 ];
 
 export default function Quests() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const uk = lang === 'uk';
+  const tx = (l: L, vars: Record<string, string | number> = {}) => (uk ? l.uk : l.ru).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data: p } = usePlayer();
@@ -48,86 +77,96 @@ export default function Quests() {
 
   const claimed = progress.data?.claimed ?? p?.claimed_quests ?? {};
   const values = progress.data?.values ?? {};
+  const all = GROUPS.flatMap((g) => g.quests);
+  const state = (q: Quest) => {
+    const done = claimed[q.id] ?? 0;
+    const finished = done >= q.stages.length;
+    const stage = q.stages[finished ? q.stages.length - 1 : done];
+    const val = values[q.id] ?? 0;
+    return { done, finished, stage, val, ready: !finished && val >= stage.goal };
+  };
+  const ready = all.filter((q) => state(q).ready).length;
+  const stagesDone = all.reduce((n, q) => n + Math.min(state(q).done, q.stages.length), 0);
+  const stagesAll = all.reduce((n, q) => n + q.stages.length, 0);
 
   return (
-    <Page name="quests" tab="quests" back="/">
+    <Page name="quests" back="/">
       <main id="main-content">
-        <div className="wt-header header-top">
-          <h1>{t('tab_quests_v2', 'Задания')}</h1>
-          <div className="balances">
-            <div className="balance-pill b-coin">⏳ <span>{fmt(p?.coins ?? 0)}</span></div>
-          </div>
+        <div className="wt-header">
+          <BackLink to="/" k="tab_story" fb="История" />
+          <div className="wt-pill" onClick={() => navigate('/shop')}><span className="ico">⏳</span>{fmt(p?.coins ?? 0)}</div>
         </div>
 
-        <div className="shop-banner" onClick={() => navigate('/calendar')}>
-          <div className="sb-left">
-            <div className="sb-icon">🥧</div>
+        <div className="qx-hero">
+          <div className="qx-hero-top">
             <div>
-              <div className="sb-title">{t('gifts_banner_title', 'Гостинцы от бабы Зины')}</div>
-              <div className="sb-desc">{t('gifts_banner_desc', 'Заходи каждый день: баба Зина что-то передала')}</div>
+              <h1>{t('tab_quests_v2', 'Задания')}</h1>
+              <span>{uk ? 'Виконуй і забирай TIME та силу' : 'Выполняй и забирай TIME и силу'}</span>
             </div>
+            <div className="qx-hero-ico">🎯</div>
           </div>
-          <div className="sb-arrow">›</div>
+          <div className="qx-hero-bar"><i style={{ width: `${stagesAll ? (stagesDone / stagesAll) * 100 : 0}%` }} /></div>
+          <div className="qx-hero-row">
+            <span>{uk ? 'Виконано етапів' : 'Выполнено этапов'}: <b>{stagesDone}/{stagesAll}</b></span>
+            {ready > 0 && <span className="qx-ready">{uk ? 'Можна забрати' : 'Можно забрать'}: {ready}</span>}
+          </div>
         </div>
 
-        <div className="quest-list">
-          {!progress.data && <div className="wt-empty">{t('loading', 'ЗАГРУЗКА...')}</div>}
-          {progress.data && QUESTS.map((q) => {
-            const done = claimed[q.id] ?? 0;
-            const finished = done >= q.stages.length;
-            const stage = q.stages[finished ? q.stages.length - 1 : done];
-            const val = values[q.id] ?? 0;
-            const canClaim = !finished && val >= stage.goal;
-            const [taskKey, taskFb] = q.task.split('|');
-            return (
-              <div key={q.id} className={`quest-card${finished ? ' completed' : ''}`}>
-                <div className="q-header">
-                  <div className="q-icon">{q.icon}</div>
-                  <div className="q-info">
-                    <div className="q-title">{cap(t(`${q.key}_title`, q.title))}</div>
-                    <div className="q-desc">{t(`${q.key}_desc`, q.desc)}</div>
-                  </div>
-                </div>
-                {!finished && (
-                  <div className="q-current-task">
-                    <span className="q-task-label">{t('quest_task_prefix', 'ТЕКУЩЕЕ ЗАДАНИЕ:')}</span>{' '}
-                    <span>{t(taskKey, taskFb, { goal: stage.goal })}</span>
-                  </div>
-                )}
-                <div className="q-stages">
-                  {q.stages.map((_, i) => (
-                    <div key={i} className={`stage-dot${i < done ? ' done' : i === done && !finished ? ' active' : ''}`} />
-                  ))}
-                </div>
-                <div className="q-progress-container">
-                  {finished ? (
-                    <div className="q-progress-bar">
-                      <div className="q-progress-fill" style={{ width: '100%', background: 'var(--green)' }} />
+        {!progress.data && <div className="wt-empty">{t('loading_v2', 'Загрузка…')}</div>}
+
+        {progress.data && GROUPS.map((g) => {
+          // Ready quests first, finished ones last.
+          const list = [...g.quests].sort((a, b) => {
+            const sa = state(a), sb = state(b);
+            return (sb.ready ? 1 : 0) - (sa.ready ? 1 : 0) || (sa.finished ? 1 : 0) - (sb.finished ? 1 : 0);
+          });
+          return (
+            <section key={g.title.ru} className="qx-group">
+              <h2 className="wt-section-title">{tx(g.title)}</h2>
+              <div className="qx-list">
+                {list.map((q) => {
+                  const { done, finished, stage, val, ready: canClaim } = state(q);
+                  const pct = finished ? 100 : Math.min(100, (val / stage.goal) * 100);
+                  return (
+                    <div
+                      key={q.id}
+                      className={`qx-card${finished ? ' done' : ''}${canClaim ? ' ready' : ''}`}
+                      style={{ '--c': `var(--${q.color})`, '--cs': `var(--${q.color}-soft)`, '--cd': `var(--${q.color}-d)` } as React.CSSProperties}
+                    >
+                      <div className="qx-ico">{finished ? '✓' : q.icon}</div>
+                      <div className="qx-body">
+                        <div className="qx-title">{tx(q.title)}</div>
+                        <div className="qx-task">{finished ? (uk ? 'Усі етапи виконано' : 'Все этапы выполнены') : tx(q.task, { goal: stage.goal })}</div>
+                        {!finished && (
+                          <div className="qx-prog">
+                            <div className="qx-bar"><i style={{ width: `${pct}%` }} /></div>
+                            <span>{fmt(Math.min(val, stage.goal))}/{fmt(stage.goal)}</span>
+                          </div>
+                        )}
+                        <div className="qx-foot">
+                          <div className="qx-pips">
+                            {q.stages.map((_, i) => <i key={i} className={i < done ? 'on' : i === done && !finished ? 'cur' : ''} />)}
+                          </div>
+                          {!finished && (
+                            <div className="qx-rewards">
+                              {stage.c > 0 && <span>⏳ {stage.c}</span>}
+                              {stage.p > 0 && <span>💪 {stage.p}%</span>}
+                            </div>
+                          )}
+                        </div>
+                        {canClaim && (
+                          <button className="qx-claim" disabled={busy} onClick={() => claim(q.id, done)}>
+                            {uk ? 'Забрати нагороду' : 'Забрать награду'}
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  ) : (
-                    <>
-                      <div className="q-progress-text"><span>{t('quest_progress', 'ПРОГРЕСС')}</span> <span>{fmt(val)} / {fmt(stage.goal)}</span></div>
-                      <div className="q-progress-bar"><div className="q-progress-fill" style={{ width: `${Math.min(100, (val / stage.goal) * 100)}%` }} /></div>
-                    </>
-                  )}
-                </div>
-                <div className="q-footer">
-                  <div className="q-rewards">
-                    {stage.c > 0 && <div className="reward-tag r-coin">⏳ {stage.c}</div>}
-                    {stage.p > 0 && <div className="reward-tag r-exp">💪 {stage.p}%</div>}
-                  </div>
-                  {finished ? (
-                    <div className="q-btn finished">✔️ <span>{t('quest_completed', 'ВЫПОЛНЕНО')}</span></div>
-                  ) : (
-                    <button className={`q-btn${canClaim ? ' ready' : ''}`} disabled={!canClaim || busy} onClick={() => claim(q.id, done)}>
-                      {canClaim ? t('quest_btn_claim', 'ЗАБРАТЬ') : t('quest_btn_progress', 'В ПРОЦЕССЕ')}
-                    </button>
-                  )}
-                </div>
+                  );
+                })}
               </div>
-            );
-          })}
-        </div>
+            </section>
+          );
+        })}
       </main>
     </Page>
   );

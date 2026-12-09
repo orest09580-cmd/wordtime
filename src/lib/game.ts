@@ -33,6 +33,10 @@ export interface Player {
   wp_claimed_vip: number[];
   streak: number;
   streak_freeze: number;
+  /** The streak survives missed days up to this date (shop: «Щит огонька»). */
+  streak_shield_until?: string | null;
+  /** Lessons give two keys until then (shop: «Ключи x2»). */
+  keys_boost_until?: string | null;
   last_played_date: string | null;
   boost_exp_until: string | null;
   boost_sparks_until: string | null;
@@ -166,22 +170,26 @@ export function useAction() {
       setBusy(true);
       try {
         const res = await rpc<R>(fn, args);
+        // A finished lesson gives the story a key (two with «Ключи x2») and +10% power, never past 100%.
+        let keys = 0, power = 0;
+        if (fn.startsWith('finish_')) {
+          const p = qc.getQueryData<Player>(['player']);
+          keys = keysBoostOn(p) ? LESSON_KEYS * 2 : LESSON_KEYS;
+          power = story.lessonDone(LESSON_POWER, keys);
+        }
+        let coins = 0;
         if (res && typeof res === 'object' && 'player' in res && res.player) {
           const old = qc.getQueryData<Player>(['player']);
           const next = { ...(old ?? {}), ...res.player } as Player;
           qc.setQueryData(['player'], next);
-          if (old) {
-            // Quiet actions show their own feedback. Levels are hidden: story episodes mark progress instead.
-            const quiet = QUIET_FX.has(fn);
-            emitReward({ exp: 0, coins: quiet ? 0 : next.coins - old.coins });
-          }
+          // Quiet actions show their own feedback. Levels are hidden: story episodes mark progress instead.
+          if (old && !QUIET_FX.has(fn)) coins = next.coins - old.coins;
         }
+        // One popup in the middle of the screen with everything the action gave.
+        emitReward({ exp: 0, coins, keys, power });
         if (fn.startsWith('finish_') || fn === 'set_languages' || fn === 'import_local_progress') {
           qc.invalidateQueries({ queryKey: ['progress'] });
         }
-        // Every finished lesson charges the story's power, also past 100%.
-        // It also counts toward the games the next episode asks for.
-        if (fn.startsWith('finish_')) { story.lessonDone(LESSON_POWER); toast(t('story_key_gain', '+{k} 🔑 и +{n}% силы для истории', { n: LESSON_POWER, k: LESSON_KEYS })); }
         return res;
       } catch (e) {
         const code = e instanceof GameError ? e.code : 'SERVER';
@@ -233,3 +241,6 @@ export function useModeProgress(mode: Mode) {
   const row = q.data?.find((p) => p.mode === mode);
   return { level: row?.level ?? 1, best: row?.best ?? 0, ready: q.isSuccess };
 }
+
+/** «Ключи x2» from the shop is running. */
+export const keysBoostOn = (p?: Pick<Player, 'keys_boost_until'> | null) => !!p?.keys_boost_until && Date.parse(p.keys_boost_until) > Date.now();
