@@ -44,3 +44,7 @@
 }
 .pg-settings .sound-test button:active { transform: translateY(3px); box-shadow: none; }
 .pg-settings .sound-test button.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); box-shadow: 0 3px 0 var(--primary); }
+.pg-settings .sound-diag {
+  margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 2px dashed var(--line);
+  font: 700 12px/1.5 ui-monospace, Menlo, monospace; color: var(--muted); white-space: pre-wrap; word-break: break-word;
+}
