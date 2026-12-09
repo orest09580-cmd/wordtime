@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
+import { lazyPage as lazy, PageErrorBoundary } from './lazyPage';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { BootScreen } from './Auth';
 import Home from '../pages/Home';
@@ -25,6 +26,7 @@ const Story = lazy(() => import('../story/StoryApp'));
 
 export function AppRoutes() {
   return (
+    <PageErrorBoundary>
     <Suspense fallback={<BootScreen />}>
       <StorySync />
       <Routes>
@@ -49,5 +51,6 @@ export function AppRoutes() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>
+    </PageErrorBoundary>
   );
 }
