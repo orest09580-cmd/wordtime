@@ -272,6 +272,14 @@ export const story = {
     set({ ...state, money: state.money + earned, jobBest: Math.max(state.jobBest, correct) });
   },
 
+  /**
+   * A lost episode (no lives left): everything it changed goes back to how it was at the start.
+   * The power and keys paid to open it stay spent, as does any power gained meanwhile.
+   */
+  restore(snap: StoryState) {
+    set({ ...snap, power: state.power, keys: state.keys, seenAt: state.seenAt, regenCarry: state.regenCarry, boostUntil: state.boostUntil });
+  },
+
   reset() { set(fresh()); },
 };
 

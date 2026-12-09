@@ -1,5 +1,7 @@
 import type { Chapter, Teaser, Word } from './types';
-import { CHAPTER_2, CHAPTER_3_TEASER } from './chapter2';
+import { CHAPTER_2 } from './chapter2';
+import { CHAPTER_3 } from './chapter3';
+import { CHAPTER_4, CHAPTER_5_TEASER } from './chapter4';
 
 export { CHAPTER_2 };
 
@@ -447,17 +449,17 @@ export const CHAPTER_1: Chapter = {
         { k: 'say', who: 'me', mood: 'shock', text: r('Тест. Через 30 дней. А я знаю «chicken», «go away» и «pink».', 'Тест. За 30 днів. А я знаю «chicken», «go away» і «pink».') },
         { k: 'say', who: 'albert', text: r('Альберт заглядывает в телефон: «Basic English courses. Tomorrow. Fifty pounds». Курсы. Опять деньги.', 'Альберт зазирає в телефон: «Basic English courses. Tomorrow. Fifty pounds». Курси. Знову гроші.') },
         { k: 'say', who: 'narrator', text: r('Ты засыпаешь на лавке, обнимая письмо. Утром окажется, что это была последняя спокойная ночь.', 'Ти засинаєш на лавці, обіймаючи лист. Вранці виявиться, що це була остання спокійна ніч.') },
-        { k: 'say', who: 'narrator', text: r('Глава 1 пройдена! Дальше: глава 2 «Чужое имя».', 'Розділ 1 пройдено! Далі: розділ 2 «Чуже ім’я».') },
+        { k: 'say', who: 'narrator', text: r('Глава 1 пройдена! Дальше: глава 2 «Сел телефон».', 'Розділ 1 пройдено! Далі: розділ 2 «Сів телефон».') },
       ],
     },
   ],
 };
 
 /** Every released chapter, in order. Add a chapter here (and raise wt_private.story_released()) to ship it. */
-export const CHAPTERS: Chapter[] = [CHAPTER_1, CHAPTER_2];
+export const CHAPTERS: Chapter[] = [CHAPTER_1, CHAPTER_2, CHAPTER_3, CHAPTER_4];
 
 /** The next chapter, announced as «скоро» once every released one is done. */
-export const NEXT_TEASER: Teaser = CHAPTER_3_TEASER;
+export const NEXT_TEASER: Teaser = CHAPTER_5_TEASER;
 
 /** All episodes across chapters, in story order (the server counts them as story_eps). */
 export const ALL_EPISODES = CHAPTERS.flatMap((c) => c.episodes);
