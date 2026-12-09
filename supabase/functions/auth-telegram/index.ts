@@ -33,6 +33,13 @@ const REF_INVITER_BONUS = 300;
 const REF_NEW_PLAYER_BONUS = 100;
 const APP_URL = Deno.env.get("BOT_APP_URL") ?? "https://t.me/WordTimes_bot/app";
 
+// Closed beta: a new account is created only for someone who opened the game through the developer's referral link
+// (start_param "r<tg id>"). Players who already have an account keep playing. Set BETA_CLOSED to false to open the game.
+const BETA_CLOSED = true;
+const BETA_INVITER_TG = 603628462;
+const betaAllowed = (tgId: number, startParam?: string) =>
+  !BETA_CLOSED || tgId === BETA_INVITER_TG || startParam === `r${BETA_INVITER_TG}`;
+
 const emailFor = (tgId: number) => `tg${tgId}@telegram.wordtime.app`;
 
 /** Strips zero-width/control chars, collapses spaces, trims to 32 chars. */
@@ -221,6 +228,7 @@ Deno.serve(async (req) => {
     let isNew = false;
     let imported = false;
     if (!playerId) {
+      if (!betaAllowed(valid.user.id, valid.startParam)) return json({ error: "BETA_CLOSED" }, 403);
       const created = await createPlayer(valid.user, valid.startParam);
       playerId = created.id;
       isNew = !created.imported;

@@ -4,7 +4,12 @@ import { BOT_APP_URL, isInTelegram, tg, initTelegram } from '../lib/telegram';
 import { useLocation } from 'react-router-dom';
 import { useI18n } from '../lib/i18n';
 
-type Status = 'loading' | 'ready' | 'outside-telegram' | 'error';
+type Status = 'loading' | 'ready' | 'outside-telegram' | 'error' | 'beta-closed';
+
+/** The developer's Telegram: closed-beta players are sent there to ask for an invite. */
+const DEV_CONTACT = 'orestbaker';
+
+class BetaClosed extends Error {}
 interface AuthState { status: Status; imported: boolean; isNew: boolean }
 
 const Ctx = createContext<AuthState>({ status: 'loading', imported: false, isNew: false });
@@ -19,6 +24,12 @@ async function sessionTgId(): Promise<number | null> {
 
 async function loginWithTelegram() {
   const { data, error } = await supabase.functions.invoke('auth-telegram', { body: { initData: tg!.initData } });
+  if (error) {
+    // The server answers BETA_CLOSED when a new player came without the developer's invite link.
+    const ctx = (error as { context?: Response }).context;
+    const code = ctx ? (await ctx.json().catch(() => ({})))?.error : undefined;
+    if (code === 'BETA_CLOSED') throw new BetaClosed();
+  }
   if (error || !data?.session) throw new Error(error?.message ?? 'auth failed');
   const { error: setErr } = await supabase.auth.setSession({
     access_token: data.session.access_token,
@@ -66,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const current = await sessionTgId();
         if (!cancelled) setState({ status: current ? 'ready' : 'outside-telegram', imported: false, isNew: false });
       } catch (e) {
+        if (e instanceof BetaClosed) { if (!cancelled) setState({ status: 'beta-closed', imported: false, isNew: false }); return; }
         console.error(e);
         if (!cancelled) setState({ status: 'error', imported: false, isNew: false });
       }
@@ -92,6 +104,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
 
   if (status === 'loading') return <BootScreen />;
+  // Before the story exception: without an invite nothing is playable.
+  if (status === 'beta-closed') return <BetaClosedScreen />;
   // Story mode keeps its progress in the browser, so testers can open it outside Telegram too.
   if (pathname.startsWith('/story')) return <>{children}</>;
   if (status === 'error') {
@@ -115,4 +129,24 @@ export function AuthGate({ children }: { children: ReactNode }) {
     );
   }
   return <>{children}</>;
+}
+
+function BetaClosedScreen() {
+  const uk = (tg?.initDataUnsafe.user?.language_code ?? '').startsWith('uk');
+  const url = `https://t.me/${DEV_CONTACT}`;
+  return (
+    <div className="wt-boot wt-beta">
+      <img className="wt-beta-zina" src={`${import.meta.env.BASE_URL}story/zina.png`} alt="" />
+      <div className="wt-beta-tag">🔒 {uk ? 'ЗАКРИТИЙ БЕТА-ТЕСТ' : 'ЗАКРЫТЫЙ БЕТА-ТЕСТ'}</div>
+      <div className="wt-boot-logo">Word<b>Time</b></div>
+      <div className="wt-boot-text">
+        {uk
+          ? 'Зараз грають лише запрошені тестери. Хочеш потрапити? Напиши розробнику — і баба Зіна чекатиме на тебе!'
+          : 'Сейчас играют только приглашённые тестеры. Хочешь попасть? Напиши разработчику — и баба Зина будет ждать тебя!'}
+      </div>
+      <button className="wt-btn-gold" onClick={() => (tg ? tg.openTelegramLink(url) : window.open(url, '_blank'))}>
+        ✉️ {uk ? 'Написати' : 'Написать'} @{DEV_CONTACT}
+      </button>
+    </div>
+  );
 }
