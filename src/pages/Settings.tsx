@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabase';
 import { BOT_APP_URL, haptic, tg } from '../lib/telegram';
 import { toast } from '../lib/toast';
 import { askWriteAccess } from '../lib/notify';
+import { getTtsMode, setTtsMode, speak, TTS_MODES, type TtsMode } from '../lib/tts';
 
 const INTERFACE_LANGS = ['ru', 'uk'];
 // Old login/password accounts are no longer carried over (full reset on 2026-12-08).
@@ -19,6 +20,13 @@ const THEMES: { id: ThemeChoice; icon: string; key: string; fb: string }[] = [
   { id: 'dark', icon: '🌙', key: 'theme_dark', fb: 'Тёмная' },
   { id: 'auto', icon: '📱', key: 'theme_auto', fb: 'Авто' },
 ];
+
+const TTS_LABELS: Record<TtsMode, [string, string]> = {
+  plain: ['1 · Обычный', '1 · Звичайний'],
+  session: ['2 · Как музыка', '2 · Як музика'],
+  clip: ['3 · Тишина при входе', '3 · Тиша при вході'],
+  both: ['4 · Оба (2 + 3)', '4 · Обидва (2 + 3)'],
+};
 
 type BtnState = { text: string; kind: 'ok' | 'err' } | null;
 
@@ -49,6 +57,14 @@ export default function Settings() {
   const copyBtn = useFlash();
   const promoBtn = useFlash();
   const nameBtn = useFlash();
+  const [ttsMode, setMode] = useState<TtsMode>(getTtsMode);
+
+  function testSound(m: TtsMode, n: number) {
+    haptic.tap();
+    setTtsMode(m);
+    setMode(m);
+    void speak(`Hello! This is sound test number ${n}.`, 'en-GB');
+  }
 
   useEffect(() => { if (p) setName(p.username); }, [p?.username]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -187,6 +203,22 @@ export default function Settings() {
               </span>
               <input type="checkbox" className="wt-switch" checked={p?.notify_enabled !== false && !p?.bot_blocked} disabled={busy} onChange={(e) => toggleNotify(e.target.checked)} />
             </label>
+          </div>
+
+          <div className="settings-group">
+            <span className="group-label">{lang === 'uk' ? 'Перевірка звуку' : 'Проверка звука'}</span>
+            <small className="sound-test-hint">
+              {lang === 'uk'
+                ? 'Натисни кожну кнопку й послухай. Залиш вибраною ту, де звук гучний і з основного динаміка.'
+                : 'Нажми каждую кнопку и послушай. Оставь выбранной ту, где звук громкий и из основного динамика.'}
+            </small>
+            <div className="sound-test">
+              {TTS_MODES.map((m, i) => (
+                <button key={m} className={ttsMode === m ? 'active' : ''} onClick={() => testSound(m, i + 1)}>
+                  {TTS_LABELS[m][lang === 'uk' ? 1 : 0]}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="settings-group">
