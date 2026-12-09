@@ -29,6 +29,9 @@ function audio(): AudioContext | null {
   return ctx;
 }
 
+/** Overall loudness of the interface sounds (Orest, 2026-12-09: «прикольные, но чуть тише»). */
+const LOUDNESS = 0.5;
+
 /** One soft tone: frequency glide, short attack, exponential fade. */
 function tone(a: AudioContext, at: number, f0: number, f1: number, dur: number, vol: number, type: OscillatorType = 'sine') {
   const o = a.createOscillator();
@@ -37,7 +40,7 @@ function tone(a: AudioContext, at: number, f0: number, f1: number, dur: number, 
   o.frequency.setValueAtTime(f0, at);
   o.frequency.exponentialRampToValueAtTime(f1, at + dur);
   g.gain.setValueAtTime(0.0001, at);
-  g.gain.exponentialRampToValueAtTime(vol, at + 0.008);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * LOUDNESS), at + 0.008);
   g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
   o.connect(g).connect(a.destination);
   o.start(at);
@@ -57,7 +60,7 @@ function whoosh(a: AudioContext, at: number, dur: number, vol: number) {
   f.frequency.setValueAtTime(300, at);
   f.frequency.exponentialRampToValueAtTime(2200, at + dur);
   const g = a.createGain();
-  g.gain.setValueAtTime(vol, at);
+  g.gain.setValueAtTime(vol * LOUDNESS, at);
   src.connect(f).connect(g).connect(a.destination);
   src.start(at);
 }

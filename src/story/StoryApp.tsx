@@ -1,3 +1,4 @@
+import { toast } from '../lib/toast';
 import { voiceOf, voiceOfFace } from './voices';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -15,7 +16,7 @@ import { chapterGame, useStartMode } from '../pages/Mode';
 import { ALL_EPISODES, CHAPTERS, JOB_WORDS, NEXT_TEASER, allDone, chapterOfEpisode, currentChapter } from './content';
 import {
   LESSON_POWER, POWER_CAP, POWER_PRICE, boosted, TICKET_PRICE, UPGRADES, clientPay, livePower, mealFood, stallEarned, stallRate, story,
-  upgradePrice, useStory, waitFor,
+  storyError, upgradePrice, useStory, waitFor,
   type StoryState,
 } from './state';
 import type { Effects, Episode, L, Step, Who } from './types';
@@ -41,6 +42,8 @@ function useTx() {
 
 const r = (ru: string, uk: string): L => ({ ru, uk });
 const UI = {
+  netErr: r('Нет связи с сервером. Попробуй ещё раз', 'Немає звʼязку з сервером. Спробуй ще раз'),
+  epErr: r('Этот эпизод пока закрыт', 'Цей епізод поки закритий'),
   title: r('Ба, я доехал!', 'Ба, я доїхав!'),
   chapter: r('Глава {n}', 'Розділ {n}'),
   goal: r('Цель главы', 'Мета розділу'),
@@ -371,12 +374,27 @@ function Hub() {
 
   const game = chapterGame(CH.n);
   const startGame = useStartMode();
-  const open = (ep: Episode) => {
+  // The server opens the episode (order, power and keys are checked and taken there).
+  const [opening, setOpening] = useState(false);
+  const open = async (ep: Episode) => {
+    if (opening) return;
+    if (s.current === ep.id) { haptic.tap(); navigate(`/story/ep/${ep.id}`); return; }
     if (ep.needMoney && s.money < ep.needMoney) { haptic.error(); return; }
     if ((ep.needKeys ?? 0) > s.keys) { startGame(game); return; }
-    if (!story.spend(ep.cost, ep.needKeys)) { haptic.error(); setSheetNeed(ep.cost); return; }
-    haptic.tap();
-    navigate(`/story/ep/${ep.id}`);
+    if (s.power < ep.cost) { haptic.error(); setSheetNeed(ep.cost); return; }
+    setOpening(true);
+    try {
+      await story.start(ep.id);
+      haptic.tap();
+      navigate(`/story/ep/${ep.id}`);
+    } catch (e) {
+      haptic.error();
+      const code = storyError(e);
+      if (code === 'NOT_ENOUGH_POWER') setSheetNeed(ep.cost);
+      else if (code === 'NOT_ENOUGH_KEYS') startGame(game);
+      else toast(tx(code === 'SERVER' ? UI.netErr : UI.epErr), 'error');
+      void story.sync().catch(() => undefined);
+    } finally { setOpening(false); }
   };
 
   return (
@@ -405,7 +423,7 @@ function Hub() {
             <span>🔑 {tx(UI.keys)}</span><b>{s.keys}</b>
           </div>
           {tg?.initDataUnsafe.user?.id === OWNER_TG && (
-            <button className="st-dev" onClick={() => { haptic.success(); story.devRefill(); }}>🛠 Тест: +50 🔑 и сила 100%</button>
+            <button className="st-dev" onClick={() => { haptic.success(); void story.devRefill().catch(() => toast(tx(UI.netErr), 'error')); }}>🛠 Тест: +50 🔑 и сила 100%</button>
           )}
           <div className="st-chapter-prog">
             <span>{tx(UI.chapterProg, { n: doneCount, m: CH.episodes.length })}</span>
@@ -463,14 +481,14 @@ function Hub() {
                         <div className="wt-progress"><i style={{ width: `${(s.keys / needK) * 100}%` }} /></div>
                         <div className="st-ep-games-hint">{tx(UI.needKeysHint)}</div>
                       </div>
-                      <button className="wt-btn block big st-ep-play st-ep-games-btn" onClick={() => open(ep)}>
+                      <button className="wt-btn block big st-ep-play st-ep-games-btn" onClick={() => void open(ep)}>
                         {game.icon} {tx(UI.getKeys)}
                         <small className="st-cost">{tx(UI.keysLeft, { n: needK - s.keys })}</small>
                       </button>
                     </>
                   )}
                   {isCur && !shortKeys && (
-                    <button className="wt-btn green block big st-ep-play" disabled={!!short} onClick={() => open(ep)}>
+                    <button className="wt-btn green block big st-ep-play" disabled={!!short} onClick={() => void open(ep)}>
                       {short ? tx(UI.needMoney, { n: ep.needMoney! }) : doneCount === 0 ? tx(UI.start) : tx(UI.play)}
                       {!short && <small className="st-cost">{ep.cost ? `💪 ${ep.cost}%` : tx(UI.free)}{needK ? ` · 🔑 ${needK}` : ''}</small>}
                     </button>
@@ -620,7 +638,6 @@ function Player() {
   const [start] = useState(() => ({ money: s.money, health: s.health, food: s.food, sus: s.sus, bank: s.bank }));
   // From chapter 2 on an episode has three lives: three wrong answers and it is lost (and paid for again).
   const hasLives = !!epCh && epCh.n >= 2;
-  const [snap] = useState(() => story.get());
   const [lives, setLives] = useState(LIVES);
   const [lost, setLost] = useState(false);
   const [typed, setTyped] = useState('');
@@ -629,6 +646,10 @@ function Player() {
   const tiles = useMemo(() => (head?.k === 'build' ? shuffle([...head.answer, ...head.extra]) : []), [head]);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [feed.length, head, miss, done]);
+  // An episode plays only after the server opened it (paid): a direct link to another one goes back to the chapter.
+  useEffect(() => {
+    if (s.synced && ep && s.current !== ep.id && !s.done.includes(ep.id) && !done && !lost) navigate('/story', { replace: true });
+  }, [s.synced, s.current, s.done, ep, done, lost, navigate]);
   // A listening question plays its phrase as soon as it shows up (the button replays it).
   useEffect(() => { if (head?.k === 'pick' && head.audio) void speak(head.audio, 'en-GB', 0.85, voiceOf(head.who ?? 'customer')); }, [head]);
 
@@ -643,7 +664,7 @@ function Player() {
 
   const next = () => {
     if (!queue.length) {
-      story.finish(ep.id);
+      void story.finish(ep.id);
       haptic.success();
       setDone(true);
       return;
@@ -658,7 +679,7 @@ function Player() {
     const left = lives - 1;
     setLives(left);
     if (left > 0) return false;
-    story.restore(snap);
+    void story.fail();
     haptic.error();
     setLost(true);
     return true;
@@ -1018,7 +1039,7 @@ function Me() {
           </div>
         )}
 
-        <button className="st-reset" onClick={() => { if (resetArm) { story.reset(); setResetArm(false); navigate('/story'); } else setResetArm(true); }}>
+        <button className="st-reset" onClick={() => { if (resetArm) { void story.reset().catch(() => toast(tx(UI.netErr), 'error')); setResetArm(false); navigate('/story'); } else setResetArm(true); }}>
           {resetArm ? tx(UI.resetSure) : tx(UI.reset)}
         </button>
       </main>
