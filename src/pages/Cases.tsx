@@ -60,7 +60,7 @@ export default function Cases() {
         </div>
 
         <div className="pc-hero">
-          <img src={`${import.meta.env.BASE_URL}story/zina-cut.png`} alt="" />
+          <img src={`${import.meta.env.BASE_URL}story/zina.svg`} alt="" />
           <div>
             <h1>{t('parcels_title', 'Посылки от бабы Зины')}</h1>
             <span>{uk ? 'Всередині сила для історії або TIME' : 'Внутри сила для истории или TIME'}</span>

@@ -5,6 +5,7 @@ import { feedback } from '../lib/sfx';
 import { rewardIcon } from '../lib/rewards';
 import { giftOfDay } from '../lib/gifts';
 import { liveStreak } from '../pages/Home';
+import { BootScreen } from './Auth';
 
 /*
  * What a player sees when opening the app, in this order:
@@ -43,6 +44,7 @@ export function StartFlow() {
     else setStep(giftWaiting(me) ? 'gift' : 'done');
   }, [me, step]);
 
+  if (import.meta.env.DEV && (DEMO as string) === 'boot') return <div className="wt-start" style={{ padding: 0, display: 'block' }}><BootScreen /></div>;
   if (!me || !step || step === 'done') return null;
   if (step === 'onboard') return <Onboarding onDone={() => { store.set(ONBOARD_KEY, '1'); setStep('fire'); }} />;
   if (step === 'fire') return <DailyFire me={me} onDone={() => { store.set(FIRE_KEY, todayLocal()); setStep(giftWaiting(me) ? 'gift' : 'done'); }} />;
@@ -110,14 +112,14 @@ function Onboarding({ onDone }: { onDone: () => void }) {
       {!setup ? (
         <div className="wt-onb-slide" key={i}>
           <div className="wt-onb-art">
-            {SLIDES[i].art === 'zina' ? <img src={`${IMG}zina-cut.png`} alt="" /> : <span>{SLIDES[i].art}</span>}
+            {SLIDES[i].art === 'zina' ? <img src={`${IMG}zina-face.svg`} alt="" /> : <span>{SLIDES[i].art}</span>}
           </div>
           <h1>{L(SLIDES[i].title)}</h1>
           <p>{L(SLIDES[i].text)}</p>
         </div>
       ) : (
         <div className="wt-onb-slide wt-onb-setup" key="setup">
-          <div className="wt-onb-art small"><img src={`${IMG}zina-cut.png`} alt="" /></div>
+          <div className="wt-onb-art small"><img src={`${IMG}zina-face.svg`} alt="" /></div>
           <h1>{L(r('Почти готово!', 'Майже готово!'))}</h1>
           <div className="wt-onb-label">{L(r('Язык приложения', 'Мова застосунку'))}</div>
           <div className="wt-onb-choices">
@@ -216,7 +218,7 @@ function DailyGift({ onDone }: { onDone: () => void }) {
   return (
     <div className="wt-start wt-gift">
       <div className="wt-gift-card">
-        <img className="wt-gift-zina" src={`${IMG}zina-cut.png`} alt="" />
+        <span className="wt-gift-zina"><img src={`${IMG}zina-face.svg`} alt="" /></span>
         {!got ? (
           <>
             <h2>{uk ? 'Гостинець від баби Зіни!' : 'Гостинец от бабы Зины!'}</h2>

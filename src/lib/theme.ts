@@ -11,6 +11,8 @@ function systemTheme(): 'light' | 'dark' {
 }
 
 export function getThemeChoice(): ThemeChoice {
+  // Development previews only: /?theme=dark
+  if (import.meta.env.DEV) { const q = /[?&]theme=(dark|light)/.exec(location.search); if (q) return q[1] as ThemeChoice; }
   const v = localStorage.getItem(KEY);
   return v === 'light' || v === 'dark' ? v : 'auto';
 }
@@ -21,7 +23,7 @@ export const resolvedTheme = (c: ThemeChoice = getThemeChoice()) => (c === 'auto
 export function applyTheme() {
   const t = resolvedTheme();
   document.documentElement.dataset.theme = t;
-  const bg = t === 'dark' ? '#10121D' : '#F3F5FB';
+  const bg = t === 'dark' ? '#0B0912' : '#F5F3FC';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
   tg?.setHeaderColor?.(bg);
   tg?.setBackgroundColor?.(bg);

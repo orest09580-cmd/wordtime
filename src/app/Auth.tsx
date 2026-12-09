@@ -104,7 +104,7 @@ export function BootScreen({ text }: { text?: string }) {
   }, [tips.length]);
   return (
     <div className="wt-boot wt-load">
-      <div className="wt-load-ring"><img src={`${import.meta.env.BASE_URL}story/zina-cut.png`} alt="" /></div>
+      <div className="wt-load-ring"><img src={`${import.meta.env.BASE_URL}story/zina-face.svg`} alt="" /></div>
       <div className="wt-boot-logo">Word<b>Time</b></div>
       <div className="wt-load-sub">{uk ? 'Ба, я доїхав!' : 'Ба, я доехал!'}</div>
       <div className="wt-boot-bar" />
@@ -151,7 +151,7 @@ function BetaClosedScreen() {
   const url = `https://t.me/${DEV_CONTACT}`;
   return (
     <div className="wt-boot wt-beta">
-      <img className="wt-beta-zina" src={`${import.meta.env.BASE_URL}story/zina.png`} alt="" />
+      <span className="wt-beta-zina"><img src={`${import.meta.env.BASE_URL}story/zina-face.svg`} alt="" /></span>
       <div className="wt-beta-tag">🔒 {uk ? 'ЗАКРИТИЙ БЕТА-ТЕСТ' : 'ЗАКРЫТЫЙ БЕТА-ТЕСТ'}</div>
       <div className="wt-boot-logo">Word<b>Time</b></div>
       <div className="wt-boot-text">

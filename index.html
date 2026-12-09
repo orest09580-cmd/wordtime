@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#F3F5FB" />
+    <meta name="theme-color" content="#F5F3FC" />
     <title>WordTime</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script>try{var t=localStorage.getItem("wt_theme");var w=window.Telegram&&Telegram.WebApp;if(t!=="light"&&t!=="dark"){t=(w&&w.colorScheme)||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -15,19 +15,18 @@
     <!-- Shown until the app's code has loaded (then React replaces it with the same loading screen). -->
     <style>
       #wt-pre{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Nunito,system-ui,sans-serif;
-        background:radial-gradient(120% 70% at 50% 0%,rgba(124,109,255,.28),transparent 60%),radial-gradient(90% 60% at 50% 110%,rgba(255,154,31,.25),transparent 60%),#F3F5FB}
-      [data-theme=dark] #wt-pre{background-color:#10121D}
-      #wt-pre .r{width:132px;height:132px;border-radius:50%;padding:6px;margin-bottom:6px;box-shadow:0 18px 50px rgba(106,90,249,.35);
-        background:conic-gradient(#FF4F8E,#FFC72C,#22C55E,#2E97FF,#6A5AF9,#FF4F8E);animation:wtp 3.2s linear infinite}
-      #wt-pre img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:5px solid #fff;background:#fff;animation:wtp 3.2s linear infinite reverse}
-      [data-theme=dark] #wt-pre img{border-color:#1B1F31;background:#1B1F31}
-      #wt-pre .l{font-size:40px;font-weight:900;color:#1D2135;letter-spacing:-.5px}[data-theme=dark] #wt-pre .l{color:#F1F2F8}
-      #wt-pre .l b{color:#6A5AF9}#wt-pre .s{margin-top:-10px;font-weight:900;font-size:15px;color:#C76800}
+        background:radial-gradient(120% 70% at 50% 0%,rgba(124,109,255,.28),transparent 60%),radial-gradient(90% 60% at 50% 110%,rgba(139,92,246,.18),transparent 60%),#F5F3FC}
+      [data-theme=dark] #wt-pre{background-color:#0B0912}
+      #wt-pre .r{width:150px;height:150px;margin-bottom:6px;border-radius:50%;padding:5px;background:linear-gradient(140deg,#C4B5FD,#8B5CF6 45%,#5B21B6);
+        box-shadow:0 0 0 6px rgba(139,92,246,.14),0 18px 40px rgba(91,33,182,.35);animation:wtp 2.8s ease-in-out infinite}
+      #wt-pre img{width:100%;height:100%;border-radius:50%;display:block}
+      #wt-pre .l{font-size:40px;font-weight:900;color:#15111F;letter-spacing:-.5px}[data-theme=dark] #wt-pre .l{color:#F1F2F8}
+      #wt-pre .l b{color:#7C4DFF}#wt-pre .s{margin-top:-10px;font-weight:900;font-size:15px;color:#7C4DFF}
       #wt-pre .b{width:190px;height:8px;margin-top:8px;border-radius:99px;background:rgba(127,127,160,.15);overflow:hidden}
-      #wt-pre .b i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#FF4F8E,#FFC72C,#6A5AF9);animation:wtb 1.1s ease-in-out infinite}
-      @keyframes wtp{to{transform:rotate(360deg)}}@keyframes wtb{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+      #wt-pre .b i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#C4B5FD,#7C4DFF);animation:wtb 1.1s ease-in-out infinite}
+      @keyframes wtp{50%{transform:translateY(-8px)}}@keyframes wtb{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
     </style>
-    <div id="root"><div id="wt-pre"><div class="r"><img src="story/zina-cut.png" alt="" /></div><div class="l">Word<b>Time</b></div><div class="s">Ба, я доехал!</div><div class="b"><i></i></div></div></div>
+    <div id="root"><div id="wt-pre"><div class="r"><img src="story/zina-face.svg" alt="" /></div><div class="l">Word<b>Time</b></div><div class="s">Ба, я доехал!</div><div class="b"><i></i></div></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -27,7 +27,7 @@ export function StoryCard() {
   return (
     <section className="home-story" onClick={() => { haptic.tap(); navigate('/story'); }} role="button">
       <div className="home-story-bg" />
-      <img className="home-story-zina" src={`${IMG}zina-cut.png`} alt="" />
+      <img className="home-story-zina" src={`${IMG}zina.svg`} alt="" />
       <div className="home-story-body">
         <small>{uk ? `Розділ ${n}` : `Глава ${n}`}{finished ? (uk ? ' · незабаром' : ' · скоро') : ''}</small>
         <b>{title}</b>
@@ -54,7 +54,7 @@ export function StoryMeCard() {
   const navigate = useNavigate();
   return (
     <div className="wt-card tap home-story-me" onClick={() => { haptic.tap(); navigate('/story/me'); }}>
-      <img src={`${IMG}zina.png`} alt="" />
+      <img src={`${IMG}zina-face.svg`} alt="" />
       <div className="home-story-me-body">
         <b>{uk ? 'Мій онук' : 'Мой внук'}{s.name ? ` · ${s.name}` : ''}</b>
         <span>£ {s.money} · ❤ {s.health} · 🍗 {s.food} · 👵 {s.sus}%</span>
