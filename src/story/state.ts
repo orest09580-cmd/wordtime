@@ -207,6 +207,12 @@ export const story = {
     set({ ...s, power, regenCarry: power >= s.tank ? 0 : s.regenCarry });
   },
 
+  /** Developer test button (owner only): +50 keys and a full tank, to play through episodes quickly. */
+  devRefill() {
+    const s = settled(state);
+    set({ ...s, power: s.tank, keys: s.keys + 50, regenCarry: 0 });
+  },
+
   /** A finished lesson: +10% power (up to 100%, nothing when already full) and a key. Returns the power actually added. */
   lessonDone(power: number, keys = LESSON_KEYS): number {
     const s = settled(state);

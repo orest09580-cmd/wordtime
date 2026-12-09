@@ -4,7 +4,10 @@ import { useAction } from '../lib/game';
 import { Page } from '../components/Page';
 import { IconBack, IconLock } from '../components/Icons';
 import { useI18n } from '../lib/i18n';
-import { haptic } from '../lib/telegram';
+import { haptic, tg } from '../lib/telegram';
+
+/** Orest's Telegram ID: only he sees the developer test button. */
+const OWNER_TG = 603628462;
 import { speak } from '../lib/tts';
 import { shuffle } from '../games/common';
 import { chapterGame, useStartMode } from '../pages/Mode';
@@ -400,6 +403,9 @@ function Hub() {
           <div className="st-keys" role="button" onClick={() => startGame(game)}>
             <span>🔑 {tx(UI.keys)}</span><b>{s.keys}</b>
           </div>
+          {tg?.initDataUnsafe.user?.id === OWNER_TG && (
+            <button className="st-dev" onClick={() => { haptic.success(); story.devRefill(); }}>🛠 Тест: +50 🔑 и сила 100%</button>
+          )}
           <div className="st-chapter-prog">
             <span>{tx(UI.chapterProg, { n: doneCount, m: CH.episodes.length })}</span>
             <div className="wt-progress"><i style={{ width: `${(doneCount / CH.episodes.length) * 100}%` }} /></div>
