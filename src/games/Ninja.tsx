@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Ico } from '../components/Ico';
-import { Page } from '../components/Page';
-import { BackLink } from '../components/BackLink';
-import { T, useI18n } from '../lib/i18n';
+import { useI18n } from '../lib/i18n';
+import { useNavigate } from 'react-router-dom';
+import { GameLoader, GamePage, GameResult, KIT_TEXT, LIVES, Lives, useL } from './kit';
 import { useAction, usePlayer, type WordItem } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { useKnownWords } from './useWordSample';
@@ -10,6 +10,15 @@ import { cssVar, shuffle } from './common';
 import { MODES, modeOpen } from '../pages/Mode';
 
 const GRAVITY = 0.045;
+const TX = {
+  score: { ru: 'Счёт', uk: 'Рахунок' },
+  quest: { ru: 'Переведи и разрежь', uk: 'Переклади й розріж' },
+  miss: { ru: 'Пропуск! −1 жизнь', uk: 'Пропуск! −1 життя' },
+  over: { ru: 'Жизни закончились!', uk: 'Життя закінчилися!' },
+  again: { ru: 'Играть снова', uk: 'Грати знову' },
+  saving: { ru: 'Сохраняем…', uk: 'Зберігаємо…' },
+  back: { ru: 'К урокам', uk: 'До уроків' },
+};
 // Fill and outline come from the theme tokens at draw time.
 const COLORS = {
   neutral: { line: '--blue', fill: '--card', glow: '--blue-soft' },
@@ -28,7 +37,7 @@ interface Fruit {
 interface Particle { x: number; y: number; vx: number; vy: number; size: number; color: string; life: number; decay: number }
 
 interface Hud { score: number; exp: number; lives: number; combo: number; showCombo: boolean; miss: number; showMiss: boolean; quest: string; questKey: number }
-const EMPTY_HUD: Hud = { score: 0, exp: 0, lives: 5, combo: 0, showCombo: false, miss: 0, showMiss: false, quest: '...', questKey: 0 };
+const EMPTY_HUD: Hud = { score: 0, exp: 0, lives: LIVES, combo: 0, showCombo: false, miss: 0, showMiss: false, quest: '...', questKey: 0 };
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   if (w < 2 * r) r = w / 2;
@@ -40,6 +49,8 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 
 export default function Ninja() {
   const { t } = useI18n();
+  const tx = useL();
+  const navigate = useNavigate();
   const { data: p } = usePlayer();
   const words = useKnownWords();
   const { run } = useAction();
@@ -130,11 +141,11 @@ export default function Ninja() {
       if (combo > 2) setTimeout(() => push({ showCombo: false }), 1000);
     }
 
+    // Letting the right word fall costs a life too.
     function registerMiss() {
-      const miss = h.miss + 1;
-      if (miss >= 3) { push({ miss, showMiss: false, combo: 0 }); void end(); return; }
-      push({ miss, showMiss: true, combo: 0 });
-      setTimeout(() => push({ showMiss: false }), 1500);
+      push({ showMiss: true });
+      setTimeout(() => push({ showMiss: false }), 1200);
+      lostLife();
     }
 
     function lostLife() {
@@ -142,7 +153,7 @@ export default function Ninja() {
       const lives = h.lives - 1;
       push({ lives, combo: 0, miss: 0 });
       setFlash(true);
-      setTimeout(() => setFlash(false), 200);
+      setTimeout(() => setFlash(false), 450);
       if (lives <= 0) void end();
     }
 
@@ -269,71 +280,48 @@ export default function Ninja() {
     };
   }, [run]);
 
-  const loading = !p || !words.isSuccess;
   const enoughWords = (words.data?.length ?? 0) >= 3;
+  const ready = !!p && words.isSuccess && enoughWords && allowed;
 
   return (
-    <Page name="ninja" back="/play" className={flash ? 'wt-hit-flash' : undefined}>
-      <div className="cyber-bg" />
-      <div className="vignette" />
-      <div className="neon-grid" />
-      <canvas id="gameCanvas" ref={canvasRef} />
+    <GamePage id="ninja" className={flash ? 'gk-arena gk-hurt' : 'gk-arena'} right={<Lives n={hud.lives} />}>
+      <div className="nj-grid" />
+      <canvas ref={canvasRef} className="gk-canvas" />
 
-      <div className="game-hud">
-        <div className="hud-left">
-          <BackLink to="/play" k="back_to_modes" />
-          <div className="rewards-pnl">
-            <div className="rew-badge"><span><Ico name="exp" /></span> <b>{hud.exp}</b></div>
+      {phase === 'playing' && (
+        <div className="nj-hud">
+          <div className="nj-score"><small>{tx(TX.score)}</small><b>{hud.score}</b></div>
+          <div className="nj-quest" key={hud.questKey}>
+            <small>{tx(TX.quest)}</small>
+            <b>{hud.quest}</b>
+            <div className={hud.showCombo ? 'nj-combo show' : 'nj-combo'}>x{hud.combo} COMBO!</div>
+            <div className={hud.showMiss ? 'nj-miss show' : 'nj-miss'}>{tx(TX.miss)}</div>
           </div>
         </div>
-        <div className="hud-right">
-          <div className="score-label">{t('ninja_score', 'СЧЕТ')}</div>
-          <div className="score-val">{hud.score}</div>
-          <div className="lives-pnl">
-            {Array.from({ length: 5 }, (_, i) => <span key={i} className={`life-heart${i >= hud.lives ? ' lost' : ''}`}>♥</span>)}
-          </div>
-        </div>
-      </div>
+      )}
 
-      <div className="quest-pnl">
-        <div className="quest-glass-card pulse" key={hud.questKey}>
-          <div className={`combo-text${hud.showCombo ? ' show' : ''}`}>x{hud.combo} COMBO!</div>
-          <div className={`miss-warning${hud.showMiss ? ' show' : ''}`}>{t('ninja_miss', 'ПРОПУСК!')} ({hud.miss}/3)</div>
-          <div className="quest-label">{t('ninja_quest', 'ПЕРЕВЕДИ И РАЗРЕЖЬ:')}</div>
-          <div className="quest-word">{hud.quest}</div>
+      {phase === 'start' && (
+        <div className="gk-cover">
+          <GameLoader id="ninja" ready={ready} onStart={() => startRef.current()}
+            error={p && words.isSuccess && (!allowed || !enoughWords)
+              ? <div className="gk-tip">{!allowed ? t('mode_from_ch', 'Откроется в главе {n}', { n: mode.ch }) : tx(KIT_TEXT.noWords)}</div>
+              : undefined} />
         </div>
-      </div>
+      )}
 
-      <div className={`overlay${phase === 'start' ? ' show' : ''}`}>
-        <div className="modal-card">
-          <div className="mod-title">{t('mode_ninja_title', 'Ниндзя слов')}</div>
-          <div className="rule-grid">
-            <div className="rule-item"><div className="rule-icon">⚔️</div><T as="div" className="rule-text" k="ninja_rule1" fb="Разрежь фигуру с <span>ПРАВИЛЬНЫМ</span> переводом. Ошибка = минус жизнь." /></div>
-            <div className="rule-item"><div className="rule-icon">⚠️</div><T as="div" className="rule-text" k="ninja_rule2" fb="Пропустил 3 правильных слова подряд — <span>КОНЕЦ ИГРЫ</span>." /></div>
-            <div className="rule-item"><div className="rule-icon"><Ico name="trophy" /></div><T as="div" className="rule-text" k="ninja_rule3_z" fb="За игру: <span>TIME</span> и <span>+15% силы</span> для истории." /></div>
-          </div>
-          {loading ? <div className="loader" style={{ display: 'block' }} /> : (
-            <button className="mod-btn" disabled={!allowed || !enoughWords} onClick={() => { haptic.tap(); startRef.current(); }}>
-              {!allowed ? t('mode_from_ch', 'Откроется в главе {n}', { n: mode.ch }).toUpperCase() : t('ninja_play', 'ИГРАТЬ')}
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className={`overlay${phase === 'over' ? ' show' : ''}`}>
-        <div className="modal-card">
-          <div className="mod-title" style={{ color: 'var(--red)' }}>GAME OVER</div>
-          <div className="res-score-label" style={{ fontSize: 10, color: 'var(--muted)', fontWeight: 800, marginBottom: 5 }}>{t('ninja_your_score', 'ТВОЙ СЧЕТ')}</div>
-          <div className="res-score-val">{hud.score}</div>
-          <div className="res-farmed">
-            <div style={{ color: 'var(--blue)' }}>+<span>{Math.ceil((saved?.exp ?? hud.exp) * 0.4)}</span> <Ico name="time" /></div>
-            <div style={{ color: 'var(--gold)' }}>+<span>{saved?.exp ?? hud.exp}</span> <Ico name="exp" /></div>
-          </div>
-          <button className="mod-btn" disabled={!saved} onClick={() => { haptic.tap(); startRef.current(); }}>
-            {saved ? t('ninja_again', 'ИГРАТЬ СНОВА') : t('ninja_save', 'СОХРАНЕНИЕ...')}
+      <GameResult show={phase === 'over'} emoji={<Lives n={0} />} title={tx(TX.over)}
+        actions={<>
+          <button className="gk-btn" data-vibe disabled={!saved} onClick={() => { haptic.tap(); startRef.current(); }}>
+            {saved ? tx(TX.again) : tx(TX.saving)}
           </button>
+          <button className="gk-btn ghost" onClick={() => navigate('/play')}>{tx(TX.back)}</button>
+        </>}>
+        <div className="gk-stats">
+          <div className="gk-stat"><small>{tx(TX.score)}</small><b>{hud.score}</b></div>
+          <div className="gk-stat"><small>TIME</small><b>+{Math.ceil((saved?.exp ?? hud.exp) * 0.4)} <Ico name="time" /></b></div>
+          <div className="gk-stat"><small>EXP</small><b>+{saved?.exp ?? hud.exp} <Ico name="exp" /></b></div>
         </div>
-      </div>
-    </Page>
+      </GameResult>
+    </GamePage>
   );
 }

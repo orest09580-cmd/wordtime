@@ -4,7 +4,7 @@
 import { Fragment, type ReactNode } from 'react';
 
 export const ICON_NAMES = ['time', 'fire', 'exp', 'gift', 'parcel', 'basket', 'pie', 'quest', 'gem', 'key', 'power', 'boost',
-  'shield', 'crown', 'snow', 'calendar', 'trophy', 'rocket', 'book', 'cap', 'bag', 'user', 'megaphone', 'heart'] as const;
+  'shield', 'crown', 'snow', 'calendar', 'trophy', 'rocket', 'book', 'cap', 'bag', 'user', 'megaphone', 'heart', 'heartbroken'] as const;
 export type IcoName = (typeof ICON_NAMES)[number];
 
 const SRC = `${import.meta.env.BASE_URL}icons/`;

@@ -23,6 +23,11 @@ export const MODES: GameMode[] = [
   { id: 'review', path: '/game/review', ch: 7, icon: '🔁', key: 'mode_review', title: 'Работа над ошибками', desc: 'Повтори слова, в которых ошибся', color: 'yellow' },
 ];
 
+/** The game's 3D picture (public/games/<id>.webp, drawn in ChatGPT, 2026-12-10). */
+export function GameIcon({ id, size = '1em' }: { id: string; size?: number | string }) {
+  return <img className="wt-game-ico" src={`${import.meta.env.BASE_URL}games/${id}.webp`} alt="" style={{ width: size, height: size }} draggable={false} />;
+}
+
 const LAST_KEY = 'wt_last_mode';
 
 /** A game opens once the player reaches its chapter (finished every episode of the chapters before it). */
@@ -77,7 +82,7 @@ export function ModeGrid() {
             disabled={locked}
             onClick={() => start(m)}
           >
-            <span className="lsn-ico">{locked ? <IconLock /> : m.icon}</span>
+            <span className="lsn-ico">{locked ? <IconLock /> : <GameIcon id={m.id} size={54} />}</span>
             <span className="lsn-body">
               <span className="lsn-title">
                 {cap(t(`${m.key}_title`, m.title))}

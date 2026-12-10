@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { MOCK } from '../lib/devMock';
 import { supabase } from '../lib/supabase';
 import { BOT_APP_URL, isInTelegram, tg, initTelegram } from '../lib/telegram';
 import { useLocation } from 'react-router-dom';
@@ -118,6 +119,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const { pathname } = useLocation();
 
+  if (MOCK) return <>{children}</>; // dev only, see devMock.ts
   if (status === 'loading') return <BootScreen />;
   // Before the story exception: without an invite nothing is playable.
   if (status === 'beta-closed') return <BetaClosedScreen />;

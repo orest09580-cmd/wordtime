@@ -1,41 +1,52 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Page } from '../components/Page';
-import { BackLink } from '../components/BackLink';
-import { StarIcon } from '../components/Icons';
-import { useI18n } from '../lib/i18n';
+import { Ico } from '../components/Ico';
 import { rpc } from '../lib/supabase';
 import { fetchWords, useAction, type WordItem } from '../lib/game';
 import { useSpeak } from '../lib/useSpeak';
 import { haptic } from '../lib/telegram';
 import { shuffle } from './common';
+import { GameLoader, GameOver, GamePage, GameProgress, useL, useLives } from './kit';
 
 interface ReviewWord extends WordItem { misses: number }
+const TX = {
+  q: { ru: 'Как переводится?', uk: 'Як перекладається?' },
+  left: { ru: 'Осталось', uk: 'Залишилось' },
+  done: { ru: 'Все ошибки исправлены!', uk: 'Усі помилки виправлено!' },
+  empty: { ru: 'Ошибок пока нет', uk: 'Помилок поки немає' },
+  doneSub: { ru: 'Слов закреплено: {n}. Опыт: +{exp}.', uk: 'Слів закріплено: {n}. Досвід: +{exp}.' },
+  emptySub: { ru: 'Ошибёшься в любой игре — слово появится здесь, и его можно будет закрепить.', uk: 'Помилишся в будь-якій грі — слово з’явиться тут, і його можна буде закріпити.' },
+  toLessons: { ru: 'К урокам', uk: 'До уроків' },
+};
 
 /** Review mode: works through the words the player got wrong in other games. */
 export default function Review() {
-  const { t } = useI18n();
+  const tx = useL();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { run } = useAction();
   const say = useSpeak();
+  const life = useLives();
 
   const list = useQuery({ queryKey: ['review_words'], queryFn: () => rpc<ReviewWord[]>('review_words', { p_limit: 20 }), staleTime: 0 });
   // Extra wrong answers for when the review list is short.
   const filler = useQuery({ queryKey: ['words', 1, 3], queryFn: () => fetchWords(1, 3), staleTime: Infinity });
 
+  const [started, setStarted] = useState(false);
   const [queue, setQueue] = useState<ReviewWord[] | null>(null);
   const [pick, setPick] = useState<{ id: string; ok: boolean } | null>(null);
   const [earned, setEarned] = useState(0);
   const [cleared, setCleared] = useState(0);
   const [total, setTotal] = useState(0);
+  const [over, setOver] = useState(false);
+  const [hurt, setHurt] = useState(false);
 
   useEffect(() => {
     if (list.data && queue === null) { setQueue(list.data); setTotal(list.data.length); }
   }, [list.data, queue]);
 
-  const word = queue?.[0];
+  const word = started && !over ? queue?.[0] : undefined;
   const options = useMemo(() => {
     if (!word) return [];
     const pool = [...(list.data ?? []), ...(filler.data ?? [])].filter((w) => w.item_id !== word.item_id && w.native !== word.native);
@@ -47,16 +58,19 @@ export default function Review() {
   useEffect(() => { if (word) say(word.target); }, [word?.item_id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function answer(o: WordItem) {
-    if (!word || pick) return;
+    if (!word || pick || over) return;
     const ok = o.item_id === word.item_id;
     setPick({ id: o.item_id, ok });
-    if (ok) haptic.success(); else haptic.error();
+    let dead = false;
+    if (ok) haptic.success();
+    else { haptic.error(); setHurt(true); setTimeout(() => setHurt(false), 450); dead = life.hit(); }
     try {
       const r = await run<{ exp: number; left: number }>('review_answer', { p_item: word.item_id, p_correct: ok }, { silent: true });
       if (ok) { setEarned((e) => e + (r.exp ?? 0)); if (word.misses <= 1) setCleared((c) => c + 1); }
     } catch { /* keep going offline */ }
     window.setTimeout(() => {
       setPick(null);
+      if (dead) { setOver(true); return; }
       setQueue((q) => {
         if (!q) return q;
         const [head, ...rest] = q;
@@ -68,54 +82,57 @@ export default function Review() {
     }, ok ? 650 : 1100);
   }
 
-  const done = queue !== null && queue.length === 0;
+  async function retry() {
+    haptic.tap();
+    life.reset();
+    const fresh = await list.refetch();
+    setQueue(fresh.data ?? []);
+    setTotal(fresh.data?.length ?? 0);
+    setOver(false);
+  }
+
+  const done = started && queue !== null && queue.length === 0;
   useEffect(() => { if (done) void qc.invalidateQueries({ queryKey: ['review_words'] }); }, [done, qc]);
 
+  if (!started) {
+    return (
+      <GamePage id="review">
+        <GameLoader id="review" ready={!!list.data && !!filler.data} onStart={() => setStarted(true)} />
+      </GamePage>
+    );
+  }
+
   return (
-    <Page name="review" back="/play">
-      <main>
-        <div className="wt-header">
-          <BackLink to="/play" k="back_to_modes" />
-          <div className="wt-pill"><span className="ico rv-star"><StarIcon /></span>+{earned}</div>
+    <GamePage id="review" lives={life.lives} className={hurt ? 'gk-hurt' : undefined}>
+      {done && (
+        <div className="gk-card rv-done">
+          <img className="rv-zina" src={`${import.meta.env.BASE_URL}story/zina.webp`} alt="" />
+          <div className="gk-word">{total ? tx(TX.done) : tx(TX.empty)}</div>
+          <p>{total ? tx(TX.doneSub).replace('{n}', String(cleared)).replace('{exp}', String(earned)) : tx(TX.emptySub)}</p>
+          <button className="gk-btn" data-vibe onClick={() => navigate('/play')}>{tx(TX.toLessons)}</button>
         </div>
+      )}
 
-        {!list.data && <div className="wt-empty">{t('loading_v2', 'Загрузка…')}</div>}
-
-        {done && (
-          <div className="rv-done">
-            <img className="rv-zina" src={`${import.meta.env.BASE_URL}story/zina.webp`} alt="" />
-            <h1>{total ? t('review_done', 'Все ошибки исправлены!') : t('review_empty', 'Ошибок пока нет')}</h1>
-            <p>{total
-              ? t('review_done_sub', 'Ты исправил {n} слов и получил {exp} EXP.', { n: cleared, exp: earned })
-              : t('review_empty_sub', 'Когда ошибёшься в любой игре, слово появится здесь, и его можно будет закрепить.')}</p>
-            <button className="wt-btn green block" onClick={() => navigate('/')}>{t('btn_play_v2', 'Играть')}</button>
+      {word && (
+        <>
+          <GameProgress label={`${tx(TX.left)}: ${queue?.length ?? 0}`} value={total - (queue?.length ?? 0)} max={total}
+            extra={<span className="rv-earned">+{earned} <Ico name="exp" /></span>} />
+          <div className="gk-card rv-card" key={word.item_id}>
+            <div className="gk-card-label">{tx(TX.q)}</div>
+            {word.emoji && <span className="rv-emoji">{word.emoji}</span>}
+            <div className="gk-word">{word.target}</div>
+            <button className="gk-speak" onClick={() => say(word.target)} aria-label="speak">🔊</button>
+            <span className="rv-misses">{Array.from({ length: Math.min(word.misses, 5) }, (_, i) => <i key={i} />)}</span>
           </div>
-        )}
-
-        {word && (
-          <>
-            <div className="rv-progress">
-              <div className="wt-progress"><i style={{ width: `${total ? ((total - (queue?.length ?? 0)) / total) * 100 : 0}%`, background: 'var(--yellow)' }} /></div>
-              <span>{t('review_left', 'Осталось: {n}', { n: queue?.length ?? 0 })}</span>
-            </div>
-            <button className="wt-card rv-word" onClick={() => say(word.target)}>
-              <span className="rv-label">{t('review_question', 'Как переводится?')}</span>
-              {word.emoji && <span className="rv-emoji">{word.emoji}</span>}
-              <span className="rv-target">{word.target}</span>
-              <span className="rv-speak">🔊</span>
-              <span className="rv-misses">{Array.from({ length: Math.min(word.misses, 5) }, (_, i) => <i key={i} />)}</span>
-            </button>
-            <div className="rv-options">
-              {options.map((o) => {
-                const cls = pick && (o.item_id === word.item_id ? ' correct' : o.item_id === pick.id ? ' wrong' : ' dim');
-                return (
-                  <button key={o.item_id} className={`rv-opt${cls || ''}`} onClick={() => answer(o)}>{o.native}</button>
-                );
-              })}
-            </div>
-          </>
-        )}
-      </main>
-    </Page>
+          <div className="gk-opts">
+            {options.map((o) => {
+              const cls = pick && (o.item_id === word.item_id ? ' ok' : o.item_id === pick.id ? ' bad' : ' dim');
+              return <button key={o.item_id} className={`gk-opt${cls || ''}`} onClick={() => answer(o)}>{o.native}</button>;
+            })}
+          </div>
+        </>
+      )}
+      <GameOver show={over} onRetry={() => void retry()} />
+    </GamePage>
   );
 }

@@ -1,36 +1,52 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Page } from '../components/Page';
-import { BackLink } from '../components/BackLink';
-import { useI18n } from '../lib/i18n';
 import { useAction, useModeProgress, useWords, type WordItem } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { noteMistake } from '../lib/mistakes';
+import { Ico } from '../components/Ico';
 import { shuffle } from './common';
+import { GameLoader, GamePage, GameResult, KIT_TEXT, Lives, useL, useLives } from './kit';
 
 const ROUND_SEC = 60;
 const PASS_SCORE = 400;
+const TX = {
+  round: { ru: 'Раунд', uk: 'Раунд' },
+  score: { ru: 'Очки', uk: 'Очки' },
+  combo: { ru: 'Комбо', uk: 'Комбо' },
+  need: { ru: 'Нужно 400', uk: 'Треба 400' },
+  passed: { ru: 'Раунд пройден!', uk: 'Раунд пройдено!' },
+  timeUp: { ru: 'Время вышло!', uk: 'Час вийшов!' },
+  noLives: { ru: 'Жизни закончились!', uk: 'Життя закінчилися!' },
+  max: { ru: 'Макс. комбо', uk: 'Макс. комбо' },
+  next: { ru: 'Следующий раунд', uk: 'Наступний раунд' },
+  again: { ru: 'Ещё раз', uk: 'Ще раз' },
+  back: { ru: 'К урокам', uk: 'До уроків' },
+  saving: { ru: 'Сохраняем…', uk: 'Зберігаємо…' },
+};
 
 type Phase = 'start' | 'play' | 'end';
 type Result = { exp: number; passed: boolean } | null;
 
 export default function SpeedRush() {
-  const { t } = useI18n();
+  const tx = useL();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { level: round, ready } = useModeProgress('rush');
   const words = useWords(ready ? (round - 1) * 5 + 1 : undefined, ready ? round * 5 : undefined);
   const { run, busy } = useAction();
+  const life = useLives();
 
   const [phase, setPhase] = useState<Phase>('start');
+  const [loaderKey, setLoaderKey] = useState(0);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(1);
   const [maxCombo, setMaxCombo] = useState(1);
   const [time, setTime] = useState(ROUND_SEC);
   const [task, setTask] = useState<{ word: WordItem; options: WordItem[] } | null>(null);
-  const [marks, setMarks] = useState<Record<string, 'correct' | 'wrong'>>({});
+  const [marks, setMarks] = useState<Record<string, 'ok' | 'bad'>>({});
   const [pulse, setPulse] = useState(false);
+  const [hurt, setHurt] = useState(false);
   const [result, setResult] = useState<Result>(null);
   const deck = useRef<WordItem[]>([]);
   const locked = useRef(false);
@@ -69,9 +85,9 @@ export default function SpeedRush() {
   useEffect(() => { if (phase === 'play' && time <= 0) void finish(); }, [time, phase, finish]);
 
   function start() {
-    haptic.tap();
     deck.current = [...pool];
     stats.current = { score: 0, maxCombo: 1 };
+    life.reset();
     setScore(0); setCombo(1); setMaxCombo(1); setTime(ROUND_SEC); setResult(null);
     setPhase('play');
     nextTask();
@@ -82,103 +98,78 @@ export default function SpeedRush() {
     locked.current = true;
     if (opt.item_id === task.word.item_id) {
       haptic.tap();
-      setMarks({ [opt.item_id]: 'correct' });
+      setMarks({ [opt.item_id]: 'ok' });
       deck.current = deck.current.filter((w) => w.item_id !== opt.item_id);
       const s = score + 10 * combo;
       const c = combo + 1;
       stats.current = { score: s, maxCombo: Math.max(stats.current.maxCombo, c) };
       setScore(s); setCombo(c); setMaxCombo(stats.current.maxCombo);
-      setPulse(true); setTimeout(() => setPulse(false), 150);
+      setPulse(true); setTimeout(() => setPulse(false), 200);
       setTimeout(nextTask, 300);
     } else {
       haptic.error();
-      noteMistake(task?.word.item_id);
-      setMarks({ [opt.item_id]: 'wrong' });
+      noteMistake(task.word.item_id);
+      setMarks({ [opt.item_id]: 'bad', [task.word.item_id]: 'ok' });
       setCombo(1);
-      setTime((x) => Math.max(0, x - 2));
-      setTimeout(() => { setMarks({}); locked.current = false; }, 400);
+      setHurt(true); setTimeout(() => setHurt(false), 450);
+      // Out of lives: the round ends with the points scored so far.
+      if (life.hit()) { setTimeout(() => void finish(), 600); return; }
+      setTimeout(nextTask, 700);
     }
   }
 
   function again() {
     haptic.tap();
     setPhase('start');
+    setLoaderKey((k) => k + 1);
     qc.invalidateQueries({ queryKey: ['progress'] });
   }
 
-  const comboColor = combo >= 10 ? 'var(--red)' : combo >= 5 ? 'var(--green)' : 'var(--gold-light)';
+  if (phase === 'start') {
+    return (
+      <GamePage id="rush">
+        <GameLoader key={loaderKey} id="rush" ready={pool.length >= 4} onStart={start}
+          error={words.isError || (words.isSuccess && pool.length < 4) ? <div className="gk-tip">{tx(KIT_TEXT.noWords)}</div> : undefined} />
+      </GamePage>
+    );
+  }
+
   const passed = result?.passed ?? score >= PASS_SCORE;
-
+  const t = Math.max(0, time);
   return (
-    <Page name="speed-rush" back="/play">
-      <div className="bg-pattern" />
-      <main id="main-content" className="ready" style={{ position: 'relative' }}>
-        <div className={`start-screen${phase !== 'start' ? ' hide' : ''}`}>
-          <h2 style={{ fontWeight: 900, color: 'var(--orange-text)', marginBottom: 10, fontSize: 30 }}>{t('speed_rush_title', 'SPEED RUSH')}</h2>
-          <p style={{ color: 'var(--muted)', fontSize: 15, fontWeight: 700, textAlign: 'center', marginBottom: 32, maxWidth: 260, lineHeight: 1.45 }}>
-            {t('speed_rush_desc', 'Находи переводы как можно быстрее!')}
-          </p>
-          <button className="start-btn" disabled={pool.length < 4} onClick={start}>
-            {pool.length < 4 ? (words.isLoading || !ready ? '...' : t('words_empty', 'Слова для этого уровня скоро появятся!')) : t('start_btn', 'СТАРТ')}
-          </button>
-          <div style={{ marginTop: 20 }}><BackLink to="/play" k="back_to_modes" /></div>
+    <GamePage id="rush" lives={life.lives} className={hurt ? 'gk-hurt' : undefined}>
+      <div className="sr-hud">
+        <div className="sr-stat"><small>{tx(TX.score)}</small><b>{score}</b><i>{tx(TX.need)}</i></div>
+        <div className={`sr-clock${t <= 10 ? ' danger' : ''}`} style={{ '--p': `${(t / ROUND_SEC) * 360}deg` } as React.CSSProperties}>
+          <span>{t}</span>
         </div>
-
-        <div className="top-nav">
-          <BackLink to="/play" k="back_to_modes" />
-          <div className="lvl-badge"><span>{t('rush_round_label', 'РАУНД')}</span> <span>{round}</span></div>
-        </div>
-
-
-        <div className="info-panel">
-          <div className="stat-box">
-            <span className="stat-label">{t('stat_score', 'ОЧКИ')}</span>
-            <span className="stat-val">{score}</span>
-          </div>
-          <div className="stat-box">
-            <span className="stat-label">{t('stat_combo', 'КОМБО')}</span>
-            <span className={`stat-val${pulse ? ' combo-pulse' : ''}`} style={{ color: comboColor }}>x{combo}</span>
-          </div>
-          <div className="score-goal-text">{t('rush_score_needed', 'НУЖНО 400 ОЧКОВ')}</div>
-        </div>
-
-        <div className="timer-container">
-          <div className="time-text">{Math.max(0, time)}s</div>
-          <div className="timer-bg"><div className={`timer-fill${time <= 10 ? ' danger' : ''}`} style={{ width: `${(Math.max(0, time) / ROUND_SEC) * 100}%` }} /></div>
-        </div>
-
-        <div className="target-card">
-          <div className="target-word">{task?.word.target ?? t('loading_word', 'Загрузка...')}</div>
-        </div>
-
-        <div className="options-grid">
-          {task?.options.map((o) => (
-            <div key={o.item_id} className={`option-btn${marks[o.item_id] ? ` ${marks[o.item_id]}` : ''}`} onClick={() => answer(o)}>
-              {o.native}
-            </div>
-          ))}
-        </div>
-      </main>
-
-      <div className={`end-screen${phase === 'end' ? ' show' : ''}`}>
-        <div className={`end-title ${passed ? 'success' : 'fail'}`}>
-          {passed ? t('rush_passed', 'РАУНД ПРОЙДЕН!') : t('rush_time_up', 'ВРЕМЯ ВЫШЛО!')}
-        </div>
-        <div className="end-stats">
-          <div className="end-stat"><span>{t('stat_score', 'ОЧКИ')}</span><strong>{score}</strong></div>
-          <div className="end-stat"><span>{t('max_combo', 'МАКС. КОМБО')}</span><strong>x{maxCombo}</strong></div>
-          <div className="end-stat">
-            <span>{t('exp_plus', 'ПОЛУЧЕНО EXP')}</span>
-            <strong style={{ color: 'var(--gold)' }}>
-              {result ? result.exp : '...'}
-            </strong>
-          </div>
-        </div>
-        <button className="end-btn" disabled={busy || !result} onClick={again}>
-          {!result ? t('saving', 'СОХРАНЕНИЕ...') : passed ? t('rush_next_round', 'СЛЕДУЮЩИЙ РАУНД') : t('rush_try_again', 'ПОПРОБОВАТЬ СНОВА')}
-        </button>
-        <button className="end-btn wt-secondary" onClick={() => navigate('/play')}>{t('back_to_modes', 'НАЗАД')}</button>
+        <div className="sr-stat right"><small>{tx(TX.combo)}</small><b className={`sr-combo${pulse ? ' pulse' : ''}${combo >= 5 ? ' hot' : ''}`}>x{combo}</b><i>{tx(TX.round)} {round}</i></div>
       </div>
-    </Page>
+      <div className="gk-card sr-card" key={task?.word.item_id}>
+        {task?.word.emoji && <div className="sr-emoji">{task.word.emoji}</div>}
+        <div className="gk-word">{task?.word.target ?? '…'}</div>
+      </div>
+      <div className="gk-opts">
+        {task?.options.map((o) => (
+          <button key={o.item_id} className={`gk-opt${marks[o.item_id] ? ` ${marks[o.item_id]}` : ''}`} onClick={() => answer(o)}>{o.native}</button>
+        ))}
+      </div>
+
+      <GameResult show={phase === 'end'}
+        emoji={passed ? <Ico name="trophy" /> : life.lives === 0 ? <Lives n={0} /> : <Ico name="time" />}
+        title={passed ? tx(TX.passed) : life.lives === 0 ? tx(TX.noLives) : tx(TX.timeUp)}
+        actions={<>
+          <button className="gk-btn" data-vibe disabled={busy || !result} onClick={again}>
+            {!result ? tx(TX.saving) : passed ? tx(TX.next) : tx(TX.again)}
+          </button>
+          <button className="gk-btn ghost" onClick={() => navigate('/play')}>{tx(TX.back)}</button>
+        </>}>
+        <div className="gk-stats">
+          <div className="gk-stat"><small>{tx(TX.score)}</small><b>{score}</b></div>
+          <div className="gk-stat"><small>{tx(TX.max)}</small><b>x{maxCombo}</b></div>
+          <div className="gk-stat"><small>EXP</small><b>+{result ? result.exp : '…'} <Ico name="exp" /></b></div>
+        </div>
+      </GameResult>
+    </GamePage>
   );
 }

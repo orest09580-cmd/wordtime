@@ -62,3 +62,6 @@
 
 @keyframes lsn-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .lsn-card { animation: none; } }
+/* 3D game pictures sit on a light tile in the game's colour. */
+.lsn-card:not(.locked) .lsn-ico { background: linear-gradient(150deg, color-mix(in srgb, var(--c) 22%, var(--card)), color-mix(in srgb, var(--c) 40%, var(--card))); box-shadow: 0 4px 0 color-mix(in srgb, var(--cd) 55%, transparent), inset 0 2px 0 rgba(255,255,255,.5); }
+.wt-game-ico { display: inline-block; object-fit: contain; vertical-align: middle; filter: drop-shadow(0 3px 4px rgba(40, 20, 90, .22)); }

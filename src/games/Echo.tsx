@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react';
-import { Ico } from '../components/Ico';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Page } from '../components/Page';
-import { BackLink } from '../components/BackLink';
-import { useI18n, T } from '../lib/i18n';
+import { Ico } from '../components/Ico';
 import { useAction, useModeProgress, useWords, type WordItem } from '../lib/game';
 import { useSpeak } from '../lib/useSpeak';
 import { haptic } from '../lib/telegram';
 import { noteMistake } from '../lib/mistakes';
-import { NoWords, shuffle } from './common';
+import { shuffle } from './common';
+import { GameLoader, GameOver, GamePage, GameProgress, GameResult, KIT_TEXT, useL, useLives } from './kit';
+
+const TX = {
+  hint: { ru: 'Нажми, чтобы услышать ещё раз', uk: 'Натисни, щоб почути ще раз' },
+  passed: { ru: 'Уровень пройден!', uk: 'Рівень пройдено!' },
+  next: { ru: 'Следующий уровень', uk: 'Наступний рівень' },
+  back: { ru: 'К урокам', uk: 'До уроків' },
+};
 
 export default function Echo() {
-  const { t } = useI18n();
+  const tx = useL();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { level, ready } = useModeProgress('echo');
@@ -20,36 +25,40 @@ export default function Echo() {
   const words = useWords(playLevel ?? (ready ? level : undefined));
   const { run } = useAction();
   const say = useSpeak();
+  const life = useLives();
 
   const [started, setStarted] = useState(false);
+  const [loaderKey, setLoaderKey] = useState(0);
   const [pool, setPool] = useState<WordItem[]>([]);
   const [left, setLeft] = useState<WordItem[]>([]);
   const [target, setTarget] = useState<WordItem | null>(null);
   const [options, setOptions] = useState<WordItem[]>([]);
   const [marks, setMarks] = useState<Record<string, string>>({});
-  const [shownTranslation, setShownTranslation] = useState<string | null>(null);
+  const [shown, setShown] = useState<string | null>(null);
   const [done, setDone] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [wave, setWave] = useState(0);
+  const [over, setOver] = useState(false);
+  const [hurt, setHurt] = useState(false);
 
-  useEffect(() => {
-    if (ready && playLevel === null) setPlayLevel(level);
-  }, [ready, level, playLevel]);
-
+  useEffect(() => { if (ready && playLevel === null) setPlayLevel(level); }, [ready, level, playLevel]);
   useEffect(() => {
     const w = (words.data ?? []).slice(0, 5);
     setPool(w);
     setLeft(w);
   }, [words.data]);
 
+  const play = (w: WordItem) => { say(w.target); setWave((x) => x + 1); };
+
   function nextRound(remaining: WordItem[]) {
-    setShownTranslation(null);
+    setShown(null);
     setMarks({});
     if (!remaining.length) { void complete(); return; }
     const tw = remaining[Math.floor(Math.random() * remaining.length)];
     const distractors = shuffle(pool.filter((w) => w.target !== tw.target)).slice(0, 3);
     setTarget(tw);
     setOptions(shuffle([tw, ...distractors]));
-    setTimeout(() => say(tw.target), 600);
+    setTimeout(() => play(tw), 500);
   }
 
   async function complete() {
@@ -61,96 +70,76 @@ export default function Echo() {
   }
 
   function choose(o: WordItem) {
-    if (busy || !target) return;
+    if (busy || !target || over) return;
     setBusy(true);
     if (o.item_id === target.item_id) {
-      haptic.tap();
-      setMarks({ [o.item_id]: 'correct' });
-      setShownTranslation(target.native);
+      haptic.success();
+      setMarks({ [o.item_id]: 'ok' });
+      setShown(target.native);
       const rest = left.filter((w) => w.item_id !== target.item_id);
       setLeft(rest);
       setTimeout(() => { setBusy(false); nextRound(rest); }, 1200);
     } else {
       haptic.error();
-      noteMistake(target?.item_id);
-      setMarks({ [o.item_id]: 'wrong' });
-      setTimeout(() => { setBusy(false); nextRound(left); }, 800);
+      noteMistake(target.item_id);
+      setMarks({ [o.item_id]: 'bad', [target.item_id]: 'ok' });
+      setShown(target.native);
+      setHurt(true); setTimeout(() => setHurt(false), 450);
+      const dead = life.hit();
+      setTimeout(() => { setBusy(false); if (dead) setOver(true); else nextRound(left); }, 1300);
     }
   }
+
+  function begin() { life.reset(); setStarted(true); nextRound(left); }
+
+  function retry() { haptic.tap(); setOver(false); life.reset(); setLeft(pool); nextRound(pool); }
 
   function nextLevel() {
     haptic.tap();
     setDone(null);
     setStarted(false);
+    setLoaderKey((k) => k + 1);
     setTarget(null);
     setPlayLevel(null);
     qc.invalidateQueries({ queryKey: ['progress'] });
   }
 
+  if (!started) {
+    return (
+      <GamePage id="echo">
+        <GameLoader key={loaderKey} id="echo" ready={pool.length >= 2} onStart={begin}
+          error={words.isError || (words.isSuccess && pool.length < 2) ? <div className="gk-tip">{tx(KIT_TEXT.noWords)}</div> : undefined} />
+      </GamePage>
+    );
+  }
+
   const total = pool.length || 5;
-  const canStart = pool.length >= 2;
-
   return (
-    <Page name="echo" back="/play">
-      <main id="main-content" className="ready">
-        <div className="game-header">
-          <div className="header-left">
-            <BackLink to="/play" k="back_to_modes" />
-          </div>
-          <div className="level-badge"><span>{t('echo_level_title', 'УРОВЕНЬ')}</span> <span>{playLevel ?? level}</span></div>
-        </div>
-
-        <div className="prog-container">
-          <div className="prog-bar"><div className="prog-fill" style={{ width: `${((total - left.length) / total) * 100}%` }} /></div>
-        </div>
-
-        <div className="echo-zone">
-          <div className="echo-btn" onClick={() => target && say(target.target)}>🔊</div>
-          <div className="echo-hint">{t('echo_hint', 'НАЖМИ, ЧТОБЫ УСЛЫШАТЬ')}</div>
-          <div className={`word-translation${shownTranslation ? ' show' : ''}`}>
-            <span>{t('echo_trans_label', 'ПЕРЕВОД')}</span>{shownTranslation}
-          </div>
-        </div>
-
-        <div className="options-grid">
-          {options.map((o) => (
-            <div key={o.item_id} className={`opt-card${marks[o.item_id] ? ` ${marks[o.item_id]}` : ''}`} onClick={() => choose(o)}>{o.target}</div>
-          ))}
-        </div>
-      </main>
-
-      <div className={`overlay${!started ? ' show' : ''}`}>
-        <div className="modal-card">
-          <div className="mod-title">{t('mode_echo_title', 'Эхо')}</div>
-          <div className="rule-grid">
-            <div className="rule-item"><div className="rule-icon">🔊</div><T as="div" className="rule-text" k="echo_rule1_any" fb="Слушай произношение слова." /></div>
-            <div className="rule-item"><div className="rule-icon">👁️</div><T as="div" className="rule-text" k="echo_rule2" fb="Найди <span>УСЛЫШАННОЕ СЛОВО</span> среди карточек." /></div>
-            <div className="rule-item"><div className="rule-icon">🎓</div><T as="div" className="rule-text" k="echo_rule3_z" fb="Угадай 5 слов и получи <span>силу</span> для истории." /></div>
-          </div>
-          {words.isSuccess && !canStart && <NoWords />}
-          {words.isError && <NoWords error />}
-          {!words.isSuccess && !words.isError && <div className="loader" style={{ display: 'block' }} />}
-          {canStart && (
-            <button className="mod-btn" onClick={() => { haptic.tap(); setStarted(true); nextRound(left); }}>
-              {t('btn_start_game', 'ПОГНАЛИ!')}
-            </button>
-          )}
-        </div>
+    <GamePage id="echo" lives={life.lives} className={hurt ? 'gk-hurt' : undefined}>
+      <GameProgress label={`LVL ${playLevel ?? level}`} value={total - left.length} max={total} />
+      <div className="ec-zone">
+        <button className="ec-btn" onClick={() => target && play(target)} aria-label="play">
+          <span className="ec-ring" key={`a${wave}`} />
+          <span className="ec-ring two" key={`b${wave}`} />
+          <span className="ec-core">🔊</span>
+        </button>
+        <div className="ec-hint">{tx(TX.hint)}</div>
+        <div className={`ec-tr${shown ? ' show' : ''}`}>{shown ?? ' '}</div>
+      </div>
+      <div className="gk-opts">
+        {options.map((o) => (
+          <button key={o.item_id} className={`gk-opt${marks[o.item_id] ? ` ${marks[o.item_id]}` : ''}`} onClick={() => choose(o)}>{o.target}</button>
+        ))}
       </div>
 
-      <div className={`overlay${done !== null ? ' show' : ''}`}>
-        <div className="modal-card">
-          <div className="mod-title">{t('echo_level_passed', 'УРОВЕНЬ ПРОЙДЕН!')}</div>
-          <div style={{ fontSize: 40, margin: '15px 0',  }}>🎉</div>
-          <div style={{ color: 'var(--gold)', fontSize: 16, fontWeight: 900, marginBottom: 25 }}>
-            +{done ?? 5} <Ico name="exp" /> <span>{t('echo_exp_added', 'ОПЫТА')}</span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <button className="mod-btn" onClick={nextLevel}>{t('btn_next_level', 'СЛЕДУЮЩИЙ УРОВЕНЬ')}</button>
-            <button className="mod-btn mod-btn-outline" onClick={() => navigate('/play')}>{t('btn_to_modes', 'К РЕЖИМАМ')}</button>
-          </div>
-        </div>
-      </div>
-    </Page>
+      <GameOver show={over} onRetry={retry} />
+      <GameResult show={done !== null} emoji={<Ico name="trophy" />} title={tx(TX.passed)}
+        actions={<>
+          <button className="gk-btn" data-vibe onClick={nextLevel}>{tx(TX.next)}</button>
+          <button className="gk-btn ghost" onClick={() => navigate('/play')}>{tx(TX.back)}</button>
+        </>}>
+        <div className="gk-stats"><div className="gk-stat"><small>EXP</small><b>+{done ?? 5} <Ico name="exp" /></b></div></div>
+      </GameResult>
+    </GamePage>
   );
 }
