@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Emo, Ico } from '../components/Ico';
 import { useNavigate } from 'react-router-dom';
 import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
@@ -56,7 +57,7 @@ export default function Cases() {
       <main id="main-content">
         <div className="wt-header">
           <BackLink to="/shop" k="tab_shop" fb="Магазин" />
-          <div className="wt-pill"><span className="ico">⏳</span>{fmt(p?.coins ?? 0)}</div>
+          <div className="wt-pill"><span className="ico"><Ico name="time" /></span>{fmt(p?.coins ?? 0)}</div>
         </div>
 
         <div className="pc-hero">
@@ -84,14 +85,14 @@ export default function Cases() {
                 <div className="pc-info">
                   <b>{tx(type.name)}</b>
                   <div className="pc-odds">
-                    <span>⏳ {type.time}</span>
+                    <span><Ico name="time" /> {type.time}</span>
                     <i>{uk ? 'або' : 'или'}</i>
-                    <span>💪 {type.power}</span>
+                    <span><Ico name="power" /> {type.power}</span>
                   </div>
                   {count > 0 ? (
                     <button className="pc-btn" disabled={!!loot} onClick={() => open(type)}>{uk ? 'Відкрити' : 'Открыть'}</button>
                   ) : (
-                    <button className="pc-btn ghost" onClick={() => { haptic.tap(); navigate('/shop'); }}>{uk ? 'Купити' : 'Купить'} · ⏳ {fmt(type.price)}</button>
+                    <button className="pc-btn ghost" onClick={() => { haptic.tap(); navigate('/shop'); }}>{uk ? 'Купити' : 'Купить'} · <Ico name="time" /> {fmt(type.price)}</button>
                   )}
                 </div>
               </div>
@@ -111,7 +112,7 @@ export default function Cases() {
               </>
             ) : (
               <>
-                <div className="pc-prize">{loot.reward ? rewardIcon(loot.reward.kind) : '🎁'}</div>
+                <div className="pc-prize"><Emo e={loot.reward ? rewardIcon(loot.reward.kind) : '🎁'} /></div>
                 <div className="pc-loot-sub">{uk ? 'Бабуся передала' : 'Бабушка передала'}</div>
                 <div className="pc-loot-title">{loot.reward ? `+${rewardLabel(t, loot.reward.kind, loot.reward.amount)}` : ''}</div>
                 <button className="pc-btn big" onClick={() => { haptic.tap(); setLoot(null); }}>{uk ? 'Чудово' : 'Отлично'}</button>

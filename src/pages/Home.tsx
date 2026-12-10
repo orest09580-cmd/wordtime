@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
 import { IconChevron } from '../components/Icons';
+import { Emo, Ico } from '../components/Ico';
 import { T, useI18n } from '../lib/i18n';
 import { supabase, rpc } from '../lib/supabase';
 import { usePlayer, wpClaimable, wpLevelInfo } from '../lib/game';
@@ -114,21 +115,21 @@ export default function Home() {
             <span className="flag">{target?.flag ?? '🌍'}</span>
           </button>
           <div className="wt-header-right">
-            <div className={`wt-pill${shielded ? ' shielded' : ''}`} title="streak" onClick={() => navigate('/shop')}><span className="ico">🔥</span>{streak}{shielded && <span className="ico">🛡️</span>}</div>
-            <div className="wt-pill" onClick={() => navigate('/topup')}><span className="ico">⏳</span>{fmt(me?.coins ?? 0)}</div>
+            <div className={`wt-pill${shielded ? ' shielded' : ''}`} title="streak" onClick={() => navigate('/shop')}><span className="ico"><Ico name="fire" /></span>{streak}{shielded && <span className="ico"><Ico name="shield" /></span>}</div>
+            <div className="wt-pill" onClick={() => navigate('/topup')}><span className="ico"><Ico name="time" /></span>{fmt(me?.coins ?? 0)}</div>
           </div>
         </div>
 
         <StoryCard />
 
         <div className="home-zina-links">
-          <button onClick={() => { haptic.tap(); navigate('/calendar'); }}><span>🥧</span>{t('home_gifts', 'Гостинцы')}</button>
-          <button onClick={() => { haptic.tap(); navigate('/quests'); }}><span>🎯</span>{t('home_quests', 'Задания')}</button>
-          <button onClick={() => { haptic.tap(); navigate('/cases'); }}><span>📦</span>{t('home_parcels', 'Посылки')}</button>
+          <button onClick={() => { haptic.tap(); navigate('/calendar'); }}><span><Ico name="pie" /></span>{t('home_gifts', 'Гостинцы')}</button>
+          <button onClick={() => { haptic.tap(); navigate('/quests'); }}><span><Ico name="quest" /></span>{t('home_quests', 'Задания')}</button>
+          <button onClick={() => { haptic.tap(); navigate('/cases'); }}><span><Ico name="parcel" /></span>{t('home_parcels', 'Посылки')}</button>
         </div>
 
         <div className="wt-card tap home-wp" onClick={() => navigate('/wordpass')}>
-          <div className="home-wp-ico">❄️</div>
+          <div className="home-wp-ico"><Ico name="snow" /></div>
           <div className="home-wp-text">
             <div className="home-wp-title">WordPass 2027 <span className="home-wp-lvl">· {wp.level}</span></div>
             <div className="home-wp-desc">{wpReady > 0 ? t('wp_ready', 'Награды ждут: {n}', { n: wpReady }) : t('wp_home_desc', 'Зимний сезон до 2 января')}</div>
@@ -163,7 +164,7 @@ export default function Home() {
             if (!def) return null;
             return (
               <div className="feed-row" key={ev.id}>
-                <div className="feed-ico" style={{ background: `var(--${def.c}-soft)` }}>{def.icon}</div>
+                <div className="feed-ico" style={{ background: `var(--${def.c}-soft)` }}><Emo e={def.icon} /></div>
                 <div className="feed-body">
                   {!def.inline && <div className="feed-user">{ev.username}</div>}
                   <T as="div" className="feed-text" k={def.key} fb={def.fb} vars={{ val: ev.event_val ?? '', lvl: ev.event_val ?? '', user: ev.username }} />

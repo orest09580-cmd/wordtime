@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Ico } from '../components/Ico';
 import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
 import { T, useI18n } from '../lib/i18n';
@@ -282,7 +283,7 @@ export default function Ninja() {
         <div className="hud-left">
           <BackLink to="/play" k="back_to_modes" />
           <div className="rewards-pnl">
-            <div className="rew-badge"><span>⭐</span> <b>{hud.exp}</b></div>
+            <div className="rew-badge"><span><Ico name="exp" /></span> <b>{hud.exp}</b></div>
           </div>
         </div>
         <div className="hud-right">
@@ -309,7 +310,7 @@ export default function Ninja() {
           <div className="rule-grid">
             <div className="rule-item"><div className="rule-icon">⚔️</div><T as="div" className="rule-text" k="ninja_rule1" fb="Разрежь фигуру с <span>ПРАВИЛЬНЫМ</span> переводом. Ошибка = минус жизнь." /></div>
             <div className="rule-item"><div className="rule-icon">⚠️</div><T as="div" className="rule-text" k="ninja_rule2" fb="Пропустил 3 правильных слова подряд — <span>КОНЕЦ ИГРЫ</span>." /></div>
-            <div className="rule-item"><div className="rule-icon">🏆</div><T as="div" className="rule-text" k="ninja_rule3_z" fb="За игру: <span>TIME</span> и <span>+15% силы</span> для истории." /></div>
+            <div className="rule-item"><div className="rule-icon"><Ico name="trophy" /></div><T as="div" className="rule-text" k="ninja_rule3_z" fb="За игру: <span>TIME</span> и <span>+15% силы</span> для истории." /></div>
           </div>
           {loading ? <div className="loader" style={{ display: 'block' }} /> : (
             <button className="mod-btn" disabled={!allowed || !enoughWords} onClick={() => { haptic.tap(); startRef.current(); }}>
@@ -325,8 +326,8 @@ export default function Ninja() {
           <div className="res-score-label" style={{ fontSize: 10, color: 'var(--muted)', fontWeight: 800, marginBottom: 5 }}>{t('ninja_your_score', 'ТВОЙ СЧЕТ')}</div>
           <div className="res-score-val">{hud.score}</div>
           <div className="res-farmed">
-            <div style={{ color: 'var(--blue)' }}>+<span>{Math.ceil((saved?.exp ?? hud.exp) * 0.4)}</span> ⏳</div>
-            <div style={{ color: 'var(--gold)' }}>+<span>{saved?.exp ?? hud.exp}</span> ⭐</div>
+            <div style={{ color: 'var(--blue)' }}>+<span>{Math.ceil((saved?.exp ?? hud.exp) * 0.4)}</span> <Ico name="time" /></div>
+            <div style={{ color: 'var(--gold)' }}>+<span>{saved?.exp ?? hud.exp}</span> <Ico name="exp" /></div>
           </div>
           <button className="mod-btn" disabled={!saved} onClick={() => { haptic.tap(); startRef.current(); }}>
             {saved ? t('ninja_again', 'ИГРАТЬ СНОВА') : t('ninja_save', 'СОХРАНЕНИЕ...')}

@@ -1,6 +1,7 @@
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Page } from '../components/Page';
 import { IconLock } from '../components/Icons';
+import { Ico } from '../components/Ico';
 import { useI18n } from '../lib/i18n';
 import { usePlayer, useProgress, type Mode as ProgressMode, type Player } from '../lib/game';
 import { haptic } from '../lib/telegram';
@@ -122,9 +123,9 @@ export default function Mode() {
             <span>{t('lsn_hero_desc', 'Каждый пройденный урок даёт награды для истории')}</span>
           </div>
           <div className="lsn-hero-rewards">
-            <span><i>🔑</i>+1</span>
-            <span><i>💪</i>+10%</span>
-            <span><i>⏳</i>TIME</span>
+            <span><i><Ico name="key" /></i>+1</span>
+            <span><i><Ico name="power" /></i>+10%</span>
+            <span><i><Ico name="time" /></i>TIME</span>
           </div>
           <div className="lsn-hero-count">{t('lsn_open_count', 'Открыто игр: {n} из {m}', { n: opened, m: MODES.length })}</div>
         </div>
