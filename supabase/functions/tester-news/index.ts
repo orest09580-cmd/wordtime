@@ -66,7 +66,9 @@ Deno.serve(async (req) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           chat_id: Number(chat.value),
-          text: `🚀 Обновление WordTime\n\n${n.text}\n\nЗаходите, проверяйте и пишите сюда, если что-то не так 👇`,
+          // The note is the whole message, written in Telegram HTML (<b>, <i>, <blockquote>), like a changelog (2026-12-10).
+          text: n.text,
+          parse_mode: "HTML",
           reply_markup: { inline_keyboard: [[{ text: "▶ Открыть игру", url: APP_URL }]] },
         }),
       });
