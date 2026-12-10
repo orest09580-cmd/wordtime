@@ -150,6 +150,12 @@
 .pg-story .st-msg.me { flex-direction: row-reverse; margin-left: auto; }
 .pg-story .st-face { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; overflow: hidden; line-height: 1; }
 .pg-story img.st-face { object-fit: cover; box-shadow: 0 2px 0 rgba(0,0,0,.1); }
+.pg-story .st-face-photo { border-radius: 50%; object-fit: cover; display: block; }
+/* Main characters stand next to their line, cut out like Zina on the chapter card. */
+.pg-story .st-figure-wrap { position: relative; flex-shrink: 0; display: block; line-height: 0; margin-bottom: -2px; }
+.pg-story .st-figure { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 4px 6px rgba(0,0,0,.18)); }
+.pg-story .st-figure-wrap.mood-angry .st-figure, .pg-story .st-figure-wrap.mood-shock .st-figure { animation: st-shake .4s ease-in-out 2; }
+.pg-story .st-figure-wrap .st-mood-badge { right: -2px; top: 2px; }
 .pg-story .st-face-wrap { position: relative; flex-shrink: 0; display: block; line-height: 0; }
 .pg-story .st-mood-badge { position: absolute; right: -4px; top: -4px; font-style: normal; font-size: 15px; line-height: 1; width: 22px; height: 22px; display: grid; place-items: center; background: var(--card); border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.18); animation: st-pop .3s ease-out both; }
 @keyframes st-pop { from { transform: scale(0); } }
