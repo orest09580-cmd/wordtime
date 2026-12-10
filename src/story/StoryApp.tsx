@@ -1,4 +1,5 @@
 import { toast } from '../lib/toast';
+import { rpc } from '../lib/supabase';
 import { voiceOf, voiceOfFace } from './voices';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -54,6 +55,7 @@ const UI = {
   bank: r('Копилка на билет в Лондорф', 'Скарбничка на квиток до Лондорфа'),
   toBank: r('Отложить 10 £', 'Відкласти 10 £'),
   sus: r('Подозрения бабушки', 'Підозри бабусі'),
+  susLabel: r('Бабушка подозревает', 'Бабуся підозрює'),
   money: r('Деньги', 'Гроші'),
   health: r('Здоровье', 'Здоров’я'),
   food: r('Сытость', 'Ситість'),
@@ -79,6 +81,9 @@ const UI = {
   lvl: r('ур. {n}', 'рів. {n}'),
   max: r('Максимум', 'Максимум'),
   next: r('Дальше', 'Далі'),
+  nextEp: r('В следующем эпизоде', 'У наступному епізоді'),
+  goNext: r('Смотреть дальше', 'Дивитися далі'),
+  needCash: r('Нужно {n} £', 'Потрібно {n} £'),
   check: r('Проверить', 'Перевірити'),
   wrong: r('Не совсем. Подсказка: {h}', 'Не зовсім. Підказка: {h}'),
   nameQ: r('Как тебя зовут?', 'Як тебе звати?'),
@@ -431,6 +436,7 @@ function Hub() {
 
         <div className="wt-card st-chapter-meta">
           <PowerBar s={s} now={now} />
+          <SusMeter sus={s.sus} />
           {tg?.initDataUnsafe.user?.id === OWNER_TG && (
             <button className="st-dev" onClick={() => { haptic.success(); void story.devRefill().catch(() => toast(tx(UI.netErr), 'error')); }}>🛠 Тест: +50 🔑 и сила 100%</button>
           )}
@@ -565,13 +571,23 @@ function pump(queue: Step[], feed: Item[], flags: string[]): { queue: Step[]; fe
   return { queue: q, feed: f };
 }
 
+/**
+ * The author's text (Orest, 2026-12-10: long grey italic paragraphs were heavy to read): a light card,
+ * one sentence per line, «quoted words» in bold.
+ */
+function Narration({ text }: { text: string }) {
+  const lines = text.split(/(?<=[.!?…])\s+(?=[А-ЯЁІЇЄҐA-Z«"(0-9])/u).filter(Boolean);
+  const bold = (line: string) => line.split(/(«[^»]+»)/).map((part, i) => (part.startsWith('«') ? <b key={i}>{part}</b> : part));
+  return <div className="st-narr">{lines.map((l, i) => <p key={i}>{bold(l)}</p>)}</div>;
+}
+
 function FeedItem({ it }: { it: Item }) {
   const tx = useTx();
   switch (it.t) {
     case 'scene':
       return <div className={`st-scene bg-${it.bg}`}><span>📍 {tx(it.place)}</span></div>;
     case 'say':
-      if (it.who === 'narrator') return <div className="st-narr">{tx(it.text)}</div>;
+      if (it.who === 'narrator') return <Narration text={tx(it.text)} />;
       return (
         <div className={`st-msg${it.who === 'me' ? ' me' : ''}${it.who === 'zina' ? ' zina' : ''}`}>
           <Face who={it.who} mood={it.mood} />
@@ -631,6 +647,33 @@ function FeedItem({ it }: { it: Item }) {
   }
 }
 
+/**
+ * «Бабушка подозревает» (Orest, 2026-12-10): always in sight so every lie feels risky. Grows with lies in the episodes,
+ * Zina gets sly from 60%. Pulses when it changes.
+ */
+function SusMeter({ sus, compact }: { sus: number; compact?: boolean }) {
+  const tx = useTx();
+  const prev = useRef(sus);
+  const [pulse, setPulse] = useState(0);
+  useEffect(() => { if (sus !== prev.current) { prev.current = sus; setPulse((p) => p + 1); } }, [sus]);
+  const level = sus >= 60 ? 'hot' : sus >= 30 ? 'warm' : 'calm';
+  return (
+    <div className={`st-sus ${level}${compact ? ' compact' : ''}`} key={pulse} data-pulse={pulse > 0 || undefined}>
+      <img src={`${IMG}${sus >= 60 ? 'zina-sly-face' : 'zina-face'}.webp`} alt="" />
+      <div className="st-sus-body">
+        <div className="st-sus-top"><span>{tx(UI.susLabel)}</span><b>{sus}%</b></div>
+        <div className="st-sus-bar"><i style={{ width: `${Math.max(3, sus)}%` }} /></div>
+      </div>
+    </div>
+  );
+}
+
+/** A new episode (straight from the previous one's «Смотреть дальше») starts with a fresh player. */
+function PlayerRoute() {
+  const { id } = useParams();
+  return <Player key={id} />;
+}
+
 function Player() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -643,6 +686,9 @@ function Player() {
   const [built, setBuilt] = useState<number[]>([]);
   const [name, setName] = useState('');
   const [done, setDone] = useState(false);
+  const finishing = useRef<Promise<void> | null>(null);
+  const [opening, setOpening] = useState(false);
+  const startGame = useStartMode();
   const endRef = useRef<HTMLDivElement>(null);
   const [start] = useState(() => ({ money: s.money, health: s.health, food: s.food, sus: s.sus, bank: s.bank }));
   // From chapter 2 on an episode has three lives: three wrong answers and it is lost (and paid for again).
@@ -650,6 +696,23 @@ function Player() {
   const [lives, setLives] = useState(LIVES);
   const [lost, setLost] = useState(false);
   const [typed, setTyped] = useState('');
+
+  // Where players drop the story (Orest, 2026-12-10): opened, left half-way (closing the app counts), lost, finished.
+  const track = useRef({ step: 0, total: ep?.steps.length ?? 0, ended: false, left: false });
+  track.current.step = Math.max(0, (ep?.steps.length ?? 0) - queue.length);
+  useEffect(() => {
+    if (!ep) return;
+    const send = (kind: string) => void rpc('story_track', { p_ep: ep.id, p_kind: kind, p_step: track.current.step, p_total: track.current.total }).catch(() => undefined);
+    send('open');
+    const leave = () => { if (!track.current.ended && !track.current.left) { track.current.left = true; send('leave'); } };
+    window.addEventListener('pagehide', leave);
+    return () => { window.removeEventListener('pagehide', leave); leave(); };
+  }, [ep]);
+  const ended = (kind: 'finish' | 'lost') => {
+    if (!ep || track.current.ended) return;
+    track.current.ended = true;
+    void rpc('story_track', { p_ep: ep.id, p_kind: kind, p_step: track.current.step, p_total: track.current.total }).catch(() => undefined);
+  };
 
   const head = queue[0];
   const tiles = useMemo(() => (head?.k === 'build' ? shuffle([...head.answer, ...head.extra]) : []), [head]);
@@ -673,7 +736,8 @@ function Player() {
 
   const next = () => {
     if (!queue.length) {
-      void story.finish(ep.id);
+      finishing.current = story.finish(ep.id);
+      ended('finish');
       haptic.win();
       setDone(true);
       return;
@@ -689,6 +753,7 @@ function Player() {
     setLives(left);
     if (left > 0) return false;
     void story.fail();
+    ended('lost');
     haptic.error();
     setLost(true);
     return true;
@@ -699,7 +764,7 @@ function Player() {
   if (lost) {
     panel = (
       <div className="st-done st-lost">
-        <div className="st-lost-hearts">{'🖤'.repeat(LIVES)}</div>
+        <div className="st-lost-hearts">{Array.from({ length: LIVES }, (_, i) => <Ico key={i} name="heartbroken" />)}</div>
         <div className="st-done-title">{tx(UI.lostTitle)}</div>
         <div className="st-lost-text">{tx(UI.lostText)}</div>
         <button className="wt-btn green big block" onClick={() => navigate('/story')}>{tx(UI.lostAgain)}</button>
@@ -709,6 +774,21 @@ function Player() {
     const e = story.get();
     const total: Effects = { money: e.money - start.money, health: e.health - start.health, food: e.food - start.food, sus: e.sus - start.sus, bank: e.bank - start.bank };
     const last = !!epCh && ep === epCh.episodes[epCh.episodes.length - 1];
+    const nextEp = !last && epCh ? epCh.episodes[epCh.episodes.indexOf(ep) + 1] : undefined;
+    const block = !nextEp ? null : nextEp.needMoney && e.money < nextEp.needMoney ? 'money' : (nextEp.needKeys ?? 0) > e.keys ? 'keys' : e.power < nextEp.cost ? 'power' : null;
+    const goNext = async (n: Episode) => {
+      if (block === 'keys') { startGame(chapterGame(epCh!.n)); return; }
+      if (block) { navigate('/story', { state: { justDone: ep.id } }); return; }
+      setOpening(true);
+      try {
+        await finishing.current;
+        await story.start(n.id);
+        haptic.tap();
+        navigate(`/story/ep/${n.id}`, { replace: true });
+      } catch {
+        navigate('/story', { state: { justDone: ep.id } });
+      } finally { setOpening(false); }
+    };
     panel = (
       <div className="st-done">
         <div className="st-done-title">{last ? '🎉 ' : ''}{tx(UI.epDone)}</div>
@@ -717,7 +797,23 @@ function Player() {
           <img src={`${IMG}zina-face.webp`} alt="" />
           <div><div className="st-who">{tx(UI.zinaWrites)}</div>{tx(ep.zinaAfter)}</div>
         </div>
-        <button className="wt-btn green big block" onClick={() => navigate(last ? '/story/complete' : '/story', { state: { justDone: ep.id } })}>{tx(UI.next)}</button>
+        {nextEp ? (
+          // The hook (Orest, 2026-12-10): what the next episode is about and a button that goes straight on, no menu in between.
+          <>
+            <div className="st-hook">
+              <small>{tx(UI.nextEp)}</small>
+              <b>{tx(nextEp.title)}</b>
+              <p>{tx(nextEp.teaser)}</p>
+              {(nextEp.needKeys ?? 0) > 0 && <span className="st-hook-cost"><Ico name="key" /> {nextEp.needKeys}</span>}
+            </div>
+            <button className="wt-btn green big block st-hook-go" disabled={opening} onClick={() => void goNext(nextEp)}>
+              {block === 'keys' ? <><GameIcon id={chapterGame(epCh!.n).id} size={26} /> {tx(UI.getKeys)}</> : block === 'power' ? tx(UI.needPower, { n: nextEp.cost }) : block === 'money' ? tx(UI.needCash, { n: nextEp.needMoney ?? 0 }) : <>{tx(UI.goNext)} ›</>}
+            </button>
+            <button className="wt-btn ghost block" onClick={() => navigate('/story', { state: { justDone: ep.id } })}>{tx(UI.toHub)}</button>
+          </>
+        ) : (
+          <button className="wt-btn green big block" onClick={() => navigate(last ? '/story/complete' : '/story', { state: { justDone: ep.id } })}>{tx(UI.next)}</button>
+        )}
       </div>
     );
   } else if (!head) {
@@ -821,12 +917,13 @@ function Player() {
           <div className="st-top-title">{tx(ep.title)}</div>
           <div className="st-top-stats">
             {hasLives
-              ? <span className={`st-lives${lives < LIVES ? ' hit' : ''}`} key={lives}>{'❤️'.repeat(lives)}{'🖤'.repeat(LIVES - lives)}</span>
+              ? <span className={`st-lives${lives < LIVES ? ' hit' : ''}`} key={lives}>{Array.from({ length: LIVES }, (_, i) => <Ico key={i} name={i < lives ? 'heart' : 'heartbroken'} />)}</span>
               : <span>❤{s.health}</span>}
             <span>£{s.money}</span>
           </div>
         </div>
         <div className="st-top-bar"><i style={{ width: `${done ? 100 : Math.max(4, 100 - (left / Math.max(total, left)) * 100)}%` }} /></div>
+        <SusMeter sus={s.sus} compact />
         <div className="st-feed" onClick={() => { if (!done && !lost && head && !isInteractive(head)) next(); }}>
           {feed.map((it, i) => <div key={i} className="st-in"><FeedItem it={it} /></div>)}
           <div ref={endRef} />
@@ -1141,7 +1238,7 @@ export default function StoryApp() {
   return (
     <Routes>
       <Route index element={<Hub />} />
-      <Route path="ep/:id" element={<Player />} />
+      <Route path="ep/:id" element={<PlayerRoute />} />
       <Route path="job" element={<Job />} />
       <Route path="me" element={<Me />} />
       <Route path="complete" element={<Complete />} />

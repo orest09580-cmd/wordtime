@@ -14,7 +14,7 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
   auth: { persistSession: false },
 });
 
-type Kind = "streak" | "gift" | "story" | "comeback";
+type Kind = "streak" | "gift" | "story" | "midstory" | "comeback";
 interface Candidate { player_id: string; tg_id: number; lang: "ru" | "uk"; kind: Kind; streak: number; name: string }
 // Every reminder is a message from Baba Zina to her grandson (or granddaughter) abroad.
 const TEXTS: Record<"ru" | "uk", Record<Kind, string[]> & { button: string }> = {
@@ -30,6 +30,12 @@ const TEXTS: Record<"ru" | "uk", Record<Kind, string[]> & { button: string }> = 
     story: [
       "👵 {name}, ну что там, в Лондорфе? Рассказывай, что дальше было!",
       "📞 Баба Зина звонит: «Ты где пропал? Новый эпизод ждёт!»",
+    ],
+    // Dropped the story half-way (2026-12-10).
+    midstory: [
+      "👵 {name}, ты куда пропал посреди всего?! Я же волнуюсь. Галя уже спрашивает, как там у тебя дела…",
+      "📞 Баба Зина: «Внучек, ты трубку бросил на самом интересном! Ну и что там дальше было?»",
+      "👵 {name}, я пирожки напекла, а ты молчишь. Расскажи бабушке, чем всё закончилось!",
     ],
     comeback: [
       "👵 {name}, ты чего не пишешь? Баба Зина переживает. Хоть пару слов выучи!",
@@ -49,6 +55,11 @@ const TEXTS: Record<"ru" | "uk", Record<Kind, string[]> & { button: string }> = 
     story: [
       "👵 {name}, ну що там, у Лондорфі? Розповідай, що було далі!",
       "📞 Баба Зіна дзвонить: «Ти де пропав? Новий епізод чекає!»",
+    ],
+    midstory: [
+      "👵 {name}, ти куди зник посеред усього?! Я ж хвилююся. Галя вже питає, як там у тебе справи…",
+      "📞 Баба Зіна: «Онучку, ти кинув слухавку на найцікавішому! Ну і що там далі було?»",
+      "👵 {name}, я пиріжків напекла, а ти мовчиш. Розкажи бабусі, чим усе закінчилося!",
     ],
     comeback: [
       "👵 {name}, ти чого не пишеш? Баба Зіна переживає. Хоч пару слів вивчи!",
