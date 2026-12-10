@@ -458,7 +458,15 @@ export const CHAPTER_1: Chapter = {
 };
 
 /** Every released chapter, in order. Add a chapter here (and raise wt_private.story_released()) to ship it. */
-export const CHAPTERS: Chapter[] = [CHAPTER_1, CHAPTER_2, CHAPTER_3, CHAPTER_4, CHAPTER_5, CHAPTER_6];
+/**
+ * Keys per episode, by chapter (Orest, 2026-12-10): chapter 1 is free so a newcomer gets hooked before any price;
+ * then 2 keys an episode in chapters 2–3, 3 in chapter 4, 4 in chapter 5, 5 in chapter 6. Overrides the numbers written in the chapter files.
+ * The server has the same prices in wt_private.story_episodes (node tools/story-episodes-sql.mjs → migration).
+ */
+const KEYS_BY_CHAPTER: Record<number, number> = { 1: 0, 2: 2, 3: 2, 4: 3, 5: 4, 6: 5 };
+const priced = (c: Chapter): Chapter => ({ ...c, episodes: c.episodes.map((e) => ({ ...e, needKeys: KEYS_BY_CHAPTER[c.n] ?? 5 })) });
+
+export const CHAPTERS: Chapter[] = [CHAPTER_1, CHAPTER_2, CHAPTER_3, CHAPTER_4, CHAPTER_5, CHAPTER_6].map(priced);
 
 /** The next chapter, announced as «скоро» once every released one is done. */
 export const NEXT_TEASER: Teaser = CHAPTER_7_TEASER;

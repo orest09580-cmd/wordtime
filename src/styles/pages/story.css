@@ -144,7 +144,12 @@
 .pg-story .st-scene.bg-office { background: linear-gradient(165deg, #5D6B7E, #39465A 60%, #1F2836); }
 .pg-story .st-scene::after { content: ''; position: absolute; right: -20px; top: -30px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.18); }
 
-.pg-story .st-narr { text-align: center; font-size: 14px; font-weight: 700; color: var(--muted); font-style: italic; padding: 4px 14px; line-height: 1.45; }
+.pg-story .st-narr { margin: 2px 6px; padding: 10px 14px; border-radius: 16px; text-align: left; font-size: 15px; font-weight: 600; line-height: 1.45;
+  color: color-mix(in srgb, var(--text) 82%, transparent); background: color-mix(in srgb, var(--primary) 7%, var(--card));
+  border-left: 4px solid color-mix(in srgb, var(--primary) 55%, transparent); }
+.pg-story .st-narr p { margin: 0; }
+.pg-story .st-narr p + p { margin-top: 5px; }
+.pg-story .st-narr b { font-weight: 900; color: var(--text); }
 
 .pg-story .st-msg { display: flex; align-items: flex-end; gap: 8px; max-width: 92%; }
 .pg-story .st-msg.me { flex-direction: row-reverse; margin-left: auto; }
@@ -407,3 +412,34 @@
 .pg-story .st-top-right { display: flex; align-items: center; gap: 8px; }
 .pg-story .st-keys-btn { padding: 0 12px 0 10px; }
 .pg-story .st-keys-btn .wt-ico { font-size: 22px; }
+
+/* «В следующем эпизоде…»: the hook at the end of an episode (2026-12-10). */
+.pg-story .st-hook { position: relative; margin: 4px 0 2px; padding: 14px 16px; border-radius: 20px; text-align: left; overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 16%, var(--card)), var(--card)); border: 2px solid color-mix(in srgb, var(--primary) 35%, var(--line));
+  animation: st-hook-in .5s .25s cubic-bezier(.2, 1.2, .4, 1) both; }
+.pg-story .st-hook small { display: block; font-size: 11px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: var(--primary); }
+.pg-story .st-hook b { display: block; font-size: 20px; font-weight: 900; margin-top: 2px; }
+.pg-story .st-hook p { margin: 4px 0 0; font-size: 14.5px; font-weight: 700; color: var(--muted); line-height: 1.35; }
+.pg-story .st-hook-cost { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 4px; font-weight: 900; font-size: 14px; padding: 3px 9px; border-radius: 99px; background: var(--card); border: 2px solid var(--line); }
+.pg-story .st-hook-go { animation: st-hook-in .5s .4s cubic-bezier(.2, 1.2, .4, 1) both; }
+@keyframes st-hook-in { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+
+/* «Бабушка подозревает» */
+.pg-story .st-sus { display: flex; align-items: center; gap: 10px; padding: 10px 0 2px; }
+.pg-story .st-sus img { width: 40px; height: 40px; border-radius: 50%; flex: none; transition: transform .3s; }
+.pg-story .st-sus-body { flex: 1; min-width: 0; }
+.pg-story .st-sus-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 900; margin-bottom: 5px; }
+.pg-story .st-sus-top b { font-variant-numeric: tabular-nums; }
+.pg-story .st-sus-bar { height: 8px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+.pg-story .st-sus-bar i { display: block; height: 100%; border-radius: inherit; transition: width .6s cubic-bezier(.3, 1.3, .5, 1), background .4s; background: linear-gradient(90deg, #7fd28b, #f2c94c); }
+.pg-story .st-sus.warm .st-sus-bar i { background: linear-gradient(90deg, #f2c94c, #f2994a); }
+.pg-story .st-sus.hot .st-sus-bar i { background: linear-gradient(90deg, #f2994a, #eb5757); }
+.pg-story .st-sus.hot .st-sus-top b { color: var(--red); }
+.pg-story .st-sus[data-pulse] img { animation: st-sus-pulse .6s ease; }
+@keyframes st-sus-pulse { 30% { transform: scale(1.25) rotate(-8deg); } 60% { transform: scale(.95) rotate(5deg); } }
+.pg-story .st-sus.compact { padding: 6px 16px 4px; gap: 8px; }
+.pg-story .st-sus.compact img { width: 26px; height: 26px; }
+.pg-story .st-sus.compact .st-sus-top { font-size: 11.5px; margin-bottom: 3px; }
+.pg-story .st-sus.compact .st-sus-bar { height: 6px; }
+.pg-story .st-lives .wt-ico, .pg-story .st-lost-hearts .wt-ico { font-size: 1.1em; }
+.pg-story .st-lost-hearts { font-size: 34px; display: flex; gap: 4px; justify-content: center; }
