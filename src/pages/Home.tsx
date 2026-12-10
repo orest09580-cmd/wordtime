@@ -11,7 +11,6 @@ import { fmt } from '../lib/format';
 import { askWriteAccess } from '../lib/notify';
 import { haptic, tg } from '../lib/telegram';
 import { StoryCard } from '../story/StoryCard';
-import { useStory } from '../story/state';
 import { useAction } from '../lib/game';
 
 interface Leader { username: string; display_name: string | null; title: string | null; role: string; level: number; story_eps?: number; photo_url: string | null; created_at: string }
@@ -105,18 +104,13 @@ export default function Home() {
 
   const streak = me ? liveStreak(me.streak, me.last_played_date, me.streak_shield_until) : 0;
   const shielded = shieldLeft(me?.streak_shield_until) >= 0;
-  const story = useStory();
 
 
   return (
     <Page name="main" tab="home">
       <main>
         <div className="wt-header">
-          {/* Story resources on the left (the language flag is gone while English is the only language, Orest 2026-12-10). */}
-          <div className="wt-header-right home-res">
-            <div className="wt-pill" onClick={() => navigate('/story')}><span className="ico"><Ico name="power" /></span>{story.power}%</div>
-            <div className="wt-pill" onClick={() => navigate('/play')}><span className="ico"><Ico name="key" /></span>{story.keys}</div>
-          </div>
+          <span />
           <div className="wt-header-right">
             <div className={`wt-pill${shielded ? ' shielded' : ''}`} title="streak" onClick={() => navigate('/shop')}><span className="ico"><Ico name="fire" /></span>{streak}{shielded && <span className="ico"><Ico name="shield" /></span>}</div>
             <div className="wt-pill" onClick={() => navigate('/topup')}><span className="ico"><Ico name="time" /></span>{fmt(me?.coins ?? 0)}</div>

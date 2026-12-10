@@ -5,6 +5,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 're
 import { useAction } from '../lib/game';
 import { Page } from '../components/Page';
 import { IconBack, IconLock } from '../components/Icons';
+import { Ico } from '../components/Ico';
 import { useI18n } from '../lib/i18n';
 import { haptic, tg } from '../lib/telegram';
 import { feedback, relayClick } from '../lib/sfx';
@@ -282,7 +283,7 @@ export function PowerBar({ s, now, compact }: { s: StoryState; now: number; comp
   return (
     <div className={`st-power${over ? ' over' : ''}${compact ? ' compact' : ''}`}>
       <div className="st-power-top">
-        <span className="st-power-lbl">💪 {tx(UI.power)}</span>
+        <span className="st-power-lbl"><Ico name="power" /> {tx(UI.power)}</span>
         {fast && <span className="st-boost">x2 · {fmtTime(s.boostUntil - now)}</span>}<b>{p.value}%{p.cap > POWER_CAP ? <small> / {p.cap}</small> : null}</b>
       </div>
       <div className="st-power-bar"><i style={{ width: `${Math.min(100, (p.value / p.cap) * 100)}%` }} />{over && <em style={{ width: `${Math.min(100, ((p.value - p.cap) / p.cap) * 100)}%` }} />}</div>
@@ -407,9 +408,15 @@ function Hub() {
       <main className="st-hub">
         <div className="wt-header">
           <div className="wt-back" role="button" onClick={() => navigate('/')}><IconBack /> <span>{tx(UI.home)}</span></div>
-          <button className="st-me-btn" onClick={() => { haptic.tap(); navigate('/story/me'); }}>
-            <Grandson size={30} /><span>£ {s.money}</span>
-          </button>
+          {/* Keys sit next to the grandson and his pounds (Orest, 2026-12-10); tapping them opens the chapter's game. */}
+          <div className="st-top-right">
+            <button className="st-me-btn st-keys-btn" onClick={() => { haptic.tap(); startGame(game); }} aria-label={tx(UI.keys)}>
+              <Ico name="key" /><span>{s.keys}</span>
+            </button>
+            <button className="st-me-btn" onClick={() => { haptic.tap(); navigate('/story/me'); }}>
+              <Grandson size={30} /><span>£ {s.money}</span>
+            </button>
+          </div>
         </div>
 
         <section className="st-hero">
@@ -424,9 +431,6 @@ function Hub() {
 
         <div className="wt-card st-chapter-meta">
           <PowerBar s={s} now={now} />
-          <div className="st-keys" role="button" onClick={() => startGame(game)}>
-            <span>🔑 {tx(UI.keys)}</span><b>{s.keys}</b>
-          </div>
           {tg?.initDataUnsafe.user?.id === OWNER_TG && (
             <button className="st-dev" onClick={() => { haptic.success(); void story.devRefill().catch(() => toast(tx(UI.netErr), 'error')); }}>🛠 Тест: +50 🔑 и сила 100%</button>
           )}
