@@ -237,6 +237,14 @@
 .pg-story .st-job-head h1 { font-size: 24px; font-weight: 900; }
 .pg-story .st-job-intro { display: flex; flex-direction: column; gap: 12px; }
 .pg-story .st-job-intro .st-msg { max-width: 100%; }
+.pg-story .st-job-level { text-align: center; font-size: 12px; font-weight: 900; color: var(--primary); margin: -6px 0 10px; letter-spacing: .3px; }
+.pg-story .st-job-bar.hurry i { background: var(--red); animation: st-hurry .5s steps(2) infinite; }
+@keyframes st-hurry { 50% { opacity: .55; } }
+.pg-story .st-job-secs { font-variant-numeric: tabular-nums; }
+.pg-story .st-job-secs.hurry { color: var(--red); }
+.pg-story .st-cust-bubble.long { font-size: 17px; line-height: 1.3; }
+.pg-story .st-customer.gone { opacity: .35; transform: translateX(30px); transition: opacity .6s, transform .6s; }
+.pg-story .st-tip.bad { color: var(--red); }
 .pg-story .st-job-pay { font-size: 13px; font-weight: 800; color: var(--muted); text-align: center; }
 .pg-story .st-job-bar { height: 10px; border-radius: 99px; background: var(--fill); overflow: hidden; }
 .pg-story .st-job-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--red), var(--orange), var(--green)); border-radius: inherit; transition: width .2s linear; }

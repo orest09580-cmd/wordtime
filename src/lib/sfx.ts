@@ -16,9 +16,9 @@ export const feedbackPrefs = {
   setVibro(on: boolean) { vibroOn = on; try { localStorage.setItem(VIBRO_KEY, on ? '1' : '0'); } catch { /* ignore */ } if (on) buzz('press'); },
 };
 
-type Kind = 'tap' | 'press' | 'success' | 'error' | 'fire' | 'gift' | 'right' | 'wrong' | 'win';
+type Kind = 'tap' | 'press' | 'success' | 'error' | 'fire' | 'gift' | 'right' | 'wrong' | 'win' | 'tick' | 'tock';
 /** Kinds that make a sound; everything else only vibrates. */
-const LOUD: Kind[] = ['fire', 'gift', 'right', 'wrong', 'win'];
+const LOUD: Kind[] = ['fire', 'gift', 'right', 'wrong', 'win', 'tick', 'tock'];
 
 let ctx: AudioContext | null = null;
 /** The shared Web Audio context (resumed on taps); also used by recorded voice-over in tts.ts. */
@@ -102,6 +102,9 @@ export function play(kind: Kind) {
     // Right answer in an episode: two bright clicks going up. Wrong: one dull low knock.
     case 'right': click(a, t, 2600, 0.9); click(a, t + 0.06, 3600, 0.7); break;
     case 'wrong': click(a, t, 380, 1.4, 2); tone(a, t, 140, 90, 0.09, 0.05, 'triangle'); break;
+    // Customer timer at Ash's: a car turn-signal relay, «тик… так…».
+    case 'tick': click(a, t, 1900, 0.55, 6); click(a, t + 0.012, 900, 0.35, 3); break;
+    case 'tock': click(a, t, 1300, 0.5, 6); click(a, t + 0.012, 650, 0.35, 3); break;
     case 'win': [659, 784, 1047].forEach((f, i) => tone(a, t + i * 0.08, f, f, 0.22, 0.05)); break;
     case 'gift': [784, 988, 1175, 1568].forEach((f, i) => tone(a, t + i * 0.07, f, f, 0.25, 0.055)); break;
   }
@@ -154,3 +157,6 @@ export function initTapFeedback() {
     if (el && !(el as HTMLButtonElement).disabled) feedback('press');
   }, { capture: true, passive: true });
 }
+
+/** The customer timer at Ash's stall: one relay click, high or low. Sound only, no vibration. */
+export function relayClick(high: boolean) { play(high ? 'tick' : 'tock'); }

@@ -260,7 +260,7 @@ export const story = {
   },
 
   shiftDone(earned: number, correct: number) {
-    changeMeters({ ...state, money: state.money + earned, jobBest: Math.max(state.jobBest, correct) });
+    changeMeters({ ...state, money: Math.max(0, state.money + earned), jobBest: Math.max(state.jobBest, correct) });
   },
 
   /** A lost episode (no lives left): the server puts the meters back as they were when it opened. Power and keys stay spent. */

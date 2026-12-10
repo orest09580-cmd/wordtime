@@ -7,7 +7,8 @@ import { Page } from '../components/Page';
 import { IconBack, IconLock } from '../components/Icons';
 import { useI18n } from '../lib/i18n';
 import { haptic, tg } from '../lib/telegram';
-import { feedback } from '../lib/sfx';
+import { feedback, relayClick } from '../lib/sfx';
+import { CLIENT_MS, levelOf, makeOrder, payBonus, type Order } from './rush';
 
 /** Orest's Telegram ID: only he sees the developer test button. */
 const OWNER_TG = 603628462;
@@ -98,6 +99,12 @@ const UI = {
   earned: r('Заработано', 'Зароблено'),
   again: r('Ещё смену', 'Ще зміну'),
   please: r('{w}, please!', '{w}, please!'),
+  shiftIntroHard: r('Час пик! Клиенты заказывают сразу по несколько штук и с пожеланиями. Слушай внимательно: сколько, что и без чего.', 'Година пік! Клієнти замовляють одразу по кілька штук і з побажаннями. Слухай уважно: скільки, що і без чого.'),
+  jobLevel: r('Сложность: глава {n}', 'Складність: розділ {n}'),
+  sec: r('сек на клиента', 'сек на клієнта'),
+  tooSlow: r('не успел = −1 £', 'не встиг = −1 £'),
+  leftAngry: r('Клиент ушёл! −1 £', 'Клієнт пішов! −1 £'),
+  missed: r('ушли: {n}', 'пішли: {n}'),
   tip: r('Комбо! +1 £ чаевых', 'Комбо! +1 £ чайових'),
   intro: r('Внучек, ты же в Лондорфе? Позвони бабушке!', 'Онучку, ти ж у Лондорфі? Подзвони бабусі!'),
   other: r('Другие игры', 'Інші ігри'),
@@ -827,10 +834,11 @@ function Player() {
 }
 
 /* ── job: rush hour at Ash's ──────────────────────────────── */
+// Harder every chapter (orders in rush.ts). Each customer waits 10 s with a turn-signal «тик-так»;
+// not served in time = −1 £ (money never drops below 0).
 
 const CUSTOMERS = ['👩🏻', '🧔🏻', '👵🏼', '👨🏾', '👧🏼', '👮🏻‍♂️', '🧑🏽‍🎤', '👷🏻'];
 const ROUNDS = 8;
-const SHIFT_MS = 45_000;
 
 function Job() {
   const s = useStory();
@@ -838,45 +846,69 @@ function Job() {
   const { lang } = useI18n();
   const l: keyof L = lang === 'uk' ? 'uk' : 'ru';
   const navigate = useNavigate();
-  const now = useNow(200);
+  const now = useNow(100);
+  // dev server only: /?rush=4#/story/job shows the chapter-4 difficulty
+  const devCh = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('rush')) || 0 : 0;
+  const chapter = devCh || currentChapter(s.done).n;
+  const level = levelOf(chapter);
   const [phase, setPhase] = useState<'intro' | 'play' | 'end'>('intro');
   const [round, setRound] = useState(0);
-  const [startAt, setStartAt] = useState(0);
-  const [score, setScore] = useState({ c: 0, combo: 0, earned: 0 });
+  const [roundAt, setRoundAt] = useState(0);
+  const [score, setScore] = useState({ c: 0, missed: 0, combo: 0, earned: 0 });
   const [flash, setFlash] = useState<{ i: number; ok: boolean } | null>(null);
-  const [orders, setOrders] = useState<{ word: (typeof JOB_WORDS)[number]; opts: string[]; who: string }[]>([]);
+  const [orders, setOrders] = useState<(Order & { who: string })[]>([]);
 
   const begin = () => {
-    const picks = shuffle(JOB_WORDS).slice(0, ROUNDS);
-    setOrders(picks.map((w) => ({
-      word: w,
-      who: CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)],
-      opts: shuffle([w.tr[l], ...shuffle(JOB_WORDS.filter((x) => x !== w)).slice(0, 3).map((x) => x.tr[l])]),
-    })));
-    setRound(0); setScore({ c: 0, combo: 0, earned: 0 }); setStartAt(Date.now()); setPhase('play');
+    const pay = clientPay(s);
+    const list: Order[] = level === 1
+      ? shuffle(JOB_WORDS).slice(0, ROUNDS).map((w) => ({
+          en: tx(UI.please, { w: w.en[0].toUpperCase() + w.en.slice(1) }),
+          answer: w.tr[l],
+          opts: shuffle([w.tr[l], ...shuffle(JOB_WORDS.filter((x) => x !== w)).slice(0, 3).map((x) => x.tr[l])]),
+          pay,
+        }))
+      : Array.from({ length: ROUNDS }, () => makeOrder(chapter, l, pay));
+    setOrders(list.map((o) => ({ ...o, who: CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)] })));
+    setRound(0); setScore({ c: 0, missed: 0, combo: 0, earned: 0 }); setRoundAt(Date.now()); setPhase('play');
   };
 
   const order = orders[round];
-  useEffect(() => { if (phase === 'play' && order) void speak(`${order.word.en}, please!`, 'en-GB', 0.85, voiceOfFace(order.who)); }, [phase, round]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (phase === 'play' && order) void speak(order.en, 'en-GB', 0.85, voiceOfFace(order.who)); }, [phase, round]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const timeLeft = phase === 'play' ? Math.max(0, SHIFT_MS - (now - startAt)) : SHIFT_MS;
-  const end = (sc = score) => { story.shiftDone(sc.earned, sc.c); setScore(sc); setPhase('end'); haptic.right(); };
-  useEffect(() => { if (phase === 'play' && timeLeft <= 0) end(); }, [timeLeft, phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  const left = phase === 'play' && !flash ? Math.max(0, CLIENT_MS - (now - roundAt)) : CLIENT_MS;
+  const end = (sc = score) => { story.shiftDone(sc.earned, sc.c); setScore(sc); setPhase('end'); haptic.win(); };
 
-  const answer = (i: number) => {
-    if (flash || !order) return;
-    const ok = order.opts[i] === order.word.tr[l];
-    const combo = ok ? score.combo + 1 : 0;
-    const pay = ok ? clientPay(s) + (combo > 0 && combo % 3 === 0 ? 1 : 0) : 0;
-    const sc = { c: score.c + (ok ? 1 : 0), combo, earned: score.earned + pay };
-    if (ok) haptic.right(); else haptic.wrong();
-    setFlash({ i, ok });
+  const next = (sc: typeof score, wait: number, pick: { i: number; ok: boolean }) => {
+    setFlash(pick);
     setScore(sc);
     window.setTimeout(() => {
       setFlash(null);
-      if (round + 1 >= ROUNDS) end(sc); else setRound(round + 1);
-    }, ok ? 450 : 900);
+      if (round + 1 >= ROUNDS) end(sc); else { setRound(round + 1); setRoundAt(Date.now()); }
+    }, wait);
   };
+
+  // the turn-signal: a click every half second, high and low by turns
+  const half = Math.ceil(left / 500);
+  useEffect(() => { if (phase === 'play' && !flash && left > 0) relayClick(half % 2 === 0); }, [half]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // time is up: the customer leaves, −1 £
+  useEffect(() => {
+    if (phase !== 'play' || flash || !order || left > 0) return;
+    haptic.wrong();
+    next({ c: score.c, missed: score.missed + 1, combo: 0, earned: score.earned - 1 }, 1100, { i: -1, ok: false });
+  }, [left, phase, flash]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const answer = (i: number) => {
+    if (flash || !order) return;
+    const ok = order.opts[i] === order.answer;
+    const combo = ok ? score.combo + 1 : 0;
+    const pay = ok ? order.pay + (combo > 0 && combo % 3 === 0 ? 1 : 0) : 0;
+    if (ok) haptic.right(); else haptic.wrong();
+    next({ c: score.c + (ok ? 1 : 0), missed: score.missed, combo, earned: score.earned + pay }, ok ? 450 : 1100, { i, ok });
+  };
+
+  const secs = Math.ceil(left / 1000);
+  const timedOut = flash?.i === -1;
 
   return (
     <Page name="story" exactBack back="/story">
@@ -886,27 +918,36 @@ function Job() {
           <div className="wt-pill st-money">£ {s.money}</div>
         </div>
         <div className="st-job-head"><span className="st-ico-big">🥙</span><h1>{tx(UI.job)}</h1></div>
+        <div className="st-job-level">{tx(UI.jobLevel, { n: chapter })}</div>
 
         {phase === 'intro' && (
           <div className="wt-card st-job-intro">
-            <div className="st-msg"><Face who="ash" /><div className="st-bubble"><div className="st-who">{tx(WHO.ash.name)}</div>{tx(UI.shiftIntro)}</div></div>
+            <div className="st-msg"><Face who="ash" /><div className="st-bubble"><div className="st-who">{tx(WHO.ash.name)}</div>{tx(level === 1 ? UI.shiftIntro : UI.shiftIntroHard)}</div></div>
             <ZinaSays text={ZINA.jobIntro} />
-            <div className="st-job-pay">£ {clientPay(s)} / 1 · 🔥 3 = +1 £</div>
+            <div className="st-job-pay">
+              £ {clientPay(s) + payBonus(level)} / 1 · 🔥 3 = +1 £<br />⏱ {CLIENT_MS / 1000} {tx(UI.sec)} · {tx(UI.tooSlow)}
+            </div>
             <button className="wt-btn green big block" onClick={begin}>{tx(UI.shiftStart)}</button>
           </div>
         )}
 
         {phase === 'play' && order && (
           <>
-            <div className="st-job-bar"><i style={{ width: `${(timeLeft / SHIFT_MS) * 100}%` }} /></div>
-            <div className="st-job-meta"><span>{round + 1}/{ROUNDS}</span><span>+£{score.earned}</span>{score.combo >= 2 && <span className="st-combo">🔥{score.combo}</span>}</div>
-            <div className="st-customer" key={round}>
-              <div className="st-cust-face">{order.who}</div>
-              <div className="st-cust-bubble"><span>{tx(UI.please, { w: order.word.en[0].toUpperCase() + order.word.en.slice(1) })}</span><Speaker text={`${order.word.en}, please!`} voice={voiceOfFace(order.who)} /></div>
+            <div className={`st-job-bar${secs <= 3 ? ' hurry' : ''}`}><i style={{ width: `${(left / CLIENT_MS) * 100}%` }} /></div>
+            <div className="st-job-meta">
+              <span>{round + 1}/{ROUNDS}</span>
+              <span className={`st-job-secs${secs <= 3 ? ' hurry' : ''}`}>⏱ {secs}</span>
+              <span>{score.earned < 0 ? '−' : '+'}£{Math.abs(score.earned)}</span>
+              {score.combo >= 2 && <span className="st-combo">🔥{score.combo}</span>}
             </div>
-            <div className="st-opts grid">
+            <div className={`st-customer${timedOut ? ' gone' : ''}`} key={round}>
+              <div className="st-cust-face">{order.who}</div>
+              <div className={`st-cust-bubble${level >= 3 ? ' long' : ''}`}><span>{order.en}</span><Speaker text={order.en} voice={voiceOfFace(order.who)} /></div>
+            </div>
+            {timedOut && <div className="st-tip bad">{tx(UI.leftAngry)}</div>}
+            <div className={`st-opts${level <= 2 ? ' grid' : ''}`}>
               {order.opts.map((o, i) => (
-                <button key={i} className={`st-opt${flash?.i === i ? (flash.ok ? ' ok' : ' bad') : ''}${flash && !flash.ok && o === order.word.tr[l] ? ' ok' : ''}`} onClick={() => answer(i)}>{o}</button>
+                <button key={i} className={`st-opt${flash?.i === i ? (flash.ok ? ' ok' : ' bad') : ''}${flash && !flash.ok && o === order.answer ? ' ok' : ''}`} onClick={() => answer(i)}>{o}</button>
               ))}
             </div>
             {score.combo > 0 && score.combo % 3 === 0 && flash?.ok && <div className="st-tip">{tx(UI.tip)}</div>}
@@ -916,8 +957,8 @@ function Job() {
         {phase === 'end' && (
           <div className="wt-card st-job-end">
             <div className="st-done-title">{tx(UI.shiftOver)}</div>
-            <div className="st-job-res">{tx(UI.shiftRes, { c: score.c, n: ROUNDS })}</div>
-            <div className="st-job-earn"><small>{tx(UI.earned)}</small><b>+{score.earned} £</b></div>
+            <div className="st-job-res">{tx(UI.shiftRes, { c: score.c, n: ROUNDS })}{score.missed > 0 && <> · {tx(UI.missed, { n: score.missed })}</>}</div>
+            <div className="st-job-earn"><small>{tx(UI.earned)}</small><b>{score.earned < 0 ? '−' : '+'}{Math.abs(score.earned)} £</b></div>
             <ZinaSays text={score.c >= 7 ? ZINA.jobGreat : score.c >= 4 ? ZINA.jobOk : ZINA.jobBad} mood={score.c < 4 ? 'angry' : undefined} />
             <button className="wt-btn green big block" onClick={begin}>{tx(UI.again)}</button>
             <button className="wt-btn ghost block" onClick={() => navigate('/story')}>{tx(UI.toHub)}</button>
