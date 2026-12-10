@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Ico } from '../components/Ico';
 import { rpc } from '../lib/supabase';
 import { fetchWords, useAction, type WordItem } from '../lib/game';
 import { useSpeak } from '../lib/useSpeak';
@@ -41,6 +40,9 @@ export default function Review() {
   const [total, setTotal] = useState(0);
   const [over, setOver] = useState(false);
   const [hurt, setHurt] = useState(false);
+  // Right answers are sent only when the whole list is done with lives left; running out of lives counts nothing (Orest, 2026-12-10).
+  const pending = useRef<string[]>([]);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (list.data && queue === null) { setQueue(list.data); setTotal(list.data.length); }
@@ -64,13 +66,12 @@ export default function Review() {
     let dead = false;
     if (ok) haptic.success();
     else { haptic.error(); setHurt(true); setTimeout(() => setHurt(false), 450); dead = life.hit(); }
-    try {
-      const r = await run<{ exp: number; left: number }>('review_answer', { p_item: word.item_id, p_correct: ok }, { silent: true });
-      if (ok) { setEarned((e) => e + (r.exp ?? 0)); if (word.misses <= 1) setCleared((c) => c + 1); }
-    } catch { /* keep going offline */ }
+    if (ok) pending.current.push(word.item_id);
+    // A mistake is still remembered on the server (no reward for it).
+    else void run('review_answer', { p_item: word.item_id, p_correct: false }, { silent: true }).catch(() => undefined);
     window.setTimeout(() => {
       setPick(null);
-      if (dead) { setOver(true); return; }
+      if (dead) { pending.current = []; setOver(true); return; }
       setQueue((q) => {
         if (!q) return q;
         const [head, ...rest] = q;
@@ -85,6 +86,7 @@ export default function Review() {
   async function retry() {
     haptic.tap();
     life.reset();
+    pending.current = [];
     const fresh = await list.refetch();
     setQueue(fresh.data ?? []);
     setTotal(fresh.data?.length ?? 0);
@@ -92,7 +94,24 @@ export default function Review() {
   }
 
   const done = started && queue !== null && queue.length === 0;
-  useEffect(() => { if (done) void qc.invalidateQueries({ queryKey: ['review_words'] }); }, [done, qc]);
+  useEffect(() => {
+    if (!done) return;
+    const items = pending.current;
+    pending.current = [];
+    if (!items.length) return;
+    setSaving(true);
+    void (async () => {
+      let exp = 0; const fixed = new Set<string>();
+      for (const id of items) {
+        try {
+          const r = await run<{ exp: number }>('review_answer', { p_item: id, p_correct: true }, { silent: true });
+          exp += r.exp ?? 0; fixed.add(id);
+        } catch { /* keep going */ }
+      }
+      setEarned(exp); setCleared(fixed.size); setSaving(false);
+      void qc.invalidateQueries({ queryKey: ['review_words'] });
+    })();
+  }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!started) {
     return (
@@ -108,7 +127,7 @@ export default function Review() {
         <div className="gk-card rv-done">
           <img className="rv-zina" src={`${import.meta.env.BASE_URL}story/zina.webp`} alt="" />
           <div className="gk-word">{total ? tx(TX.done) : tx(TX.empty)}</div>
-          <p>{total ? tx(TX.doneSub).replace('{n}', String(cleared)).replace('{exp}', String(earned)) : tx(TX.emptySub)}</p>
+          <p>{saving ? '…' : total ? tx(TX.doneSub).replace('{n}', String(cleared)).replace('{exp}', String(earned)) : tx(TX.emptySub)}</p>
           <button className="gk-btn" data-vibe onClick={() => navigate('/play')}>{tx(TX.toLessons)}</button>
         </div>
       )}
@@ -116,7 +135,7 @@ export default function Review() {
       {word && (
         <>
           <GameProgress label={`${tx(TX.left)}: ${queue?.length ?? 0}`} value={total - (queue?.length ?? 0)} max={total}
-            extra={<span className="rv-earned">+{earned} <Ico name="exp" /></span>} />
+/>
           <div className="gk-card rv-card" key={word.item_id}>
             <div className="gk-card-label">{tx(TX.q)}</div>
             {word.emoji && <span className="rv-emoji">{word.emoji}</span>}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Ico } from '../components/Ico';
 import { useI18n } from '../lib/i18n';
 import { useNavigate } from 'react-router-dom';
-import { GameLoader, GamePage, GameResult, KIT_TEXT, LIVES, Lives, useL } from './kit';
+import { GameLoader, GameOver, GamePage, GameResult, KIT_TEXT, LIVES, Lives, useL } from './kit';
 import { useAction, usePlayer, type WordItem } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { useKnownWords } from './useWordSample';
@@ -10,11 +10,14 @@ import { cssVar, shuffle } from './common';
 import { MODES, modeOpen } from '../pages/Mode';
 
 const GRAVITY = 0.045;
+/** Right words to cut: only a finished round pays; losing all lives pays nothing (Orest, 2026-12-10). */
+const NINJA_GOAL = 15;
 const TX = {
   score: { ru: 'Счёт', uk: 'Рахунок' },
   quest: { ru: 'Переведи и разрежь', uk: 'Переклади й розріж' },
   miss: { ru: 'Пропуск! −1 жизнь', uk: 'Пропуск! −1 життя' },
-  over: { ru: 'Жизни закончились!', uk: 'Життя закінчилися!' },
+  won: { ru: 'Все слова разрезаны!', uk: 'Усі слова розрізано!' },
+  cut: { ru: 'Разрезано', uk: 'Розрізано' },
   again: { ru: 'Играть снова', uk: 'Грати знову' },
   saving: { ru: 'Сохраняем…', uk: 'Зберігаємо…' },
   back: { ru: 'К урокам', uk: 'До уроків' },
@@ -64,7 +67,7 @@ export default function Ninja() {
   });
   const startRef = useRef<() => void>(() => {});
 
-  const [phase, setPhase] = useState<'start' | 'playing' | 'over'>('start');
+  const [phase, setPhase] = useState<'start' | 'playing' | 'over' | 'dead'>('start');
   const [hud, setHud] = useState<Hud>(EMPTY_HUD);
   const [flash, setFlash] = useState(false);
   const [saved, setSaved] = useState<{ exp: number } | null>(null);
@@ -138,6 +141,7 @@ export default function Ninja() {
       maxCombo = Math.max(maxCombo, combo);
       if (current) used.add(current.item_id);
       push({ score: h.score + 10, exp: h.exp + 2, combo, miss: 0, showMiss: false, showCombo: combo > 2 });
+      if (hits >= NINJA_GOAL) { haptic.success(); void end(); return; }
       if (combo > 2) setTimeout(() => push({ showCombo: false }), 1000);
     }
 
@@ -154,7 +158,16 @@ export default function Ninja() {
       push({ lives, combo: 0, miss: 0 });
       setFlash(true);
       setTimeout(() => setFlash(false), 450);
-      if (lives <= 0) void end();
+      if (lives <= 0) die();
+    }
+
+    // Out of lives: the round stops, nothing goes to the server.
+    function die() {
+      if (state !== 'playing') return;
+      state = 'over';
+      clearInterval(waveTimer);
+      blade = []; mouseDown = false;
+      setTimeout(() => setPhase('dead'), 500);
     }
 
     async function end() {
@@ -290,7 +303,7 @@ export default function Ninja() {
 
       {phase === 'playing' && (
         <div className="nj-hud">
-          <div className="nj-score"><small>{tx(TX.score)}</small><b>{hud.score}</b></div>
+          <div className="nj-score"><small>{tx(TX.cut)}</small><b>{hud.score / 10}<em>/{NINJA_GOAL}</em></b></div>
           <div className="nj-quest" key={hud.questKey}>
             <small>{tx(TX.quest)}</small>
             <b>{hud.quest}</b>
@@ -309,7 +322,8 @@ export default function Ninja() {
         </div>
       )}
 
-      <GameResult show={phase === 'over'} emoji={<Lives n={0} />} title={tx(TX.over)}
+      <GameOver show={phase === 'dead'} onRetry={() => { haptic.tap(); startRef.current(); }} />
+      <GameResult show={phase === 'over'} emoji={<Ico name="trophy" />} title={tx(TX.won)}
         actions={<>
           <button className="gk-btn" data-vibe disabled={!saved} onClick={() => { haptic.tap(); startRef.current(); }}>
             {saved ? tx(TX.again) : tx(TX.saving)}

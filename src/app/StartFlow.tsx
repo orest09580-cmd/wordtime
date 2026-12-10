@@ -134,14 +134,15 @@ function Onboarding({ onDone }: { onDone: () => void }) {
               </button>
             ))}
           </div>
-          <div className="wt-onb-label">{L(r('Какой язык учим', 'Яку мову вчимо'))}</div>
-          <div className="wt-onb-choices">
+          {/* Only English for now (Orest, 2026-12-10): the choice shows again once there are two languages. */}
+          {targets.length > 1 && <div className="wt-onb-label">{L(r('Какой язык учим', 'Яку мову вчимо'))}</div>}
+          {targets.length > 1 && <div className="wt-onb-choices">
             {targets.map((l) => (
               <button key={l.code} className={target === l.code ? 'active' : ''} onClick={() => setTarget(l.code)}>
                 {l.flag} {l.native_name}
               </button>
             ))}
-          </div>
+          </div>}
         </div>
       )}
 

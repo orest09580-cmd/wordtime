@@ -104,10 +104,8 @@ export function ModeGrid() {
 }
 
 export default function Mode() {
-  const { t, languages } = useI18n();
-  const navigate = useNavigate();
+  const { t } = useI18n();
   const { data: player } = usePlayer();
-  const target = languages.find((l) => l.code === player?.target_lang);
   const opened = MODES.filter((m) => modeOpen(m, player)).length;
 
   return (
@@ -115,11 +113,6 @@ export default function Mode() {
       <main>
         <div className="wt-header">
           <h1>{t('tab_lessons', 'Уроки')}</h1>
-          {target && (
-            <button className="wt-lang-chip" onClick={() => navigate('/settings')}>
-              <span>{target.flag}</span> <b>{target.native_name}</b>
-            </button>
-          )}
         </div>
 
         <div className="lsn-hero">
