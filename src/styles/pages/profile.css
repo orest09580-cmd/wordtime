@@ -36,7 +36,7 @@
   padding: 12px 14px; border-radius: var(--r-lg); background: var(--card); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--line);
 }
 .pg-profile .pf-stat-ico { grid-row: span 2; width: 40px; height: 40px; display: grid; place-items: center; }
-.pg-profile .pf-stat-ico svg { width: 34px; height: 34px; }
+.pg-profile .pf-stat-ico svg, .pg-profile .pf-stat-ico .wt-ico { width: 34px; height: 34px; }
 .pg-profile .pf-stat b { font-size: 20px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .pg-profile .pf-stat small { font-size: 13px; font-weight: 800; color: var(--muted); }
 

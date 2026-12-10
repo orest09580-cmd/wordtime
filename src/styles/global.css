@@ -236,15 +236,15 @@ img { max-width: 100%; }
   transition: background 0.2s, color 0.2s;
 }
 .wt-tab .ti { width: 34px; height: 30px; display: grid; place-items: center; transition: transform 0.2s; }
-.wt-tab svg { width: 28px; height: 28px; }
-.wt-tab:not(.active) .ti svg { filter: saturate(0.35); opacity: 0.7; }
+.wt-tab .wt-ico { width: 30px !important; height: 30px !important; }
+.wt-tab:not(.active) .ti .wt-ico { filter: saturate(0.35); opacity: 0.7; }
 .wt-tab.active { color: var(--primary); background: color-mix(in srgb, var(--primary) 15%, transparent); }
 [data-theme='dark'] .wt-tab.active { color: #E4D9FF; background: rgba(139, 92, 246, 0.3); }
 .wt-tab.active .ti { transform: translateY(-1px) scale(1.06); }
 .wt-tab:active .ti { transform: scale(0.88); }
 
 /* ---------- Brand icons (Ico.tsx) ---------- */
-.wt-ico { display: inline-block; vertical-align: -0.14em; flex: none; }
+.wt-ico { display: inline-block; vertical-align: -0.16em; flex: none; object-fit: contain; -webkit-user-drag: none; user-select: none; }
 .wt-ico-off { filter: grayscale(1); opacity: 0.45; }
 
 /* ---------- Boot / auth ---------- */
@@ -328,7 +328,7 @@ img { max-width: 100%; }
   animation: fx-pop 0.5s cubic-bezier(.2, 1.6, .4, 1) both;
 }
 .fx-chip-ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--yellow-soft); }
-.fx-chip-ico svg { width: 28px; height: 28px; animation: fx-spin 0.9s cubic-bezier(.2, .8, .2, 1) both; }
+.fx-chip-ico svg, .fx-chip-ico .wt-ico { width: 28px; height: 28px; animation: fx-spin 0.9s cubic-bezier(.2, .8, .2, 1) both; }
 .fx-coins .fx-chip-ico { background: var(--orange-soft); }
 .fx-keys .fx-chip-ico { background: var(--yellow-soft); }
 .fx-power .fx-chip-ico { background: var(--green-soft); }
