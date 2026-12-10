@@ -223,16 +223,25 @@ function Grandson({ size = 44 }: { size?: number }) {
   return <img className="st-face-svg st-face-photo" src={`${IMG}me-face.webp`} width={size} height={size} alt="" />;
 }
 
-/** Main characters drawn in Zina's style (`public/story/<who>-face.webp`); the others keep their emoji sketches. */
-const PHOTO = new Set<Who>(['ash', 'albert', 'penny', 'clerk', 'rusty', 'gary']);
+/**
+ * Main characters drawn in Zina's style. In the chat they stand next to their line cut out, without a background,
+ * like Zina on the chapter card (`public/story/<who>.webp`; Orest, 2026-12-10). Side characters keep their emoji sketches.
+ */
+const PHOTO = new Set<Who>(['zina', 'me', 'ash', 'albert', 'penny', 'clerk', 'rusty', 'gary']);
 
 function Face({ who, size = 44, mood }: { who: Who; size?: number; mood?: string }) {
   const w = WHO[who];
   const cls = `st-face${mood ? ` mood-${mood}` : ''}`;
   const badge = mood === 'angry' ? '😤' : mood === 'shock' ? '😱' : null;
-  if (who === 'zina') return <span className="st-face-wrap"><img className={cls} src={`${IMG}${mood === 'angry' ? 'zina-sly-face' : 'zina-face'}.webp`} width={size} height={size} alt="" />{badge && <i className="st-mood-badge">{badge}</i>}</span>;
-  if (who === 'me') return <span className={cls} style={{ width: size, height: size }}><Grandson size={size} /></span>;
-  if (PHOTO.has(who)) return <span className="st-face-wrap"><img className={cls} src={`${IMG}${who}-face.webp`} width={size} height={size} alt="" />{badge && <i className="st-mood-badge">{badge}</i>}</span>;
+  if (PHOTO.has(who)) {
+    const src = who === 'zina' && mood === 'angry' ? 'zina-sly' : who;
+    return (
+      <span className={`st-figure-wrap${mood ? ` mood-${mood}` : ''}`} style={{ width: size * 1.7, height: size * 2 }}>
+        <img className="st-figure" src={`${IMG}${src}.webp`} alt="" />
+        {badge && <i className="st-mood-badge">{badge}</i>}
+      </span>
+    );
+  }
   return (
     <span className={cls} style={{ width: size, height: size, background: `var(--${w.c}-soft)`, fontSize: size * 0.52 }}>{w.emoji}</span>
   );
@@ -948,7 +957,7 @@ function Me() {
         </div>
 
         <section className="st-me-head">
-          <Grandson size={84} />
+          <Face who="me" size={60} />
           <div>
             <div className="st-kicker">{tx(UI.me)}</div>
             <h1>{s.name || tx(r('Внучок', 'Онучок'))}</h1>
