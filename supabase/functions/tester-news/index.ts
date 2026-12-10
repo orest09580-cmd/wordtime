@@ -12,6 +12,11 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN")!;
 const APP_URL = Deno.env.get("BOT_APP_URL") ?? "https://t.me/WordTimes_bot/app";
+// The «Список изменений» banner on top of every note (source: marketing/changelog/, served by the site).
+const BANNER_URL = Deno.env.get("NEWS_BANNER_URL") ?? "https://tomix-dev.github.io/wordtime/news/changelog.jpg";
+// Telegram allows 1024 characters of photo caption (tags not counted); a longer note goes as a text after the picture.
+const CAPTION_MAX = 1024;
+const visibleLength = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&(lt|gt|amp|quot);/g, "x").length;
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
 });
@@ -60,16 +65,23 @@ Deno.serve(async (req) => {
 
     const { data: news } = await admin.from("tester_news").select("id, text").is("sent_at", null).order("id").limit(10);
     let sent = 0;
-    for (const n of news ?? []) {
-      const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+    const tg = (method: string, body: Record<string, unknown>) =>
+      fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: Number(chat.value),
-          text: `🚀 Обновление WordTime\n\n${n.text}\n\nЗаходите, проверяйте и пишите сюда, если что-то не так 👇`,
-          reply_markup: { inline_keyboard: [[{ text: "▶ Открыть игру", url: APP_URL }]] },
-        }),
+        body: JSON.stringify({ chat_id: Number(chat.value), parse_mode: "HTML", ...body }),
       });
+    const button = { inline_keyboard: [[{ text: "▶ Открыть игру", url: APP_URL }]] };
+    for (const n of news ?? []) {
+      // The note is written in Telegram HTML (<b>, <i>, <blockquote>), like a changelog (2026-12-10). The banner goes
+      // on top with the note as its caption; if the note is too long, the banner first and then the note as a message.
+      let res: Response;
+      if (visibleLength(n.text) <= CAPTION_MAX) {
+        res = await tg("sendPhoto", { photo: BANNER_URL, caption: n.text, reply_markup: button });
+      } else {
+        await tg("sendPhoto", { photo: BANNER_URL });
+        res = await tg("sendMessage", { text: n.text, reply_markup: button, link_preview_options: { is_disabled: true } });
+      }
       if (!res.ok) {
         console.error("TESTER_NEWS_SEND", res.status, (await res.json().catch(() => ({})))?.description);
         break; // keep the rest queued
