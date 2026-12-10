@@ -10,13 +10,14 @@ import { cssVar, shuffle } from './common';
 import { MODES, modeOpen } from '../pages/Mode';
 
 const GRAVITY = 0.045;
-/** Right words to cut: only a finished round pays; losing all lives pays nothing (Orest, 2026-12-10). */
+/** Right words to cut: losing all lives before them pays nothing (Orest, 2026-12-10). Past the goal the round goes on for records
+ *  and combo quests (x20/40/60); then running out of lives ends it with the reward. */
 const NINJA_GOAL = 15;
 const TX = {
   score: { ru: 'Счёт', uk: 'Рахунок' },
   quest: { ru: 'Переведи и разрежь', uk: 'Переклади й розріж' },
   miss: { ru: 'Пропуск! −1 жизнь', uk: 'Пропуск! −1 життя' },
-  won: { ru: 'Все слова разрезаны!', uk: 'Усі слова розрізано!' },
+  won: { ru: 'Раунд пройден!', uk: 'Раунд пройдено!' },
   cut: { ru: 'Разрезано', uk: 'Розрізано' },
   again: { ru: 'Играть снова', uk: 'Грати знову' },
   saving: { ru: 'Сохраняем…', uk: 'Зберігаємо…' },
@@ -141,7 +142,7 @@ export default function Ninja() {
       maxCombo = Math.max(maxCombo, combo);
       if (current) used.add(current.item_id);
       push({ score: h.score + 10, exp: h.exp + 2, combo, miss: 0, showMiss: false, showCombo: combo > 2 });
-      if (hits >= NINJA_GOAL) { haptic.success(); void end(); return; }
+      if (hits === NINJA_GOAL) { haptic.success(); push({ showCombo: true }); }
       if (combo > 2) setTimeout(() => push({ showCombo: false }), 1000);
     }
 
@@ -164,6 +165,7 @@ export default function Ninja() {
     // Out of lives: the round stops, nothing goes to the server.
     function die() {
       if (state !== 'playing') return;
+      if (hits >= NINJA_GOAL) { void end(); return; }
       state = 'over';
       clearInterval(waveTimer);
       blade = []; mouseDown = false;
@@ -303,7 +305,7 @@ export default function Ninja() {
 
       {phase === 'playing' && (
         <div className="nj-hud">
-          <div className="nj-score"><small>{tx(TX.cut)}</small><b>{hud.score / 10}<em>/{NINJA_GOAL}</em></b></div>
+          <div className="nj-score"><small>{tx(TX.cut)}</small><b>{hud.score / 10}{hud.score / 10 < NINJA_GOAL && <em>/{NINJA_GOAL}</em>}</b></div>
           <div className="nj-quest" key={hud.questKey}>
             <small>{tx(TX.quest)}</small>
             <b>{hud.quest}</b>

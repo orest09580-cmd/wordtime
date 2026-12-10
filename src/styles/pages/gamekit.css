@@ -245,3 +245,4 @@
 @keyframes gk-crack2 { 0% { transform: scale(1.4); } 30% { transform: scale(1.1) rotate(-14deg); } 60% { transform: scale(.95) rotate(8deg); } 100% { transform: scale(.85); } }
 .gk-tower .tw-score b em { font-style: normal; font-size: 22px; color: var(--muted); }
 .gk-ninja .nj-score b em { font-style: normal; font-size: 16px; color: var(--muted); }
+.gk-tower .tw-goal { font-size: 14px; font-weight: 900; color: var(--green); background: var(--green-soft); padding: 6px 12px; border-radius: 99px; animation: gk-pop .35s cubic-bezier(.2,1.4,.4,1) both; }
