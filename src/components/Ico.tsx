@@ -1,6 +1,6 @@
-// WordTime brand icons: glossy 3D pictures drawn in ChatGPT in Zina's style (sheet: marketing/icons/icons-3d-original.webp,
-// cut by tools/icons-cut.cjs into public/icons/<name>.webp, 144 px, transparent). One picture per thing, used everywhere
-// instead of emoji. <Ico name="time" /> is 1em by default, so it follows the text size around it.
+// WordTime brand icons: glossy 3D pictures drawn in ChatGPT in Zina's style, transparent PNG sheets 2×2
+// (marketing/icons/v2/, cut by tools/icons-cut-alpha.cjs into public/icons/<name>.webp, 256 px). One picture per thing,
+// used everywhere instead of emoji. <Ico name="time" /> is 1em by default, so it follows the text size around it.
 import { Fragment, type ReactNode } from 'react';
 
 export const ICON_NAMES = ['time', 'fire', 'exp', 'gift', 'parcel', 'basket', 'pie', 'quest', 'gem', 'key', 'power', 'boost',
