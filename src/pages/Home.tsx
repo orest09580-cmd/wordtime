@@ -59,7 +59,7 @@ export function shieldLeft(shield?: string | null) {
 }
 
 export default function Home() {
-  const { t, languages } = useI18n();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data: me } = usePlayer();
@@ -104,16 +104,13 @@ export default function Home() {
 
   const streak = me ? liveStreak(me.streak, me.last_played_date, me.streak_shield_until) : 0;
   const shielded = shieldLeft(me?.streak_shield_until) >= 0;
-  const target = languages.find((l) => l.code === me?.target_lang);
 
 
   return (
     <Page name="main" tab="home">
       <main>
         <div className="wt-header">
-          <button className="home-lang" onClick={() => navigate('/settings')} aria-label={t('settings_target_label', 'Изучаю язык')}>
-            <span className="flag">{target?.flag ?? '🌍'}</span>
-          </button>
+          <span />
           <div className="wt-header-right">
             <div className={`wt-pill${shielded ? ' shielded' : ''}`} title="streak" onClick={() => navigate('/shop')}><span className="ico"><Ico name="fire" /></span>{streak}{shielded && <span className="ico"><Ico name="shield" /></span>}</div>
             <div className="wt-pill" onClick={() => navigate('/topup')}><span className="ico"><Ico name="time" /></span>{fmt(me?.coins ?? 0)}</div>

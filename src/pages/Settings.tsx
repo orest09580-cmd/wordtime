@@ -270,7 +270,8 @@ export default function Settings() {
             </div>
           </div>
 
-          <div className="settings-group">
+          {/* Only English for now (Orest, 2026-12-10). */}
+          {targetLangs.length > 1 && <div className="settings-group">
             <span className="group-label">{t('settings_target_label', 'ИЗУЧАЮ ЯЗЫК')}</span>
             <div className="lang-toggle-wrapper">
               {targetLangs.map((l) => (
@@ -280,7 +281,7 @@ export default function Settings() {
               ))}
             </div>
             <div className="input-hint">{t('settings_target_hint', 'Прогресс по каждому языку хранится отдельно.')}</div>
-          </div>
+          </div>}
 
           <div className="settings-group">
             <span className="group-label">{t('settings_native_label', 'ПЕРЕВОД СЛОВ НА')}</span>

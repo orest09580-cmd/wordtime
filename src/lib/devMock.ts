@@ -22,5 +22,6 @@ export async function mockRpc(fn: string): Promise<unknown> {
   await new Promise((r) => setTimeout(r, 300));
   if (fn === 'review_words') return MOCK_WORDS().slice(0, 6).map((w, i) => ({ ...w, misses: 1 + (i % 3) }));
   if (fn === 'lesson_words') return MOCK_WORDS();
-  return { exp: 5, passed: true, left: 0, story_keys: 0, story_power: 0 };
+  if (fn.startsWith('finish_') || fn === 'review_answer') return { exp: 5, passed: true, left: 0, story_keys: 0, story_power: 0 };
+  return [];
 }

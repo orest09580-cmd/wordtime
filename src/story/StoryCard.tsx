@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useI18n } from '../lib/i18n';
 import { haptic } from '../lib/telegram';
+import { Ico } from '../components/Ico';
 import { NEXT_TEASER, allDone, currentChapter } from './content';
 import { POWER_CAP, livePower, useStory } from './state';
 
@@ -38,7 +39,7 @@ export function StoryCard() {
           </div>
         )}
         <div className="home-story-row">
-          <span className={`home-story-power${p.value > p.cap ? ' over' : ''}`}>💪 {p.value}%{p.cap > POWER_CAP ? ` / ${p.cap}` : ''}</span>
+          <span className={`home-story-power${p.value > p.cap ? ' over' : ''}`}><Ico name="power" /> {p.value}%{p.cap > POWER_CAP ? ` / ${p.cap}` : ''}</span>
           <span className="home-story-btn">{finished ? (uk ? 'Відкрити' : 'Открыть') : done === 0 ? (uk ? 'Почати' : 'Начать') : (uk ? 'Продовжити' : 'Продолжить')}</span>
         </div>
       </div>

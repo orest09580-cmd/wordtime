@@ -5,13 +5,15 @@ import { haptic } from '../lib/telegram';
 import { Ico } from '../components/Ico';
 import { useKnownWords } from './useWordSample';
 import { cssVar } from './common';
-import { GameLoader, GamePage, GameResult, LIVES, Lives, useL } from './kit';
+import { GameLoader, GameOver, GamePage, GameResult, LIVES, Lives, useL } from './kit';
 
 const PALETTE = ['--blue', '--primary', '--green', '--yellow', '--red', '--pink', '--orange', '--teal'];
 const BLOCK_H = 40;
+/** Floors to build: only a finished tower pays; losing all lives pays nothing (Orest, 2026-12-10). */
+export const TOWER_GOAL = 15;
 const TX = {
   height: { ru: 'Высота', uk: 'Висота' },
-  fell: { ru: 'Башня упала!', uk: 'Вежа впала!' },
+  built: { ru: 'Башня построена!', uk: 'Вежу збудовано!' },
   again: { ru: 'Построить заново', uk: 'Збудувати знову' },
   back: { ru: 'К урокам', uk: 'До уроків' },
   tap: { ru: 'Жми, когда блок над башней', uk: 'Тисни, коли блок над вежею' },
@@ -51,6 +53,7 @@ export default function Tower() {
   const [result, setResult] = useState<number | null>(null);
   const [popup, setPopup] = useState(false);
   const [hurt, setHurt] = useState(false);
+  const [dead, setDead] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
@@ -104,7 +107,7 @@ export default function Tower() {
         setHurt(true); setTimeout(() => setHurt(false), 450);
         if (g.lives <= 0) {
           g.over = true; current = null;
-          setTimeout(end, 1100);
+          setTimeout(() => setDead(true), 1100);
           return;
         }
         spawn();
@@ -113,6 +116,7 @@ export default function Tower() {
       blocks.push({ ...current });
       g.score++;
       setScore(g.score);
+      if (g.score >= TOWER_GOAL) { g.over = true; current = null; haptic.success(); setTimeout(end, 700); return; }
       spawn();
     }
     async function end() {
@@ -200,6 +204,7 @@ export default function Tower() {
   function restart() {
     haptic.tap();
     setPopup(false);
+    setDead(false);
     resetRef.current();
     setPerfect(0);
     setLoaderKey((k) => k + 1);
@@ -212,7 +217,7 @@ export default function Tower() {
       <canvas ref={canvasRef} className="gk-canvas" />
       {phase === 'play' && (
         <div className="tw-hud">
-          <div className="tw-score"><small>{tx(TX.height)}</small><b key={score}>{score}</b></div>
+          <div className="tw-score"><small>{tx(TX.height)}</small><b key={score}>{score}<em>/{TOWER_GOAL}</em></b></div>
           {word ? (
             <div className="tw-word" key={word.item_id + score}>
               {word.emoji && <span>{word.emoji}</span>}<b>{word.target}</b><i>{word.native}</i>
@@ -226,7 +231,8 @@ export default function Tower() {
           <GameLoader key={loaderKey} id="tower" ready={words.isSuccess || words.isError} onStart={start} />
         </div>
       )}
-      <GameResult show={popup} emoji={<Ico name="trophy" />} title={tx(TX.fell)}
+      <GameOver show={dead} onRetry={restart} />
+      <GameResult show={popup} emoji={<Ico name="trophy" />} title={tx(TX.built)}
         actions={<>
           <button className="gk-btn" data-vibe disabled={result === null} onClick={restart}>{tx(TX.again)}</button>
           <button className="gk-btn ghost" onClick={() => navigate('/play')}>{tx(TX.back)}</button>

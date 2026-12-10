@@ -6,7 +6,7 @@ import { haptic } from '../lib/telegram';
 import { noteMistake } from '../lib/mistakes';
 import { Ico } from '../components/Ico';
 import { shuffle } from './common';
-import { GameLoader, GamePage, GameResult, KIT_TEXT, Lives, useL, useLives } from './kit';
+import { GameLoader, GameOver, GamePage, GameResult, KIT_TEXT, useL, useLives } from './kit';
 
 const ROUND_SEC = 60;
 const PASS_SCORE = 400;
@@ -17,7 +17,6 @@ const TX = {
   need: { ru: 'Нужно 400', uk: 'Треба 400' },
   passed: { ru: 'Раунд пройден!', uk: 'Раунд пройдено!' },
   timeUp: { ru: 'Время вышло!', uk: 'Час вийшов!' },
-  noLives: { ru: 'Жизни закончились!', uk: 'Життя закінчилися!' },
   max: { ru: 'Макс. комбо', uk: 'Макс. комбо' },
   next: { ru: 'Следующий раунд', uk: 'Наступний раунд' },
   again: { ru: 'Ещё раз', uk: 'Ще раз' },
@@ -48,6 +47,8 @@ export default function SpeedRush() {
   const [pulse, setPulse] = useState(false);
   const [hurt, setHurt] = useState(false);
   const [result, setResult] = useState<Result>(null);
+  // Out of lives: the round is lost, nothing is sent to the server, no reward.
+  const [dead, setDead] = useState(false);
   const deck = useRef<WordItem[]>([]);
   const locked = useRef(false);
   const stats = useRef({ score: 0, maxCombo: 1 });
@@ -88,6 +89,7 @@ export default function SpeedRush() {
     deck.current = [...pool];
     stats.current = { score: 0, maxCombo: 1 };
     life.reset();
+    setDead(false);
     setScore(0); setCombo(1); setMaxCombo(1); setTime(ROUND_SEC); setResult(null);
     setPhase('play');
     nextTask();
@@ -112,8 +114,7 @@ export default function SpeedRush() {
       setMarks({ [opt.item_id]: 'bad', [task.word.item_id]: 'ok' });
       setCombo(1);
       setHurt(true); setTimeout(() => setHurt(false), 450);
-      // Out of lives: the round ends with the points scored so far.
-      if (life.hit()) { setTimeout(() => void finish(), 600); return; }
+      if (life.hit()) { setTimeout(() => { setPhase('end'); setDead(true); }, 600); return; }
       setTimeout(nextTask, 700);
     }
   }
@@ -155,9 +156,10 @@ export default function SpeedRush() {
         ))}
       </div>
 
-      <GameResult show={phase === 'end'}
-        emoji={passed ? <Ico name="trophy" /> : life.lives === 0 ? <Lives n={0} /> : <Ico name="time" />}
-        title={passed ? tx(TX.passed) : life.lives === 0 ? tx(TX.noLives) : tx(TX.timeUp)}
+      <GameOver show={dead} onRetry={() => { haptic.tap(); start(); }} />
+      <GameResult show={phase === 'end' && !dead}
+        emoji={passed ? <Ico name="trophy" /> : <Ico name="time" />}
+        title={passed ? tx(TX.passed) : tx(TX.timeUp)}
         actions={<>
           <button className="gk-btn" data-vibe disabled={busy || !result} onClick={again}>
             {!result ? tx(TX.saving) : passed ? tx(TX.next) : tx(TX.again)}
