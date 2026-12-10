@@ -218,26 +218,13 @@ const WHO: Record<Who, { name: L; c: string; emoji?: string }> = {
   narrator: { name: r('', ''), c: 'primary' },
 };
 
+/** The grandson (the player): picture made in Zina's style (Orest, 2026-12-10). */
 function Grandson({ size = 44 }: { size?: number }) {
-  return (
-    <svg className="st-face-svg" width={size} height={size} viewBox="0 0 100 100" aria-hidden>
-      <defs>
-        <radialGradient id="gsbg" cx="40%" cy="35%" r="75%"><stop offset="0" stopColor="#6FC3FF" /><stop offset="1" stopColor="#2E7DE0" /></radialGradient>
-      </defs>
-      <circle cx="50" cy="50" r="50" fill="url(#gsbg)" />
-      <path d="M14 100c2-20 16-30 36-30s34 10 36 30z" fill="#FF9A1F" />
-      <path d="M38 72l12 12 12-12" fill="none" stroke="#DB7500" strokeWidth="4" strokeLinecap="round" />
-      <rect x="43" y="58" width="14" height="14" rx="5" fill="#F2C3A0" />
-      <ellipse cx="50" cy="46" rx="20" ry="22" fill="#F7D2B4" />
-      <path d="M29 42c-1-17 10-25 22-25 13 0 22 8 21 24-4-6-9-9-15-10 2 3 2 5 1 7-6-5-15-6-22-3-3 1-5 4-7 7z" fill="#5B3A29" />
-      <circle cx="42" cy="48" r="3" fill="#2A2238" />
-      <circle cx="58" cy="48" r="3" fill="#2A2238" />
-      <path d="M44 58c4 3 8 3 12 0" fill="none" stroke="#B5524A" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="37" cy="55" r="4" fill="#FF8C8C" opacity=".45" />
-      <circle cx="63" cy="55" r="4" fill="#FF8C8C" opacity=".45" />
-    </svg>
-  );
+  return <img className="st-face-svg st-face-photo" src={`${IMG}me-face.webp`} width={size} height={size} alt="" />;
 }
+
+/** Main characters drawn in Zina's style (`public/story/<who>-face.webp`); the others keep their emoji sketches. */
+const PHOTO = new Set<Who>(['ash', 'albert', 'penny', 'clerk', 'rusty', 'gary']);
 
 function Face({ who, size = 44, mood }: { who: Who; size?: number; mood?: string }) {
   const w = WHO[who];
@@ -245,6 +232,7 @@ function Face({ who, size = 44, mood }: { who: Who; size?: number; mood?: string
   const badge = mood === 'angry' ? '😤' : mood === 'shock' ? '😱' : null;
   if (who === 'zina') return <span className="st-face-wrap"><img className={cls} src={`${IMG}${mood === 'angry' ? 'zina-sly-face' : 'zina-face'}.webp`} width={size} height={size} alt="" />{badge && <i className="st-mood-badge">{badge}</i>}</span>;
   if (who === 'me') return <span className={cls} style={{ width: size, height: size }}><Grandson size={size} /></span>;
+  if (PHOTO.has(who)) return <span className="st-face-wrap"><img className={cls} src={`${IMG}${who}-face.webp`} width={size} height={size} alt="" />{badge && <i className="st-mood-badge">{badge}</i>}</span>;
   return (
     <span className={cls} style={{ width: size, height: size, background: `var(--${w.c}-soft)`, fontSize: size * 0.52 }}>{w.emoji}</span>
   );
