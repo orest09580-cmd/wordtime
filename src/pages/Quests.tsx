@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { GameIcon } from './Mode';
 import { Emo, Ico } from '../components/Ico';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
@@ -11,7 +12,8 @@ import { fmt } from '../lib/format';
 
 interface Stage { goal: number; c: number; p: number }
 interface L { ru: string; uk: string }
-interface Quest { id: string; icon: string; color: string; title: L; task: L; stages: Stage[] }
+/** `game`: lesson quests show the game's 3D picture (public/games). */
+interface Quest { id: string; icon: string; game?: string; color: string; title: L; task: L; stages: Stage[] }
 
 const s = (goal: number, c: number, p: number): Stage => ({ goal, c, p });
 const r = (ru: string, uk: string): L => ({ ru, uk });
@@ -37,11 +39,11 @@ const GROUPS: { title: L; quests: Quest[] }[] = [
   {
     title: r('Уроки', 'Уроки'),
     quests: [
-      { id: 'pair_level', icon: '🧩', color: 'green', title: r('Мастер пар', 'Майстер пар'), task: r('Уровень {goal} в «Найди пару»', 'Рівень {goal} у «Знайди пару»'), stages: [s(50, 75, 50), s(100, 200, 100), s(150, 450, 150), s(200, 1000, 200)] },
-      { id: 'tf_level', icon: '⚖️', color: 'blue', title: r('Детектор лжи', 'Детектор брехні'), task: r('Уровень {goal} в «Правда или ложь»', 'Рівень {goal} у «Правда чи брехня»'), stages: [s(25, 50, 50), s(75, 175, 100), s(150, 400, 150), s(250, 1000, 200)] },
-      { id: 'rush_rounds', icon: '⚡', color: 'orange', title: r('Спидраннер', 'Спідранер'), task: r('Раундов в Speed Rush: {goal}', 'Раундів у Speed Rush: {goal}'), stages: [s(10, 75, 50), s(20, 200, 100), s(30, 500, 200)] },
-      { id: 'tower_height', icon: '🏗️', color: 'primary', title: r('Архитектор', 'Архітектор'), task: r('Башня из {goal} блоков', 'Вежа з {goal} блоків'), stages: [s(10, 50, 50), s(25, 125, 100), s(50, 300, 150), s(75, 600, 200)] },
-      { id: 'ninja_combo', icon: '⚔️', color: 'red', title: r('Мастер катаны', 'Майстер катани'), task: r('Комбо x{goal} в «Ниндзя слов»', 'Комбо x{goal} у «Ніндзя слів»'), stages: [s(20, 50, 50), s(40, 150, 100), s(60, 400, 200)] },
+      { id: 'pair_level', game: 'find', icon: '🧩', color: 'green', title: r('Мастер пар', 'Майстер пар'), task: r('Уровень {goal} в «Найди пару»', 'Рівень {goal} у «Знайди пару»'), stages: [s(50, 75, 50), s(100, 200, 100), s(150, 450, 150), s(200, 1000, 200)] },
+      { id: 'tf_level', game: 'true', icon: '⚖️', color: 'blue', title: r('Детектор лжи', 'Детектор брехні'), task: r('Уровень {goal} в «Правда или ложь»', 'Рівень {goal} у «Правда чи брехня»'), stages: [s(25, 50, 50), s(75, 175, 100), s(150, 400, 150), s(250, 1000, 200)] },
+      { id: 'rush_rounds', game: 'rush', icon: '⚡', color: 'orange', title: r('Спидраннер', 'Спідранер'), task: r('Раундов в Speed Rush: {goal}', 'Раундів у Speed Rush: {goal}'), stages: [s(10, 75, 50), s(20, 200, 100), s(30, 500, 200)] },
+      { id: 'tower_height', game: 'tower', icon: '🏗️', color: 'primary', title: r('Архитектор', 'Архітектор'), task: r('Башня из {goal} блоков', 'Вежа з {goal} блоків'), stages: [s(10, 50, 50), s(25, 125, 100), s(50, 300, 150), s(75, 600, 200)] },
+      { id: 'ninja_combo', game: 'ninja', icon: '⚔️', color: 'red', title: r('Мастер катаны', 'Майстер катани'), task: r('Комбо x{goal} в «Ниндзя слов»', 'Комбо x{goal} у «Ніндзя слів»'), stages: [s(20, 50, 50), s(40, 150, 100), s(60, 400, 200)] },
     ],
   },
   {
@@ -134,7 +136,7 @@ export default function Quests() {
                       className={`qx-card${finished ? ' done' : ''}${canClaim ? ' ready' : ''}`}
                       style={{ '--c': `var(--${q.color})`, '--cs': `var(--${q.color}-soft)`, '--cd': `var(--${q.color}-d)` } as React.CSSProperties}
                     >
-                      <div className="qx-ico">{finished ? '✓' : <Emo e={q.icon} />}</div>
+                      <div className="qx-ico">{finished ? '✓' : q.game ? <GameIcon id={q.game} size="1.25em" /> : <Emo e={q.icon} />}</div>
                       <div className="qx-body">
                         <div className="qx-title">{tx(q.title)}</div>
                         <div className="qx-task">{finished ? (uk ? 'Усі етапи виконано' : 'Все этапы выполнены') : tx(q.task, { goal: stage.goal })}</div>

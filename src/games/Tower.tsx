@@ -9,11 +9,13 @@ import { GameLoader, GameOver, GamePage, GameResult, LIVES, Lives, useL } from '
 
 const PALETTE = ['--blue', '--primary', '--green', '--yellow', '--red', '--pink', '--orange', '--teal'];
 const BLOCK_H = 40;
-/** Floors to build: only a finished tower pays; losing all lives pays nothing (Orest, 2026-12-10). */
+/** Floors to build: losing all lives before them pays nothing (Orest, 2026-12-10). Past the goal the tower keeps growing for records
+ *  and quests (25/50/75 blocks); then running out of lives ends the round with the reward. */
 export const TOWER_GOAL = 15;
 const TX = {
   height: { ru: 'Высота', uk: 'Висота' },
   built: { ru: 'Башня построена!', uk: 'Вежу збудовано!' },
+  goal: { ru: 'Цель есть! Награда твоя — строй рекорд', uk: 'Ціль є! Нагорода твоя — будуй рекорд' },
   again: { ru: 'Построить заново', uk: 'Збудувати знову' },
   back: { ru: 'К урокам', uk: 'До уроків' },
   tap: { ru: 'Жми, когда блок над башней', uk: 'Тисни, коли блок над вежею' },
@@ -54,6 +56,7 @@ export default function Tower() {
   const [popup, setPopup] = useState(false);
   const [hurt, setHurt] = useState(false);
   const [dead, setDead] = useState(false);
+  const [goal, setGoal] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
@@ -107,7 +110,7 @@ export default function Tower() {
         setHurt(true); setTimeout(() => setHurt(false), 450);
         if (g.lives <= 0) {
           g.over = true; current = null;
-          setTimeout(() => setDead(true), 1100);
+          setTimeout(() => { if (g.score >= TOWER_GOAL) void end(); else setDead(true); }, 1100);
           return;
         }
         spawn();
@@ -116,7 +119,7 @@ export default function Tower() {
       blocks.push({ ...current });
       g.score++;
       setScore(g.score);
-      if (g.score >= TOWER_GOAL) { g.over = true; current = null; haptic.success(); setTimeout(end, 700); return; }
+      if (g.score === TOWER_GOAL) { haptic.success(); setGoal(true); }
       spawn();
     }
     async function end() {
@@ -205,6 +208,7 @@ export default function Tower() {
     haptic.tap();
     setPopup(false);
     setDead(false);
+    setGoal(false);
     resetRef.current();
     setPerfect(0);
     setLoaderKey((k) => k + 1);
@@ -217,7 +221,8 @@ export default function Tower() {
       <canvas ref={canvasRef} className="gk-canvas" />
       {phase === 'play' && (
         <div className="tw-hud">
-          <div className="tw-score"><small>{tx(TX.height)}</small><b key={score}>{score}<em>/{TOWER_GOAL}</em></b></div>
+          <div className="tw-score"><small>{tx(TX.height)}</small><b key={score}>{score}{!goal && <em>/{TOWER_GOAL}</em>}</b></div>
+          {goal && <div className="tw-goal" key="goal">{tx(TX.goal)}</div>}
           {word ? (
             <div className="tw-word" key={word.item_id + score}>
               {word.emoji && <span>{word.emoji}</span>}<b>{word.target}</b><i>{word.native}</i>
