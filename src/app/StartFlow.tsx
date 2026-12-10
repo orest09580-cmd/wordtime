@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Emo, Ico } from '../components/Ico';
 import { useI18n } from '../lib/i18n';
 import { useAction, usePlayer, type Player } from '../lib/game';
 import { feedback } from '../lib/sfx';
@@ -112,7 +113,7 @@ function Onboarding({ onDone }: { onDone: () => void }) {
       {!setup ? (
         <div className="wt-onb-slide" key={i}>
           <div className="wt-onb-art">
-            {SLIDES[i].art === 'zina' ? <img src={`${IMG}zina-front-face.webp`} alt="" /> : <span>{SLIDES[i].art}</span>}
+            {SLIDES[i].art === 'zina' ? <img src={`${IMG}zina-front-face.webp`} alt="" /> : <span><Emo e={SLIDES[i].art} /></span>}
           </div>
           <h1>{L(SLIDES[i].title)}</h1>
           <p>{L(SLIDES[i].text)}</p>
@@ -178,7 +179,7 @@ function DailyFire({ me, onDone }: { me: Player; onDone: () => void }) {
   return (
     <div className="wt-start wt-fire" onClick={onDone}>
       <div className="wt-fire-glow" />
-      <div className="wt-fire-flame">🔥</div>
+      <div className="wt-fire-flame"><Ico name="fire" /></div>
       <div className="wt-fire-num">{streak}</div>
       <h1>{title}</h1>
       <p>{sub}</p>
@@ -223,14 +224,14 @@ function DailyGift({ onDone }: { onDone: () => void }) {
           <>
             <h2>{uk ? 'Гостинець від баби Зіни!' : 'Гостинец от бабы Зины!'}</h2>
             <p>{uk ? 'Онучку, я тобі дещо передала. Забирай, поки не охололо!' : 'Внучок, я тебе кое-что передала. Забирай, пока не остыло!'}</p>
-            <div className="wt-gift-box">{gift.icon}</div>
+            <div className="wt-gift-box"><Emo e={gift.icon} /></div>
             <button className="wt-btn-gold" disabled={busy} onClick={claim}>{busy ? '…' : uk ? 'Забрати' : 'Забрать'}</button>
             <button className="wt-onb-skip" onClick={onDone}>{uk ? 'Пізніше' : 'Позже'}</button>
           </>
         ) : (
           <>
             <h2>{uk ? 'Тримай!' : 'Держи!'}</h2>
-            <div className="wt-gift-box got">{got.icon}</div>
+            <div className="wt-gift-box got"><Emo e={got.icon} /></div>
             <div className="wt-gift-amount">{got.amount}</div>
             <button className="wt-btn-gold" onClick={onDone}>{uk ? 'Дякую, бабусю!' : 'Спасибо, бабуль!'}</button>
           </>

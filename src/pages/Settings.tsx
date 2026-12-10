@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Ico, withIcons } from '../components/Ico';
 import { useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
@@ -243,7 +244,7 @@ export default function Settings() {
           <div className="ref-card">
             <div className="ref-header">
               <span className="ref-title">{t('settings_ref_label', 'ПРИГЛАСИ ДРУГА')}</span>
-              <span className="ref-reward">+300 ⏳</span>
+              <span className="ref-reward">+300 <Ico name="time" /></span>
             </div>
             <div className="ref-stats">
               <div className="r-stat">
@@ -252,7 +253,7 @@ export default function Settings() {
               </div>
               <div className="r-stat" style={{ alignItems: 'flex-end' }}>
                 <span>{t('ref_stat_earned', 'ЗАРАБОТАНО:')}</span>
-                <strong className="earned">{(p?.referrals_count ?? 0) * 300} ⏳</strong>
+                <strong className="earned">{(p?.referrals_count ?? 0) * 300} <Ico name="time" /></strong>
               </div>
             </div>
             <div className="input-wrapper">
@@ -317,10 +318,10 @@ export default function Settings() {
                   value={name} onChange={(e) => setName(e.target.value)}
                 />
                 <button className="save-btn" style={nameBtn.style()} disabled={busy || !!nameBtn.state} onClick={saveName}>
-                  {nameBtn.state?.text ?? t('settings_save_btn_paid', 'СМЕНИТЬ (50 ⏳)')}
+                  {withIcons(nameBtn.state?.text ?? t('settings_save_btn_paid', 'СМЕНИТЬ (50 ⏳)'))}
                 </button>
               </div>
-              <div className="input-hint">{t('settings_name_hint_paid', 'Цена: 50 ⏳. От 4 до 16 символов (A-Z, 0-9). Изменить можно раз в 24 часа.')}</div>
+              <div className="input-hint">{withIcons(t('settings_name_hint_paid', 'Цена: 50 ⏳. От 4 до 16 символов (A-Z, 0-9). Изменить можно раз в 24 часа.'))}</div>
             </div>
           </div>
 

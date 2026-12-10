@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { Emo, Ico } from '../components/Ico';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
@@ -94,7 +95,7 @@ export default function Quests() {
       <main id="main-content">
         <div className="wt-header">
           <BackLink to="/" k="tab_story" fb="История" />
-          <div className="wt-pill" onClick={() => navigate('/shop')}><span className="ico">⏳</span>{fmt(p?.coins ?? 0)}</div>
+          <div className="wt-pill" onClick={() => navigate('/shop')}><span className="ico"><Ico name="time" /></span>{fmt(p?.coins ?? 0)}</div>
         </div>
 
         <div className="qx-hero">
@@ -103,7 +104,7 @@ export default function Quests() {
               <h1>{t('tab_quests_v2', 'Задания')}</h1>
               <span>{uk ? 'Виконуй і забирай TIME та силу' : 'Выполняй и забирай TIME и силу'}</span>
             </div>
-            <div className="qx-hero-ico">🎯</div>
+            <div className="qx-hero-ico"><Ico name="quest" /></div>
           </div>
           <div className="qx-hero-bar"><i style={{ width: `${stagesAll ? (stagesDone / stagesAll) * 100 : 0}%` }} /></div>
           <div className="qx-hero-row">
@@ -133,7 +134,7 @@ export default function Quests() {
                       className={`qx-card${finished ? ' done' : ''}${canClaim ? ' ready' : ''}`}
                       style={{ '--c': `var(--${q.color})`, '--cs': `var(--${q.color}-soft)`, '--cd': `var(--${q.color}-d)` } as React.CSSProperties}
                     >
-                      <div className="qx-ico">{finished ? '✓' : q.icon}</div>
+                      <div className="qx-ico">{finished ? '✓' : <Emo e={q.icon} />}</div>
                       <div className="qx-body">
                         <div className="qx-title">{tx(q.title)}</div>
                         <div className="qx-task">{finished ? (uk ? 'Усі етапи виконано' : 'Все этапы выполнены') : tx(q.task, { goal: stage.goal })}</div>
@@ -149,8 +150,8 @@ export default function Quests() {
                           </div>
                           {!finished && (
                             <div className="qx-rewards">
-                              {stage.c > 0 && <span>⏳ {stage.c}</span>}
-                              {stage.p > 0 && <span>💪 {stage.p}%</span>}
+                              {stage.c > 0 && <span><Ico name="time" /> {stage.c}</span>}
+                              {stage.p > 0 && <span><Ico name="power" /> {stage.p}%</span>}
                             </div>
                           )}
                         </div>

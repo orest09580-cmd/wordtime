@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Emo, Ico } from '../components/Ico';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
@@ -76,7 +77,7 @@ export default function Topup() {
       <main>
         <div className="wt-header">
           <BackLink to="/shop" k="tab_shop" fb="Магазин" />
-          <div className="wt-pill"><span className="ico">⏳</span>{fmt(p?.coins ?? 0)}</div>
+          <div className="wt-pill"><span className="ico"><Ico name="time" /></span>{fmt(p?.coins ?? 0)}</div>
         </div>
 
         <div className="tx-hero">
@@ -91,16 +92,16 @@ export default function Topup() {
           <button className="tx-starter" onClick={() => buy('starter')}>
             <span className="tx-starter-badge">{uk ? 'Тільки 1 раз' : 'Только 1 раз'} · −67%</span>
             <div className="tx-starter-top">
-              <span className="tx-starter-ico">🚀</span>
+              <span className="tx-starter-ico"><Ico name="rocket" /></span>
               <div>
                 <b>{uk ? 'Стартовий набір' : 'Стартовый набор'}</b>
                 <small>{uk ? 'Найвигідніша пропозиція в грі' : 'Самое выгодное предложение в игре'}</small>
               </div>
             </div>
             <div className="tx-starter-items">
-              <span>⏳ 8 000</span>
-              <span>🧺 ×2</span>
-              <span>⚡ {uk ? 'x2 сила на добу' : 'x2 сила на сутки'}</span>
+              <span><Ico name="time" /> 8 000</span>
+              <span><Ico name="basket" /> ×2</span>
+              <span><Ico name="boost" /> {uk ? 'x2 сила на добу' : 'x2 сила на сутки'}</span>
             </div>
             <div className="tx-starter-buy">
               <s>299</s>
@@ -121,10 +122,10 @@ export default function Topup() {
                 onClick={() => buy(pk.id)}
               >
                 {pk.tag && <span className="tx-pack-tag">{tx(pk.tag)}</span>}
-                <span className="tx-pack-ico">{pk.icon}</span>
+                <span className="tx-pack-ico"><Emo e={pk.icon} /></span>
                 <span className="tx-pack-text">
                   <small>{tx(pk.name)}</small>
-                  <b>{fmt(pk.coins)} ⏳</b>
+                  <b>{fmt(pk.coins)} <Ico name="time" /></b>
                   {b > 0 && <em>+{b}% {uk ? 'вигоди' : 'выгоды'}</em>}
                 </span>
                 <span className="tx-pack-buy">

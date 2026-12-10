@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Page } from '../components/Page';
 import { Badge, ACHIEVEMENTS } from '../components/Badge';
 import { CalendarIcon, CoinIcon, FlameIcon, IconChevron, IconGear} from '../components/Icons';
+import { Emo, Ico } from '../components/Ico';
 import { useI18n } from '../lib/i18n';
 import { usePlayer } from '../lib/game';
 import { daysSince, fmt } from '../lib/format';
@@ -78,7 +79,7 @@ export default function Profile() {
         <div className="pf-stats">
           <div className="pf-stat"><span className="pf-stat-ico"><FlameIcon off={!streak} /></span><b>{streak}</b><small>{t('pf_streak', 'дней подряд')}</small></div>
           <div className="pf-stat" onClick={() => navigate('/topup')}><span className="pf-stat-ico"><CoinIcon /></span><b>{fmt(p.coins)}</b><small>TIME</small></div>
-          <div className="pf-stat"><span className="pf-stat-ico">⭐</span><b>{fmt(p.wp_exp)}</b><small>{t('pf_wp_xp', 'опыт Word Pass')}</small></div>
+          <div className="pf-stat"><span className="pf-stat-ico"><Ico name="exp" /></span><b>{fmt(p.wp_exp)}</b><small>{t('pf_wp_xp', 'опыт Word Pass')}</small></div>
           <div className="pf-stat"><span className="pf-stat-ico"><CalendarIcon /></span><b>{daysSince(p.created_at)}</b><small>{t('pf_days', 'дней в игре')}</small></div>
         </div>
 
@@ -101,7 +102,7 @@ export default function Profile() {
         <div className="wt-card pf-links">
           {LINKS.map((l) => (
             <button key={l.to} className="pf-link" onClick={() => { haptic.tap(); navigate(l.to); }}>
-              <span className="pf-link-ico" style={{ background: `var(--${l.c}-soft)` }}>{l.icon}</span>
+              <span className="pf-link-ico" style={{ background: `var(--${l.c}-soft)` }}><Emo e={l.icon} /></span>
               <span className="pf-link-text">{t(l.key, l.fb)}</span>
               <IconChevron />
             </button>

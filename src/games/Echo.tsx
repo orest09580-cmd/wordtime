@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Ico } from '../components/Ico';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
@@ -142,7 +143,7 @@ export default function Echo() {
           <div className="mod-title">{t('echo_level_passed', 'УРОВЕНЬ ПРОЙДЕН!')}</div>
           <div style={{ fontSize: 40, margin: '15px 0',  }}>🎉</div>
           <div style={{ color: 'var(--gold)', fontSize: 16, fontWeight: 900, marginBottom: 25 }}>
-            +{done ?? 5} ⭐ <span>{t('echo_exp_added', 'ОПЫТА')}</span>
+            +{done ?? 5} <Ico name="exp" /> <span>{t('echo_exp_added', 'ОПЫТА')}</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <button className="mod-btn" onClick={nextLevel}>{t('btn_next_level', 'СЛЕДУЮЩИЙ УРОВЕНЬ')}</button>

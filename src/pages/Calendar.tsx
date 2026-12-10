@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Emo } from '../components/Ico';
 import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
 import { useI18n } from '../lib/i18n';
@@ -65,7 +66,7 @@ export default function Calendar() {
             return (
               <div key={day} className={`day-card ${status}${c.isCase ? ' case-day' : ''}`} onClick={status === 'today' ? claimToday : undefined}>
                 <div className="day-num">{t('day_word', 'ДЕНЬ')} {day}</div>
-                <div className="day-icon">{c.icon}</div>
+                <div className="day-icon"><Emo e={c.icon} /></div>
                 <div className="day-reward">{label}</div>
               </div>
             );
@@ -75,7 +76,7 @@ export default function Calendar() {
 
       <div className={`reward-overlay${reward ? ' show' : ''}`}>
         <div className="reward-card">
-          <div className="r-icon">{reward?.icon ?? '🎁'}</div>
+          <div className="r-icon"><Emo e={reward?.icon ?? '🎁'} /></div>
           <div className="r-title">{reward?.title}</div>
           <div className="r-amount">{reward?.amount}</div>
           <button className="r-btn" onClick={() => { haptic.tap(); setReward(null); }}>{t('btn_great', 'ОТЛИЧНО')}</button>

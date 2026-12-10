@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Emo, Ico } from '../components/Ico';
 import { Page } from '../components/Page';
 import { useNavigate } from 'react-router-dom';
 import { useI18n } from '../lib/i18n';
@@ -102,13 +103,13 @@ export default function Shop() {
     return (
       <button key={item.id} className={`sx-item${wide ? ' wide' : ''}${full ? ' owned' : ''}`} style={vars(item.color)} onClick={() => { haptic.tap(); setPick(item); }}>
         {item.tag && !full && <span className="sx-tag">{tx(item.tag)}</span>}
-        <span className="sx-item-ico">{item.icon}</span>
+        <span className="sx-item-ico"><Emo e={item.icon} /></span>
         <span className="sx-item-text">
           <b>{tx(item.name)}</b>
           <small>{tx(item.desc)}</small>
           {active > 0 && <em className="sx-live">● {left(active, uk)}</em>}
         </span>
-        <span className={`sx-price${coins < item.price && !full ? ' short' : ''}`}>{full ? tx(full) : <>⏳ {fmt(item.price)}</>}</span>
+        <span className={`sx-price${coins < item.price && !full ? ' short' : ''}`}>{full ? tx(full) : <><Ico name="time" /> {fmt(item.price)}</>}</span>
       </button>
     );
   };
@@ -121,21 +122,21 @@ export default function Shop() {
       <main id="main-content">
         <div className="wt-header">
           <h1>{uk ? 'Магазин' : 'Магазин'}</h1>
-          <button className="wt-pill" onClick={() => navigate('/topup')}><span className="ico">⏳</span>{fmt(coins)} <b className="shop-plus">+</b></button>
+          <button className="wt-pill" onClick={() => navigate('/topup')}><span className="ico"><Ico name="time" /></span>{fmt(coins)} <b className="shop-plus">+</b></button>
         </div>
 
         <div className="sx-wallet">
           <div className="sx-wallet-top">
             <div>
               <small>{uk ? 'Твій баланс' : 'Твой баланс'}</small>
-              <b>⏳ {fmt(coins)}</b>
+              <b><Ico name="time" /> {fmt(coins)}</b>
             </div>
-            <button className="sx-wallet-btn" onClick={() => { haptic.tap(); navigate('/topup'); }}>💎 {uk ? 'Поповнити' : 'Пополнить'}</button>
+            <button className="sx-wallet-btn" onClick={() => { haptic.tap(); navigate('/topup'); }}><Ico name="gem" /> {uk ? 'Поповнити' : 'Пополнить'}</button>
           </div>
           <div className="sx-links">
             {LINKS.slice(1).map((l) => (
               <button key={l.to} className="sx-link" onClick={() => { haptic.tap(); navigate(l.to); }}>
-                <span>{l.icon}</span>{uk ? l.uk : l.ru}
+                <span><Emo e={l.icon} /></span>{uk ? l.uk : l.ru}
                 {l.to === '/wordpass' && wpReady > 0 && <span className="wt-count">{wpReady}</span>}
               </button>
             ))}
@@ -148,12 +149,12 @@ export default function Shop() {
         <h2 className="wt-section-title">{uk ? 'Вогник' : 'Огонёк'}</h2>
         <div className="sx-streak">
           <div className="sx-streak-top">
-            <div className="sx-flame">🔥<b>{streak}</b></div>
+            <div className="sx-flame"><Ico name="fire" /><b>{streak}</b></div>
             <div className="sx-streak-text">
               <b>{uk ? `Серія ${streak} дн.` : `Серия ${streak} дн.`}</b>
               <small>
                 {shield >= 0
-                  ? (uk ? `🛡️ Щит діє ще ${Math.max(1, shield)} дн.` : `🛡️ Щит действует ещё ${Math.max(1, shield)} дн.`)
+                  ? <><Ico name="shield" /> {uk ? `Щит діє ще ${Math.max(1, shield)} дн.` : `Щит действует ещё ${Math.max(1, shield)} дн.`}</>
                   : (uk ? 'Пропустиш день, і серія згорить. Щит її збереже.' : 'Пропустишь день, и серия сгорит. Щит её сохранит.')}
               </small>
             </div>
@@ -173,7 +174,7 @@ export default function Shop() {
           {pick && (
             <>
               <div className="sx-sheet-grip" />
-              <div className="sx-sheet-ico">{pick.icon}</div>
+              <div className="sx-sheet-ico"><Emo e={pick.icon} /></div>
               <div className="sx-sheet-name">{tx(pick.name)}</div>
               <div className="sx-sheet-desc">{tx(pick.desc)}</div>
               {pickActive > 0 && <div className="sx-sheet-note">{uk ? 'Вже працює' : 'Уже работает'}: {left(pickActive, uk)}. {uk ? 'Час додасться.' : 'Время добавится.'}</div>}
@@ -181,11 +182,11 @@ export default function Shop() {
                 <button className="sx-sheet-btn" disabled>{tx(pickFull)}</button>
               ) : coins < pick.price ? (
                 <>
-                  <div className="sx-sheet-note">{uk ? 'Не вистачає' : 'Не хватает'} ⏳ {fmt(pick.price - coins)}</div>
-                  <button className="sx-sheet-btn alt" onClick={() => { setPick(null); navigate('/topup'); }}>💎 {uk ? 'Поповнити' : 'Пополнить'}</button>
+                  <div className="sx-sheet-note">{uk ? 'Не вистачає' : 'Не хватает'} <Ico name="time" /> {fmt(pick.price - coins)}</div>
+                  <button className="sx-sheet-btn alt" onClick={() => { setPick(null); navigate('/topup'); }}><Ico name="gem" /> {uk ? 'Поповнити' : 'Пополнить'}</button>
                 </>
               ) : (
-                <button className="sx-sheet-btn" disabled={busy} onClick={() => buy(pick)}>{uk ? 'Купити за' : 'Купить за'} ⏳ {fmt(pick.price)}</button>
+                <button className="sx-sheet-btn" disabled={busy} onClick={() => buy(pick)}>{uk ? 'Купити за' : 'Купить за'} <Ico name="time" /> {fmt(pick.price)}</button>
               )}
               <button className="sx-sheet-cancel" onClick={() => setPick(null)}>{uk ? 'Скасувати' : 'Отмена'}</button>
             </>
@@ -195,7 +196,7 @@ export default function Shop() {
 
       <div className={`success-overlay${success ? ' show' : ''}`}>
         <div className="success-card">
-          <div className="s-icon">{success?.icon ?? '✅'}</div>
+          <div className="s-icon"><Emo e={success?.icon ?? '✅'} /></div>
           <div className="s-title">{uk ? 'Готово!' : 'Готово!'}</div>
           <div className="s-desc">{success ? tx(success.done) : ''}</div>
           <button className="s-btn" onClick={() => { haptic.tap(); setSuccess(null); }}>{uk ? 'Чудово' : 'Отлично'}</button>

@@ -3,6 +3,7 @@ import { onReward, type RewardEvent } from '../lib/fx';
 import { useI18n } from '../lib/i18n';
 import { haptic } from '../lib/telegram';
 import { CoinIcon, StarIcon } from './Icons';
+import { Ico } from './Ico';
 
 /** Counts from `from` to `to` with an ease-out, starting after `delay` ms. */
 function useCountUp(to: number, from = 0, ms = 700, delay = 0) {
@@ -25,7 +26,7 @@ type Kind = 'exp' | 'coins' | 'keys' | 'power';
 
 function Chip({ kind, value, i, label }: { kind: Kind; value: number; i: number; label: string }) {
   const n = useCountUp(value, 0, 650, 120 + i * 90);
-  const ico = kind === 'exp' ? <StarIcon /> : kind === 'coins' ? <CoinIcon /> : <span className="fx-emoji">{kind === 'keys' ? '🔑' : '💪'}</span>;
+  const ico = kind === 'exp' ? <StarIcon /> : kind === 'coins' ? <CoinIcon /> : <span className="fx-emoji"><Ico name={kind === 'keys' ? 'key' : 'power'} /></span>;
   return (
     <div className={`fx-chip fx-${kind}`} style={{ animationDelay: `${i * 90}ms` }}>
       <span className="fx-chip-ico">{ico}</span>
