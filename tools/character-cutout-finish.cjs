@@ -3,7 +3,7 @@
 const sharp = require('sharp');
 const M = 'E:/Проекты/newwordtime/marketing/characters/';
 const O = 'E:/Проекты/newwordtime/wordtime-web/public/story/';
-const NAMES = ['me', 'ash', 'albert', 'penny', 'clerk', 'rusty', 'gary'];
+const NAMES = ['ash', 'albert', 'penny', 'clerk', 'rusty', 'gary'];
 const FADE = { gary: 0 }; // the pigeon stands on his feet: no fade
 
 (async () => {
