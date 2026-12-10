@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { MOCK } from '../lib/devMock';
 import { Emo, Ico } from '../components/Ico';
 import { useI18n } from '../lib/i18n';
 import { useAction, usePlayer, type Player } from '../lib/game';
@@ -32,7 +33,10 @@ type Step = 'onboard' | 'fire' | 'gift' | 'done';
 const DEMO = import.meta.env.DEV ? new URLSearchParams(location.search).get('demo') as Step | null : null;
 const DEMO_ME = { streak: 6, last_played_date: new Date(Date.now() - 86_400_000).toISOString().slice(0, 10), streak_shield_until: null, calendar_month: '', calendar_claimed: [], target_lang: 'en' } as unknown as Player;
 
-export function StartFlow() {
+// dev only: games check without the start flow
+export function StartFlow() { return MOCK ? null : <StartFlowInner />; }
+
+function StartFlowInner() {
   const { data: real } = usePlayer();
   const me = real ?? (DEMO ? DEMO_ME : undefined);
   const [step, setStep] = useState<Step | null>(DEMO);

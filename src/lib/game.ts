@@ -1,4 +1,5 @@
 // Player state, typed RPC calls and shared game helpers.
+import { MOCK, MOCK_PLAYER, MOCK_WORDS } from './devMock';
 import { useCallback, useState } from 'react';
 import { story } from '../story/state';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -106,6 +107,7 @@ export function usePlayer() {
   return useQuery({
     queryKey: ['player'],
     queryFn: async () => {
+      if (MOCK) return MOCK_PLAYER;
       const { data, error } = await supabase.from('players').select('*').single();
       if (error) throw error;
       return data as unknown as Player;
@@ -119,6 +121,7 @@ export function useProgress() {
     queryKey: ['progress', player?.target_lang],
     enabled: !!player,
     queryFn: async () => {
+      if (MOCK) return [] as Progress[];
       const { data, error } = await supabase.from('player_progress').select('*').eq('target_lang', player!.target_lang);
       if (error) throw error;
       return (data ?? []) as unknown as Progress[];
@@ -139,6 +142,7 @@ export function useLanguageLocale() {
 }
 
 export async function fetchWords(from: number, to?: number): Promise<WordItem[]> {
+  if (MOCK) return MOCK_WORDS().slice(Math.max(0, (from - 1) * 5) % 15, Math.max(0, (from - 1) * 5) % 15 + Math.max(5, ((to ?? from) - from + 1) * 5));
   const { data, error } = await supabase.rpc('lesson_words' as never, { p_from: from, p_to: to ?? from } as never);
   if (error) throw new GameError(error.message);
   return (data ?? []) as unknown as WordItem[];

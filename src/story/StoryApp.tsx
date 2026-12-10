@@ -14,7 +14,7 @@ import { CLIENT_MS, levelOf, makeOrder, payBonus, type Order } from './rush';
 const OWNER_TG = 603628462;
 import { speak } from '../lib/tts';
 import { shuffle } from '../games/common';
-import { chapterGame, useStartMode } from '../pages/Mode';
+import { GameIcon, chapterGame, useStartMode } from '../pages/Mode';
 import { ALL_EPISODES, CHAPTERS, JOB_WORDS, NEXT_TEASER, allDone, chapterOfEpisode, currentChapter } from './content';
 import {
   LESSON_POWER, POWER_CAP, POWER_PRICE, boosted, TICKET_PRICE, UPGRADES, clientPay, livePower, mealFood, stallEarned, stallRate, story,
@@ -487,7 +487,7 @@ function Hub() {
                         <div className="st-ep-games-hint">{tx(UI.needKeysHint)}</div>
                       </div>
                       <button className="wt-btn block big st-ep-play st-ep-games-btn" onClick={() => void open(ep)}>
-                        {game.icon} {tx(UI.getKeys)}
+                        <GameIcon id={game.id} size={26} /> {tx(UI.getKeys)}
                         <small className="st-cost">{tx(UI.keysLeft, { n: needK - s.keys })}</small>
                       </button>
                     </>
