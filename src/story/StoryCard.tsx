@@ -54,7 +54,7 @@ export function StoryMeCard() {
   const navigate = useNavigate();
   return (
     <div className="wt-card tap home-story-me" onClick={() => { haptic.tap(); navigate('/story/me'); }}>
-      <img src={`${IMG}zina-face.webp`} alt="" />
+      <img src={`${IMG}me-face.webp`} alt="" />
       <div className="home-story-me-body">
         <b>{uk ? 'Мій онук' : 'Мой внук'}{s.name ? ` · ${s.name}` : ''}</b>
         <span>£ {s.money} · ❤ {s.health} · 🍗 {s.food} · 👵 {s.sus}%</span>
