@@ -6,6 +6,7 @@ import { fetchWords, useAction, type WordItem } from '../lib/game';
 import { useSpeak } from '../lib/useSpeak';
 import { haptic } from '../lib/telegram';
 import { shuffle } from './common';
+import { RewardChips } from '../components/RewardFx';
 import { GameLoader, GameOver, GamePage, GameProgress, useL, useLives } from './kit';
 
 interface ReviewWord extends WordItem { misses: number }
@@ -128,6 +129,7 @@ export default function Review() {
           <img className="rv-zina" src={`${import.meta.env.BASE_URL}story/zina.webp`} alt="" />
           <div className="gk-word">{total ? tx(TX.done) : tx(TX.empty)}</div>
           <p>{saving ? '…' : total ? tx(TX.doneSub).replace('{n}', String(cleared)).replace('{exp}', String(earned)) : tx(TX.emptySub)}</p>
+          <RewardChips show={done} />
           <button className="gk-btn" data-vibe onClick={() => navigate('/play')}>{tx(TX.toLessons)}</button>
         </div>
       )}

@@ -6,7 +6,7 @@ import { useI18n } from '../lib/i18n';
 import { useAction, usePlayer, wpClaimable, type Player } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { fmt } from '../lib/format';
-import { story, useStory } from '../story/state';
+import { useStory } from '../story/state';
 import { liveStreak, shieldLeft } from './Home';
 
 interface L { ru: string; uk: string }
@@ -91,7 +91,6 @@ export default function Shop() {
     haptic.tap();
     try {
       await run('shop_buy', { p_item: item.id });
-      if (item.id === 'story_power') void story.sync().catch(() => undefined); // the drinks arrive with the save
       haptic.success();
       setPick(null);
       setSuccess(item);

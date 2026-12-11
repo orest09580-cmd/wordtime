@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { onReward, type RewardEvent } from '../lib/fx';
+import { claimRewards, onClaim, onReward, rewardsClaimed, type RewardEvent } from '../lib/fx';
 import { useI18n } from '../lib/i18n';
 import { haptic } from '../lib/telegram';
 import { CoinIcon, StarIcon } from './Icons';
@@ -38,17 +38,28 @@ function Chip({ kind, value, i, label }: { kind: Kind; value: number; i: number;
 
 const SPARKS = Array.from({ length: 12 }, (_, i) => i);
 
-function Burst({ e }: { e: RewardEvent }) {
+/** «ключ / ключа / ключей», «энергетик / энергетика / энергетиков». */
+function plural(n: number, one: string, few: string, many: string) {
+  const a = n % 10, b = n % 100;
+  return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
+}
+
+function useChips(e: RewardEvent) {
   const { lang } = useI18n();
   const uk = lang === 'uk';
   const keys = e.keys ?? 0;
+  const drinks = e.drinks ?? 0;
   const label: Record<Kind, string> = {
     exp: 'EXP',
     coins: 'TIME',
-    keys: uk ? (keys === 1 ? 'ключ' : 'ключі') : (keys === 1 ? 'ключ' : 'ключа'),
-    drinks: uk ? 'енергетик' : 'энергетик',
+    keys: uk ? plural(keys, 'ключ', 'ключі', 'ключів') : plural(keys, 'ключ', 'ключа', 'ключей'),
+    drinks: uk ? plural(drinks, 'енергетик', 'енергетики', 'енергетиків') : plural(drinks, 'энергетик', 'энергетика', 'энергетиков'),
   };
-  const chips = ([['coins', e.coins], ['keys', keys], ['drinks', e.drinks ?? 0], ['exp', e.exp]] as const).filter(([, v]) => v > 0);
+  return { chips: ([['coins', e.coins], ['keys', keys], ['drinks', drinks], ['exp', e.exp]] as const).filter(([, v]) => v > 0), label };
+}
+
+function Burst({ e }: { e: RewardEvent }) {
+  const { chips, label } = useChips(e);
   if (!chips.length) return null;
   return (
     <div className="fx-burst" key={e.id}>
@@ -66,11 +77,33 @@ function Burst({ e }: { e: RewardEvent }) {
 export function RewardFx() {
   const [burst, setBurst] = useState<RewardEvent | null>(null);
 
+  useEffect(() => onClaim(() => setBurst(null)), []);
   useEffect(() => onReward((e) => {
+    if (rewardsClaimed()) return; // a result window shows it
     setBurst(e);
     window.setTimeout(() => setBurst((cur) => (cur?.id === e.id ? null : cur)), 2100);
     haptic.tap();
   }), []);
 
   return burst ? <Burst e={burst} key={burst.id} /> : null;
+}
+
+/** The same chips inside a result window (game over, level passed): no popup over the window. */
+export function RewardChips({ show }: { show: boolean }) {
+  const [e, setE] = useState<RewardEvent | null>(null);
+  useEffect(() => {
+    if (!show) { setE(null); return; }
+    const { recent, release } = claimRewards();
+    setE(recent);
+    const off = onReward(setE);
+    return () => { off(); release(); };
+  }, [show]);
+  if (!e) return null;
+  return <InlineChips e={e} key={e.id} />;
+}
+
+function InlineChips({ e }: { e: RewardEvent }) {
+  const { chips, label } = useChips(e);
+  if (!chips.length) return null;
+  return <div className="fx-inline">{chips.map(([k, v], i) => <Chip key={k} kind={k} value={v} i={i} label={label[k]} />)}</div>;
 }

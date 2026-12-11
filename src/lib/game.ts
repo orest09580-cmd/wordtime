@@ -1,7 +1,7 @@
 // Player state, typed RPC calls and shared game helpers.
 import { MOCK, MOCK_PLAYER, MOCK_WORDS } from './devMock';
 import { useCallback, useState } from 'react';
-import { story } from '../story/state';
+import { quietCredits, story } from '../story/state';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase, rpc, GameError } from './supabase';
 import { useI18n } from './i18n';
@@ -158,6 +158,10 @@ export function useWords(from: number | undefined, to?: number) {
   });
 }
 
+// Rewards that may hold power for the story: it arrives as energy drinks with the save, so the save is loaded right away
+// (quietly: the action's own screen already showed the reward, no second notice later).
+const GIVES_DRINKS = new Set(['claim_calendar', 'open_case', 'complete_quest', 'wp_claim', 'redeem_promo', 'shop_buy']);
+
 // Actions where gains are already shown by their own screen, or that only spend.
 const QUIET_FX = new Set(['set_languages', 'set_username', 'shop_buy', 'wp_buy_vip', 'set_notify', 'review_answer', 'claim_calendar', 'open_case']);
 
@@ -182,6 +186,7 @@ export function useAction() {
           drinks = Number(r.story_drinks ?? 0);
           void story.sync().catch(() => undefined);
         }
+        if (GIVES_DRINKS.has(fn)) { quietCredits(); void story.sync().catch(() => undefined); }
         let coins = 0;
         if (res && typeof res === 'object' && 'player' in res && res.player) {
           const old = qc.getQueryData<Player>(['player']);
