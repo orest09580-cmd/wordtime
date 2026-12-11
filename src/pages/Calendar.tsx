@@ -11,7 +11,7 @@ import { giftOfDay as dayConfig } from '../lib/gifts';
 
 const FALLBACK: Record<string, string> = {
   r_case_normal: 'ПОСЫЛКА', r_case_stylish: 'БОЛЬШАЯ ПОСЫЛКА', r_case_premium: 'ПОСЫЛКА С ПИРОЖКАМИ',
-  reward_power: 'СИЛА', reward_time: 'TIME',
+  reward_drinks: 'ЭНЕРГЕТИКИ', reward_time: 'TIME',
 };
 
 export default function Calendar() {
@@ -33,11 +33,11 @@ export default function Calendar() {
       const r = await run<{ rewardType: string; amount: number }>('claim_calendar');
       haptic.success();
       const isCase = r.rewardType.startsWith('case_');
-      const key = isCase ? `r_${r.rewardType}` : r.rewardType === 'power' ? 'reward_power' : 'reward_time';
+      const key = isCase ? `r_${r.rewardType}` : r.rewardType === 'power' ? 'reward_drinks' : 'reward_time';
       setReward({
         icon: rewardIcon(r.rewardType),
         title: t(key, FALLBACK[key]),
-        amount: isCase ? t('gifts_parcel_added', '+1 посылка') : r.rewardType === 'power' ? `+${r.amount}%` : `+${r.amount}`,
+        amount: isCase ? t('gifts_parcel_added', '+1 посылка') : r.rewardType === 'power' ? `+${Math.ceil(r.amount / 10)}` : `+${r.amount}`,
       });
     } catch { /* toast shown */ }
   }

@@ -19,7 +19,7 @@ import { shuffle } from '../games/common';
 import { GameIcon, chapterGame, useStartMode } from '../pages/Mode';
 import { ALL_EPISODES, CHAPTERS, JOB_WORDS, NEXT_TEASER, allDone, chapterOfEpisode, currentChapter } from './content';
 import {
-  LESSON_POWER, POWER_CAP, POWER_PRICE, boosted, TICKET_PRICE, UPGRADES, clientPay, livePower, mealFood, stallEarned, stallRate, story,
+  DRINK_POWER, LESSON_DRINKS, POWER_CAP, POWER_PRICE, boosted, TICKET_PRICE, UPGRADES, clientPay, livePower, mealFood, stallEarned, stallRate, story,
   storyError, upgradePrice, useStory, waitFor,
   type StoryState,
 } from './state';
@@ -128,14 +128,21 @@ const UI = {
   start: r('Начать', 'Почати'),
   free: r('бесплатно', 'безкоштовно'),
   earnHint: r('Заработай фунты у Эша, внизу экрана', 'Зароби фунти в Еша, внизу екрана'),
-  lessonHint: r('Каждый урок в обычных играх даёт +{n}% силы', 'Кожен урок у звичайних іграх дає +{n}% сили'),
+  lessonHint: r('Каждый урок в играх даёт энергетик ⚡ (+10% силы)', 'Кожен урок в іграх дає енергетик ⚡ (+10% сили)'),
+  drinks: r('Энергетики', 'Енергетики'),
+  drink: r('Выпить +{n}%', 'Випити +{n}%'),
+  drinkFull: r('Сила полная, энергетики ждут', 'Сила повна, енергетики чекають'),
+  drinkNone: r('Энергетики дают за уроки в играх', 'Енергетики дають за уроки в іграх'),
+  drinkDone: r('Глоток! +{n}% силы', 'Ковток! +{n}% сили'),
+  wayDrink: r('Выпить энергетик', 'Випити енергетик'),
+  wayDrinkDesc: r('+{n}% силы · у тебя {m}', '+{n}% сили · у тебе {m}'),
   needPower: r('Для эпизода нужно {n}% силы', 'Для епізоду потрібно {n}% сили'),
   wayWait: r('Подождать', 'Зачекати'),
   wayWaitDesc: r('Выйди из игры: сила наберётся за {t}', 'Вийди з гри: сила набереться за {t}'),
   wayLesson: r('Пройти урок', 'Пройти урок'),
-  wayLessonDesc: r('+{n}% силы за каждую игру', '+{n}% сили за кожну гру'),
-  wayBuy: r('Купить силу 100%', 'Купити силу 100%'),
-  wayBuyDesc: r('Сразу полный бак', 'Одразу повний бак'),
+  wayLessonDesc: r('+{n} энергетик ⚡ и ключ за каждую игру', '+{n} енергетик ⚡ і ключ за кожну гру'),
+  wayBuy: r('Ящик энергетиков ×10', 'Ящик енергетиків ×10'),
+  wayBuyDesc: r('Хватит на полный бак', 'Вистачить на повний бак'),
   wayBuyErr: r('Покупка пока не работает: скоро включим', 'Покупка поки не працює: скоро ввімкнемо'),
   alertHungry: r('Внук голодный', 'Онук голодний'),
   alertSick: r('Внук заболел', 'Онук захворів'),
@@ -293,6 +300,39 @@ export function PowerBar({ s, now, compact }: { s: StoryState; now: number; comp
       </div>
       <div className="st-power-bar"><i style={{ width: `${Math.min(100, (p.value / p.cap) * 100)}%` }} />{over && <em style={{ width: `${Math.min(100, ((p.value - p.cap) / p.cap) * 100)}%` }} />}</div>
       {!compact && <div className="st-power-sub">{p.full ? (over ? tx(UI.powerOver) : tx(UI.powerFull)) : tx(UI.powerNext, { t: fmtTime(p.nextIn) })}</div>}
+      {!compact && <DrinkRow s={s} />}
+    </div>
+  );
+}
+
+/** ⚡ Energy drinks under the power bar: how many there are and «Выпить +10%» while power is not full. */
+export function DrinkRow({ s }: { s: StoryState }) {
+  const tx = useTx();
+  const [busy, setBusy] = useState(false);
+  const [pop, setPop] = useState(0);
+  const full = s.power >= POWER_CAP;
+  const can = !full && s.drinks > 0 && !busy;
+  const drink = async () => {
+    if (!can) { haptic.error(); return; }
+    setBusy(true);
+    try { await story.drink(); haptic.success(); setPop((n) => n + 1); }
+    catch (e) {
+      haptic.error();
+      const code = storyError(e);
+      toast(code === 'NO_DRINKS' ? tx(UI.drinkNone) : code === 'POWER_FULL' ? tx(UI.drinkFull) : tx(UI.netErr), 'error');
+    } finally { setBusy(false); }
+  };
+  return (
+    <div className={`st-drinks${s.drinks > 0 ? '' : ' empty'}`}>
+      <span className="st-drinks-ico" key={pop}><Ico name={s.drinks > 0 ? 'drink' : 'drinkempty'} /></span>
+      <span className="st-drinks-text">
+        <b>{tx(UI.drinks)} ×{s.drinks}</b>
+        <small>{s.drinks === 0 ? tx(UI.drinkNone) : full ? tx(UI.drinkFull) : tx(UI.drinkDone, { n: DRINK_POWER })}</small>
+      </span>
+      <button className="st-drink-btn" disabled={!can} onClick={(e) => { e.stopPropagation(); void drink(); }} data-vibe>
+        {tx(UI.drink, { n: DRINK_POWER })}
+      </button>
+      {pop > 0 && <span className="st-drink-pop" key={`p${pop}`}>+{DRINK_POWER}%</span>}
     </div>
   );
 }
@@ -325,8 +365,16 @@ function PowerSheet({ s, now, need, onClose }: { s: StoryState; now: number; nee
   const [err, setErr] = useState(false);
   useEffect(() => { if (livePower(s, now).value >= need) onClose(); }, [s, now, need, onClose]);
   const buy = async () => {
-    try { await run('shop_buy', { p_item: 'story_power' }, { silent: true }); haptic.success(); onClose(); }
+    try { await run('shop_buy', { p_item: 'story_power' }, { silent: true }); haptic.success(); await story.sync().catch(() => undefined); }
     catch { haptic.error(); setErr(true); }
+  };
+  const [drinking, setDrinking] = useState(false);
+  const drink = async () => {
+    if (drinking) return;
+    setDrinking(true);
+    try { await story.drink(); haptic.success(); }
+    catch { haptic.error(); toast(tx(UI.netErr), 'error'); }
+    finally { setDrinking(false); }
   };
   return (
     <div className="st-sheet-bg" onClick={onClose}>
@@ -335,17 +383,24 @@ function PowerSheet({ s, now, need, onClose }: { s: StoryState; now: number; nee
         <ZinaSays text={ZINA.noPower} />
         <PowerBar s={s} now={now} />
         <div className="st-sheet-need">{tx(UI.needPower, { n: need })}</div>
+        {s.drinks > 0 && (
+          <button className="st-way st-way-drink" disabled={drinking} onClick={drink} data-vibe>
+            <span className="st-way-ico gold"><Ico name="drink" /></span>
+            <span className="st-way-text"><b>{tx(UI.wayDrink)}</b><small>{tx(UI.wayDrinkDesc, { n: DRINK_POWER, m: s.drinks })}</small></span>
+            <span className="st-tag">›</span>
+          </button>
+        )}
         <button className="st-way" disabled>
           <span className="st-way-ico">⏳</span>
           <span className="st-way-text"><b>{tx(UI.wayWait)}</b><small>{tx(UI.wayWaitDesc, { t: fmtTime(wait) })}</small></span>
         </button>
         <button className="st-way" onClick={() => { haptic.tap(); navigate('/play'); }}>
           <span className="st-way-ico green">📚</span>
-          <span className="st-way-text"><b>{tx(UI.wayLesson)}</b><small>{tx(UI.wayLessonDesc, { n: LESSON_POWER })}</small></span>
+          <span className="st-way-text"><b>{tx(UI.wayLesson)}</b><small>{tx(UI.wayLessonDesc, { n: LESSON_DRINKS })}</small></span>
           <span className="st-tag">›</span>
         </button>
         <button className="st-way" disabled={busy} onClick={buy}>
-          <span className="st-way-ico gold">💪</span>
+          <span className="st-way-ico gold"><Ico name="drinkpack" /></span>
           <span className="st-way-text"><b>{tx(UI.wayBuy)}</b><small>{err ? tx(UI.wayBuyErr) : tx(UI.wayBuyDesc)}</small></span>
           <span className="st-price">{POWER_PRICE} ⏳</span>
         </button>
@@ -438,7 +493,7 @@ function Hub() {
           <PowerBar s={s} now={now} />
           <SusMeter sus={s.sus} />
           {tg?.initDataUnsafe.user?.id === OWNER_TG && (
-            <button className="st-dev" onClick={() => { haptic.success(); void story.devRefill().catch(() => toast(tx(UI.netErr), 'error')); }}>🛠 Тест: +50 🔑 и сила 100%</button>
+            <button className="st-dev" onClick={() => { haptic.success(); void story.devRefill().catch(() => toast(tx(UI.netErr), 'error')); }}>🛠 Тест: +50 🔑, +10 ⚡ и сила 100%</button>
           )}
           <div className="st-chapter-prog">
             <span>{tx(UI.chapterProg, { n: doneCount, m: CH.episodes.length })}</span>
@@ -525,7 +580,7 @@ function Hub() {
             </div>
           </>
         )}
-        {p.value < p.cap && <div className="st-foot-hint">{tx(UI.lessonHint, { n: LESSON_POWER })}</div>}
+        {p.value < p.cap && <div className="st-foot-hint">{tx(UI.lessonHint)}</div>}
       </main>
       {sheetNeed > 0 && <PowerSheet s={s} now={now} need={sheetNeed} onClose={closeSheet} />}
     </Page>

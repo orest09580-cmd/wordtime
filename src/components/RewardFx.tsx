@@ -22,15 +22,15 @@ function useCountUp(to: number, from = 0, ms = 700, delay = 0) {
   return v;
 }
 
-type Kind = 'exp' | 'coins' | 'keys' | 'power';
+type Kind = 'exp' | 'coins' | 'keys' | 'drinks';
 
 function Chip({ kind, value, i, label }: { kind: Kind; value: number; i: number; label: string }) {
   const n = useCountUp(value, 0, 650, 120 + i * 90);
-  const ico = kind === 'exp' ? <StarIcon /> : kind === 'coins' ? <CoinIcon /> : <span className="fx-emoji"><Ico name={kind === 'keys' ? 'key' : 'power'} /></span>;
+  const ico = kind === 'exp' ? <StarIcon /> : kind === 'coins' ? <CoinIcon /> : <span className="fx-emoji"><Ico name={kind === 'keys' ? 'key' : 'drink'} /></span>;
   return (
     <div className={`fx-chip fx-${kind}`} style={{ animationDelay: `${i * 90}ms` }}>
       <span className="fx-chip-ico">{ico}</span>
-      <span className="fx-chip-num">+{n.toLocaleString('ru-RU')}{kind === 'power' ? '%' : ''}</span>
+      <span className="fx-chip-num">+{n.toLocaleString('ru-RU')}</span>
       <span className="fx-chip-label">{label}</span>
     </div>
   );
@@ -46,9 +46,9 @@ function Burst({ e }: { e: RewardEvent }) {
     exp: 'EXP',
     coins: 'TIME',
     keys: uk ? (keys === 1 ? 'ключ' : 'ключі') : (keys === 1 ? 'ключ' : 'ключа'),
-    power: uk ? 'сили' : 'силы',
+    drinks: uk ? 'енергетик' : 'энергетик',
   };
-  const chips = ([['coins', e.coins], ['keys', keys], ['power', e.power ?? 0], ['exp', e.exp]] as const).filter(([, v]) => v > 0);
+  const chips = ([['coins', e.coins], ['keys', keys], ['drinks', e.drinks ?? 0], ['exp', e.exp]] as const).filter(([, v]) => v > 0);
   if (!chips.length) return null;
   return (
     <div className="fx-burst" key={e.id}>

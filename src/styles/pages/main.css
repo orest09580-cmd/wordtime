@@ -72,6 +72,8 @@
 .pg-main .home-story-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
 .pg-main .home-story-power { font-size: 13px; font-weight: 900; background: rgba(255,255,255,.22); padding: 5px 9px; border-radius: 99px; white-space: nowrap; }
 .pg-main .home-story-power.over { background: #FFE14D; color: #7A4B00; }
+.pg-main .home-story-power { display: inline-flex; align-items: center; gap: 4px; }
+.pg-main .home-story-sep { width: 1px; height: 12px; margin: 0 4px; background: rgba(255,255,255,.45); }
 .pg-main .home-story-btn { background: #fff; color: #E5533D; font-weight: 900; font-size: 15px; padding: 9px 16px; border-radius: 99px; box-shadow: 0 3px 0 rgba(0,0,0,.12); white-space: nowrap; }
 
 /* Gifts · Quests · Parcels: three small doors under Zina's card. */
