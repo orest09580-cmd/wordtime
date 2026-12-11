@@ -219,6 +219,7 @@ const WHO: Record<Who, { name: L; c: string; emoji?: string }> = {
   zina: { name: r('Баба Зина', 'Баба Зіна'), c: 'orange' },
   me: { name: r('{name}', '{name}'), c: 'blue' },
   ash: { name: r('Эш', 'Еш'), c: 'green', emoji: '🧔🏽' },
+  ashHurt: { name: r('Эш', 'Еш'), c: 'green', emoji: '🤕' },
   rusty: { name: r('Расти', 'Расті'), c: 'pink', emoji: '🕶️' },
   albert: { name: r('Альберт', 'Альберт'), c: 'teal', emoji: '👴🏻' },
   stewardess: { name: r('Стюардесса', 'Стюардеса'), c: 'blue', emoji: '👩🏼‍✈️' },
@@ -259,14 +260,14 @@ function Grandson({ size = 44 }: { size?: number }) {
  * Main characters drawn in Zina's style. In the chat they stand next to their line cut out, without a background,
  * like Zina on the chapter card (`public/story/<who>.webp`; Orest, 2026-12-10). Side characters keep their emoji sketches.
  */
-const PHOTO = new Set<Who>(['zina', 'me', 'ash', 'albert', 'penny', 'clerk', 'rusty', 'gary']);
+const PHOTO = new Set<Who>(['zina', 'me', 'ash', 'albert', 'penny', 'clerk', 'rusty', 'gary', 'police', 'birch', 'doctor', 'ashHurt']);
 
 function Face({ who, size = 44, mood }: { who: Who; size?: number; mood?: string }) {
   const w = WHO[who];
   const cls = `st-face${mood ? ` mood-${mood}` : ''}`;
   const badge = mood === 'angry' ? '😤' : mood === 'shock' ? '😱' : null;
   if (PHOTO.has(who)) {
-    const src = who === 'zina' && mood === 'angry' ? 'zina-sly' : who;
+    const src = who === 'zina' && mood === 'angry' ? 'zina-sly' : who === 'ashHurt' ? 'ash-hospital' : who;
     return (
       <span className={`st-figure-wrap${mood ? ` mood-${mood}` : ''}`} style={{ width: size * 1.7, height: size * 2 }}>
         <img className="st-figure" src={`${IMG}${src}.webp`} alt="" />
