@@ -1,5 +1,5 @@
-/** Episodes per chapter, in order. Chapter 2 and later are placeholders until they ship. */
-export const CHAPTER_SIZES = [10, 10, 10, 10, 10];
+/** Episodes per chapter, in order: one entry per released chapter (add one with every new chapter). */
+export const CHAPTER_SIZES = [10, 10, 10, 10, 10, 10];
 
 /** Episodes finished before chapter `ch` starts (chapter 1 starts at 0). */
 export const chapterStart = (ch: number) => CHAPTER_SIZES.slice(0, Math.max(0, ch - 1)).reduce((a, b) => a + b, 0)

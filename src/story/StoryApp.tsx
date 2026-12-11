@@ -758,17 +758,17 @@ function Player() {
 
   // Where players drop the story (Orest, 2026-12-10): opened, left half-way (closing the app counts), lost, finished.
   const track = useRef({ step: 0, total: ep?.steps.length ?? 0, ended: false, left: false });
-  track.current.step = Math.max(0, (ep?.steps.length ?? 0) - queue.length);
+  useEffect(() => { track.current.step = Math.max(0, (ep?.steps.length ?? 0) - queue.length); }, [ep, queue.length]);
   useEffect(() => {
-    if (!ep || isPrologue) return; // the server counts only chapter episodes
+    if (!ep) return;
     const send = (kind: string) => void rpc('story_track', { p_ep: ep.id, p_kind: kind, p_step: track.current.step, p_total: track.current.total }).catch(() => undefined);
     send('open');
     const leave = () => { if (!track.current.ended && !track.current.left) { track.current.left = true; send('leave'); } };
     window.addEventListener('pagehide', leave);
     return () => { window.removeEventListener('pagehide', leave); leave(); };
-  }, [ep, isPrologue]);
+  }, [ep]);
   const ended = (kind: 'finish' | 'lost') => {
-    if (!ep || isPrologue || track.current.ended) return;
+    if (!ep || track.current.ended) return;
     track.current.ended = true;
     void rpc('story_track', { p_ep: ep.id, p_kind: kind, p_step: track.current.step, p_total: track.current.total }).catch(() => undefined);
   };
@@ -778,9 +778,10 @@ function Player() {
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [feed.length, head, miss, done]);
   // An episode plays only after the server opened it (paid): a direct link to another one goes back to the chapter.
+  const { synced, current: openEp, done: doneEps } = s;
   useEffect(() => {
-    if (!isPrologue && s.synced && ep && s.current !== ep.id && !s.done.includes(ep.id) && !done && !lost) navigate('/story', { replace: true });
-  }, [isPrologue, s.synced, s.current, s.done, ep, done, lost, navigate]);
+    if (!isPrologue && synced && ep && openEp !== ep.id && !doneEps.includes(ep.id) && !done && !lost) navigate('/story', { replace: true });
+  }, [isPrologue, synced, openEp, doneEps, ep, done, lost, navigate]);
   // A listening question plays its phrase as soon as it shows up (the button replays it).
   useEffect(() => { if (head?.k === 'pick' && head.audio) void speak(head.audio, 'en-GB', 0.85, voiceOf(head.who ?? 'customer')); }, [head]);
 
@@ -1082,10 +1083,13 @@ function Job() {
 
   // time is up: the customer leaves, −1 £
   useEffect(() => {
-    if (phase !== 'play' || flash || !order || left > 0) return;
-    haptic.wrong();
-    next({ c: score.c, missed: score.missed + 1, combo: 0, earned: score.earned - 1 }, 1100, { i: -1, ok: false });
-  }, [left, phase, flash]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (phase !== 'play' || flash || !order) return;
+    const t = setTimeout(() => {
+      haptic.wrong();
+      next({ c: score.c, missed: score.missed + 1, combo: 0, earned: score.earned - 1 }, 1100, { i: -1, ok: false });
+    }, Math.max(0, CLIENT_MS - (Date.now() - roundAt)));
+    return () => clearTimeout(t);
+  }, [phase, flash, order, roundAt, score]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const answer = (i: number) => {
     if (flash || !order) return;

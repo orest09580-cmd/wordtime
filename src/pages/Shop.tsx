@@ -41,8 +41,8 @@ const SHIELDS: Item[] = [
 ];
 
 const PARCELS: Item[] = [
-  { id: 'case_normal', price: 200, icon: '📦', color: 'blue', name: r('Посылка', 'Посилка'), desc: r('Сила или TIME', 'Сила або TIME'), done: r('Посылка ждёт тебя', 'Посилка чекає на тебе') },
-  { id: 'case_stylish', price: 600, icon: '🧺', color: 'teal', name: r('Большая', 'Велика'), desc: r('Больше силы и TIME', 'Більше сили й TIME'), done: r('Посылка ждёт тебя', 'Посилка чекає на тебе') },
+  { id: 'case_normal', price: 200, icon: '📦', color: 'blue', name: r('Посылка', 'Посилка'), desc: r('TIME, энергетики, ключи и не только', 'TIME, енергетики, ключі й не тільки'), done: r('Посылка ждёт тебя', 'Посилка чекає на тебе') },
+  { id: 'case_stylish', price: 600, icon: '🧺', color: 'teal', name: r('Большая', 'Велика'), desc: r('Призы крупнее', 'Призи більші'), done: r('Посылка ждёт тебя', 'Посилка чекає на тебе') },
   { id: 'case_premium', price: 1500, icon: '🥧', color: 'orange', tag: r('Топ', 'Топ'), name: r('С пирожками', 'З пиріжками'), desc: r('Самая щедрая', 'Найщедріша'), done: r('Посылка ждёт тебя', 'Посилка чекає на тебе') },
 ];
 

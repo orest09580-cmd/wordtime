@@ -105,8 +105,8 @@ SQL Editor: https://supabase.com/dashboard/project/byyscovhwjmjbjooqolc/sql/new
 
 ## 4. Как сделать типовые вещи
 
-- **Новая глава** (выходит только целиком и сразу с озвучкой): `chapterN.ts` → в `CHAPTERS`, новый `NEXT_TEASER`; миграция:
-  `story_released()` +10 и обновлённая `story_episodes` (`tools/story-episodes-sql.mjs`), ключи в `KEYS_BY_CHAPTER` и на сервере;
+- **Новая глава** (выходит только целиком и сразу с озвучкой): `chapterN.ts` → в `CHAPTERS`, новый `NEXT_TEASER`, +1 в `CHAPTER_SIZES`
+  (`src/story/progress.ts`, иначе профиль врёт про главу); миграция: `story_released()` +10 (с `set search_path = ''`) и обновлённая `story_episodes` (`tools/story-episodes-sql.mjs`), ключи в `KEYS_BY_CHAPTER` и на сервере;
   новым героям голос (`voices.ts` + `tools/voice/voices.json`, мужчин — мужской); озвучка: `node tools/voice/collect.mjs`, затем
   `node tools/voice/generate.mjs` (4 потока `SHARD=0/4…3/4`), закоммитить `public/voice` и `voiceManifest.ts`; проверка `node tools/check-uk.mjs`.
 - **Новые иконки:** ChatGPT рисует 4 шт. листом 2×2 **без фона** в стиле `marketing/icons/v2/*` → лист в `marketing/icons/v2/N-имя1-имя2-имя3-имя4.*`
