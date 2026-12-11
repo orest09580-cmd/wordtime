@@ -513,8 +513,8 @@ WordTime — Telegram Mini App (@WordTimes_bot) для изучения англ
   `story_drink()` (ошибки NO_DRINKS, POWER_FULL), `story_lesson` отдаёт `story_drinks`. Награды на сервере по-прежнему считаются в %.
   Игра: строка «Энергетики ×N · Выпить +10%» под полоской силы, в окне «не хватает силы» первым вариант «Выпить энергетик»,
   в магазине «Ящик энергетиков» (10 шт, 50 TIME), на главной на карточке Зины сила и число энергетиков.
-  Иконки `drink`, `drinkopen`, `drinkpack`, `drinkempty` — пока временные; промпт для настоящих: `marketing\icons\PROMPT-energy.md`
-  (нарезать `tools/icons-cut-alpha.cjs`).
+  Иконки `drink`, `drinkopen`, `drinkpack`, `drinkempty` нарисовал ChatGPT по `marketing\icons\PROMPT-energy.md`,
+  лист `marketing\icons\v2\7-drink-drinkopen-drinkpack-drinkempty.png`, нарезка `tools/icons-cut-alpha.cjs`.
 - 2026-12-11: **Обучение на главной с бабой Зиной** (`src/components/HomeTour.tsx`). Загрузка и знакомство остаются; после первого
   входа на главную экран темнеет, по очереди подсвечиваются: история, сила и энергетики, вкладка «Уроки», гостинцы/задания/посылки,
   «Магазин», «Профиль» — Зина объясняет, кнопки «Дальше» и «Пропустить». Один раз (`wt_tour_home`); повторить — Настройки → «Обучение».
