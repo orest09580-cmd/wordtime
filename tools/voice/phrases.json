@@ -3225,6 +3225,11 @@
   "voice": "f"
  },
  {
+  "key": "ba0543f4",
+  "text": "Okay!",
+  "voice": "me"
+ },
+ {
   "key": "ba6c512d",
   "text": "No, it is very hot today.",
   "voice": "me"

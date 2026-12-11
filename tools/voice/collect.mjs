@@ -3,7 +3,7 @@ import { createServer } from 'vite';
 import fs from 'fs';
 
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
-const { CHAPTERS, JOB_WORDS } = await server.ssrLoadModule('/src/story/content.ts');
+const { CHAPTERS, JOB_WORDS, PROLOGUE } = await server.ssrLoadModule('/src/story/content.ts');
 const { voiceKey, voiceText } = await server.ssrLoadModule('/src/lib/voiceKey.ts');
 const { voiceOf } = await server.ssrLoadModule('/src/story/voices.ts');
 await server.close();
@@ -21,13 +21,14 @@ function walk(x) {
     case 'sign': add(String(x.en ?? '').replace(/\n/g, '. ')); break;
     case 'learn': (x.words ?? []).forEach((w) => add(w.en)); break;
     case 'write': add(x.answer?.[0], voiceOf('me')); break;
-    case 'pick': add(x.audio, voiceOf(x.who ?? 'customer')); break;
+    case 'pick': add(x.audio, voiceOf(x.who ?? 'customer')); add(x.speak, voiceOf('me')); break;
     case 'build': { const j = (x.answer ?? []).join(' '); add(/[.?!]$/.test(j) ? j : `${j}.`, voiceOf('me')); break; }
     case 'choice': (x.options ?? []).forEach((o) => { if (o.en) add(label(o.label), voiceOf('me')); }); break;
   }
   Object.values(x).forEach(walk);
 }
 walk(CHAPTERS);
+walk(PROLOGUE); // «Звонок бабули» before chapter 1 (src/story/prologue.ts)
 JOB_WORDS.forEach((w) => { add(`${w.en}, please!`, 'customer'); add(`${w.en}, please!`, 'customer_f'); add(w.en); });
 add('Hello! Nice to meet you.');
 

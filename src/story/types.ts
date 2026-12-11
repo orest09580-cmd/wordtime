@@ -13,15 +13,19 @@ export interface Word { en: string; tr: L }
 
 export type Step =
   /** A new place: the header changes. `bg` is a CSS gradient key from story.css. */
-  | { k: 'scene'; place: L; bg: 'airport' | 'plane' | 'street' | 'bench' | 'stall' | 'night' | 'police' | 'lighthouse' | 'roof' | 'class' | 'office' | 'shop' | 'library' | 'rain' | 'hall' }
-  | { k: 'say'; who: Who; text: L; mood?: 'happy' | 'angry' | 'shock' }
+  | { k: 'scene'; place: L; bg: 'airport' | 'plane' | 'street' | 'bench' | 'stall' | 'night' | 'police' | 'lighthouse' | 'roof' | 'class' | 'office' | 'shop' | 'library' | 'rain' | 'hall' | 'village' }
+  /** `big`: a short punch line of the narrator, shown larger (the prologue's «Он перепутал.»). */
+  | { k: 'say'; who: Who; text: L; mood?: 'happy' | 'angry' | 'shock'; big?: boolean }
   /** Someone speaks English: shown with a translation and a play button. */
   | { k: 'en'; who: Who; en: string; tr: L }
   /** Something written in English: a board, a ticket, an email. */
   | { k: 'sign'; title: L; en: string; tr: L }
   | { k: 'learn'; title: L; words: Word[] }
-  /** `audio`: an English phrase played (not shown) before the options: a listening question. */
-  | { k: 'pick'; q: L; options: L[]; answer: number; hint: L; audio?: string; who?: Who }
+  /**
+   * `audio`: an English phrase played (not shown) before the options: a listening question.
+   * `speak`: after the right answer the grandson says this English phrase aloud (the prologue's «Okay!»).
+   */
+  | { k: 'pick'; q: L; options: L[]; answer: number; hint: L; audio?: string; who?: Who; speak?: string }
   | { k: 'build'; q: L; answer: string[]; extra: string[]; hint: L }
   /** Type it in English. Any of `answer` counts; case, spaces and punctuation do not matter. */
   | { k: 'write'; q: L; answer: string[]; hint: L }

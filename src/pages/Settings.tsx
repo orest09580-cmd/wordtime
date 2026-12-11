@@ -7,6 +7,7 @@ import { BackLink } from '../components/BackLink';
 import { useTheme, type ThemeChoice } from '../lib/theme';
 import { newYearSeason, setNewYear, useNewYear } from '../lib/season';
 import { replayTour } from '../components/HomeTour';
+import { requestCall } from '../story/prologue';
 import { feedbackPrefs } from '../lib/sfx';
 import { chooseVoice, chosenVoice, loadVoices, speakLive, voicesFor } from '../lib/tts';
 import { useI18n } from '../lib/i18n';
@@ -258,11 +259,12 @@ export default function Settings() {
             </div>
           )}
 
-          {/* The home tour with Zina again (components/HomeTour.tsx). */}
+          {/* The home tour with Zina again (components/HomeTour.tsx) and the prologue call (story/prologue.ts, spec 002). */}
           <div className="settings-group">
             <span className="group-label">{uk ? 'Навчання' : 'Обучение'}</span>
             <div className="wt-seg">
-              <button onClick={() => { haptic.tap(); replayTour(); navigate('/'); }}>👵 {uk ? 'Показати ще раз' : 'Показать ещё раз'}</button>
+              <button onClick={() => { haptic.tap(); replayTour(); navigate('/'); }}>👵 {uk ? 'Тур головною' : 'Тур по главной'}</button>
+              <button onClick={() => { haptic.tap(); requestCall(); }}>📞 {uk ? 'Дзвінок бабусі' : 'Звонок бабули'}</button>
             </div>
           </div>
 
