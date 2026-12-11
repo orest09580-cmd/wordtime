@@ -12,6 +12,7 @@ import { askWriteAccess } from '../lib/notify';
 import { haptic, tg } from '../lib/telegram';
 import { StoryCard } from '../story/StoryCard';
 import { useAction } from '../lib/game';
+import { HomeTour } from '../components/HomeTour';
 
 interface Leader { username: string; display_name: string | null; title: string | null; role: string; level: number; story_eps?: number; photo_url: string | null; created_at: string }
 interface FeedEvent { id: number; username: string; event_type: string; event_val: string | null; created_at: string }
@@ -172,6 +173,7 @@ export default function Home() {
           })}
         </div>
       </main>
+      <HomeTour />
     </Page>
   );
 }

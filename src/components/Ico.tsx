@@ -4,7 +4,9 @@
 import { Fragment, type ReactNode } from 'react';
 
 export const ICON_NAMES = ['time', 'fire', 'exp', 'gift', 'parcel', 'basket', 'pie', 'quest', 'gem', 'key', 'power', 'boost',
-  'shield', 'crown', 'snow', 'calendar', 'trophy', 'rocket', 'book', 'cap', 'bag', 'user', 'megaphone', 'heart', 'heartbroken'] as const;
+  'shield', 'crown', 'snow', 'calendar', 'trophy', 'rocket', 'book', 'cap', 'bag', 'user', 'megaphone', 'heart', 'heartbroken',
+  // Energy drinks (2026-12-11): a can, an opened can, a 6-pack crate, an empty crushed can.
+  'drink', 'drinkopen', 'drinkpack', 'drinkempty'] as const;
 export type IcoName = (typeof ICON_NAMES)[number];
 
 const SRC = `${import.meta.env.BASE_URL}icons/`;
@@ -21,7 +23,7 @@ export function Ico({ name, size, className }: { name: IcoName; size?: number | 
 export const EMOJI: Record<string, IcoName> = {
   '⏳': 'time', '🔥': 'fire', '⭐': 'exp', '🎁': 'gift', '📦': 'parcel', '🧺': 'basket', '🥧': 'pie',
   '🎯': 'quest', '💎': 'gem', '🔑': 'key', '💪': 'power', '⚡': 'boost', '🛡️': 'shield', '🛡': 'shield',
-  '👑': 'crown', '❄️': 'snow', '❄': 'snow', '🏆': 'trophy', '🚀': 'rocket',
+  '👑': 'crown', '❄️': 'snow', '❄': 'snow', '🏆': 'trophy', '🚀': 'rocket', '🥤': 'drink',
 };
 
 /** One emoji → its brand icon (or the emoji itself). */

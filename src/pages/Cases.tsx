@@ -13,11 +13,11 @@ import { fmt } from '../lib/format';
 interface L { ru: string; uk: string }
 const r = (ru: string, uk: string): L => ({ ru, uk });
 
-/** Parcels from Baba Zina (the old cases): Сила or TIME inside. Ranges match public.open_case. */
+/** Parcels from Baba Zina (the old cases): energy drinks (power in % on the server) or TIME inside. Ranges match public.open_case. */
 const TYPES: { id: ParcelKind; color: string; price: number; name: L; time: string; power: string }[] = [
-  { id: 'normal', color: 'orange', price: 200, name: r('Посылка', 'Посилка'), time: '60–400', power: '20–60%' },
-  { id: 'stylish', color: 'teal', price: 600, name: r('Большая посылка', 'Велика посилка'), time: '200–1 200', power: '50–150%' },
-  { id: 'premium', color: 'primary', price: 1500, name: r('Посылка с пирожками', 'Посилка з пиріжками'), time: '500–3 000', power: '100–300%' },
+  { id: 'normal', color: 'orange', price: 200, name: r('Посылка', 'Посилка'), time: '60–400', power: '2–6' },
+  { id: 'stylish', color: 'teal', price: 600, name: r('Большая посылка', 'Велика посилка'), time: '200–1 200', power: '5–15' },
+  { id: 'premium', color: 'primary', price: 1500, name: r('Посылка с пирожками', 'Посилка з пиріжками'), time: '500–3 000', power: '10–30' },
 ];
 
 type Loot = { stage: 'opening' | 'reveal'; kind: ParcelKind; reward?: { kind: string; amount: number } };
@@ -64,7 +64,7 @@ export default function Cases() {
           <img src={`${import.meta.env.BASE_URL}story/zina.webp`} alt="" />
           <div>
             <h1>{t('parcels_title', 'Посылки от бабы Зины')}</h1>
-            <span>{uk ? 'Всередині сила для історії або TIME' : 'Внутри сила для истории или TIME'}</span>
+            <span>{uk ? 'Всередині енергетики або TIME' : 'Внутри энергетики или TIME'}</span>
             <b>{uk ? `У тебе: ${total}` : `У тебя: ${total}`}</b>
           </div>
         </div>
@@ -87,7 +87,7 @@ export default function Cases() {
                   <div className="pc-odds">
                     <span><Ico name="time" /> {type.time}</span>
                     <i>{uk ? 'або' : 'или'}</i>
-                    <span><Ico name="power" /> {type.power}</span>
+                    <span><Ico name="drink" /> {type.power}</span>
                   </div>
                   {count > 0 ? (
                     <button className="pc-btn" disabled={!!loot} onClick={() => open(type)}>{uk ? 'Відкрити' : 'Открыть'}</button>

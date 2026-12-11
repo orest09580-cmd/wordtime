@@ -39,7 +39,7 @@ export function StoryCard() {
           </div>
         )}
         <div className="home-story-row">
-          <span className={`home-story-power${p.value > p.cap ? ' over' : ''}`}><Ico name="power" /> {p.value}%{p.cap > POWER_CAP ? ` / ${p.cap}` : ''}</span>
+          <span className={`home-story-power${p.value > p.cap ? ' over' : ''}`}><Ico name="power" /> {p.value}%{p.cap > POWER_CAP ? ` / ${p.cap}` : ''}{s.drinks > 0 && <><span className="home-story-sep" /><Ico name="drink" /> {s.drinks}</>}</span>
           <span className="home-story-btn">{finished ? (uk ? 'Відкрити' : 'Открыть') : done === 0 ? (uk ? 'Почати' : 'Начать') : (uk ? 'Продовжити' : 'Продолжить')}</span>
         </div>
       </div>

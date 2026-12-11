@@ -104,7 +104,7 @@ export default function Quests() {
           <div className="qx-hero-top">
             <div>
               <h1>{t('tab_quests_v2', 'Задания')}</h1>
-              <span>{uk ? 'Виконуй і забирай TIME та силу' : 'Выполняй и забирай TIME и силу'}</span>
+              <span>{uk ? 'Виконуй і забирай TIME та енергетики' : 'Выполняй и забирай TIME и энергетики'}</span>
             </div>
             <div className="qx-hero-ico"><Ico name="quest" /></div>
           </div>
@@ -153,7 +153,7 @@ export default function Quests() {
                           {!finished && (
                             <div className="qx-rewards">
                               {stage.c > 0 && <span><Ico name="time" /> {stage.c}</span>}
-                              {stage.p > 0 && <span><Ico name="power" /> {stage.p}%</span>}
+                              {stage.p > 0 && <span><Ico name="drink" /> ×{Math.ceil(stage.p / 10)}</span>}
                             </div>
                           )}
                         </div>

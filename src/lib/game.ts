@@ -174,12 +174,12 @@ export function useAction() {
       setBusy(true);
       try {
         const res = await rpc<R>(fn, args);
-        // A finished lesson: the server gives the story a key (two with «Ключи x2») and +10% power, never past 100%.
-        let keys = 0, power = 0;
+        // A finished lesson: the server gives the story a key (two with «Ключи x2») and an energy drink.
+        let keys = 0, drinks = 0;
         if (fn.startsWith('finish_') && res && typeof res === 'object') {
-          const r = res as { story_keys?: number; story_power?: number };
+          const r = res as { story_keys?: number; story_drinks?: number };
           keys = Number(r.story_keys ?? 0);
-          power = Number(r.story_power ?? 0);
+          drinks = Number(r.story_drinks ?? 0);
           void story.sync().catch(() => undefined);
         }
         let coins = 0;
@@ -191,7 +191,7 @@ export function useAction() {
           if (old && !QUIET_FX.has(fn)) coins = next.coins - old.coins;
         }
         // One popup in the middle of the screen with everything the action gave.
-        emitReward({ exp: 0, coins, keys, power });
+        emitReward({ exp: 0, coins, keys, drinks });
         if (fn.startsWith('finish_') || fn === 'set_languages' || fn === 'import_local_progress') {
           qc.invalidateQueries({ queryKey: ['progress'] });
         }

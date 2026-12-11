@@ -26,7 +26,10 @@ export const POWER_REGEN = 10; // % per step while away
 export const POWER_REGEN_MS = 6 * 60_000; // 10 steps: 0 → 100% in an hour
 const PING_MS = 20_000;
 export const EPISODE_COST = 25;
-export const LESSON_POWER = 10; // % per finished lesson, never past 100% (given by the server)
+export const DRINK_POWER = 10; // % one energy drink adds (never past 100%)
+export const LESSON_DRINKS = 1; // ⚡ energy drinks per finished lesson (given by the server)
+/** Rewards on the server are still counted in % of power; the player gets them as drinks (10% = 1, rounded up). */
+export const drinksFor = (pct: number) => Math.ceil(pct / DRINK_POWER);
 export const LESSON_KEYS = 1; // 🔑 per finished lesson (given by the server)
 export const POWER_PRICE = 50; // TIME coins for +100%
 export const BOOST_PRICE = 150; // TIME coins: power refills twice as fast for 30 minutes
@@ -47,6 +50,8 @@ export interface StoryState {
   regenCarry: number;
   /** 🔑 Keys: one for every finished lesson in the games; episodes cost keys as well as power. */
   keys: number;
+  /** ⚡ Energy drinks: rewards and lessons give them, one = +10% power (only below 100%). Server-side. */
+  drinks: number;
   tank: number;
   boostUntil: number;
   sus: number;
@@ -63,7 +68,7 @@ export interface StoryState {
 }
 
 const fresh = (): StoryState => ({
-  name: '', money: 0, health: 100, food: 100, power: POWER_CAP, seenAt: Date.now(), regenCarry: 0, keys: 0, tank: POWER_CAP,
+  name: '', money: 0, health: 100, food: 100, power: POWER_CAP, seenAt: Date.now(), regenCarry: 0, keys: 0, drinks: 0, tank: POWER_CAP,
   boostUntil: 0, sus: 0, bank: 0, flags: [], done: [], up: { phrasebook: 0, stall: 0, thermos: 0 }, stallAt: Date.now(), jobBest: 0,
   current: null, synced: false,
 });
@@ -93,7 +98,7 @@ const meters = (s: StoryState) => ({
 });
 
 interface ServerStory {
-  power: number; keys: number; done: string[]; current: string | null; regenCarry: number; seenAt: number; serverNow: number;
+  power: number; keys: number; drinks?: number; done: string[]; current: string | null; regenCarry: number; seenAt: number; serverNow: number;
   meters: Partial<Pick<StoryState, 'name' | 'money' | 'health' | 'food' | 'sus' | 'bank' | 'flags' | 'up' | 'stallAt' | 'jobBest'>>;
 }
 
@@ -102,7 +107,7 @@ function fromServerStory(sv: ServerStory, keepMeters = false) {
   const shift = Date.now() - sv.serverNow;
   const m = keepMeters ? meters(state) : { ...meters(fresh()), ...sv.meters, up: { ...fresh().up, ...(sv.meters.up ?? {}) } };
   set({
-    ...state, ...m, power: sv.power, keys: sv.keys, done: sv.done, current: sv.current, regenCarry: sv.regenCarry,
+    ...state, ...m, power: sv.power, keys: sv.keys, drinks: sv.drinks ?? 0, done: sv.done, current: sv.current, regenCarry: sv.regenCarry,
     seenAt: sv.seenAt + shift, stallAt: (m.stallAt ?? Date.now()) + (keepMeters ? 0 : shift), synced: true,
   });
 }
@@ -203,6 +208,9 @@ export const story = {
 
   /** Opens an episode on the server: it checks the order and takes power and keys. Throws with the server's code. */
   async start(id: string) { await call('story_start', { p_ep: id }); },
+
+  /** Drinks one energy drink on the server: +10% power. Throws NO_DRINKS / POWER_FULL. */
+  async drink() { await call('story_drink'); },
 
   /** Owner's test button: +50 keys and full power (the server checks it is Orest). */
   async devRefill() { await call('story_dev_refill'); },
