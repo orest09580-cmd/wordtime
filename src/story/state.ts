@@ -116,20 +116,40 @@ type Res = { story?: ServerStory; credited?: number; player?: unknown };
 /** Called with the player returned by story_finish (the app's player cache is updated in useStorySync). */
 let onPlayer: ((p: unknown) => void) | null = null;
 
+/* Counts changes of the meters made in the phone. A server answer to a request sent before the latest change carries
+   old meters (Orest, 2026-12-11: £ from Ash's shift showed up only ~15 s later, after the next check-in), so then the
+   phone's meters are kept and only power, keys and progress are taken from the answer. */
+let metersRev = 0;
+
 async function call(fn: string, args: Record<string, unknown> = {}, keepMeters = false): Promise<Res> {
+  const rev = metersRev;
   const r = await rpc<Res>(fn, args);
-  if (r?.story) fromServerStory(r.story, keepMeters);
+  if (r?.story) fromServerStory(r.story, keepMeters || rev !== metersRev || savePending);
   if (r?.player && onPlayer) onPlayer(r.player);
   return r ?? {};
 }
 
 /* Meters are saved to the server a moment after they change (several quick changes → one save). */
 let saveTimer = 0;
-function saveSoon() {
+let savePending = false;
+let saving: Promise<unknown> | null = null;
+/** Sends the waiting meters now (and waits for a save already on its way). */
+function flushSave(): Promise<unknown> {
   window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => { void call('story_save', { p_meters: meters(state) }, true).catch(() => { /* next change or sync retries */ }); }, 1200);
+  if (!savePending) return saving ?? Promise.resolve();
+  savePending = false;
+  const p: Promise<unknown> = call('story_save', { p_meters: meters(state) }, true)
+    .catch(() => { savePending = true; /* the next change or check-in retries */ })
+    .finally(() => { if (saving === p) saving = null; });
+  saving = p;
+  return p;
 }
-function changeMeters(next: StoryState) { set(next); saveSoon(); }
+function saveSoon() {
+  savePending = true;
+  window.clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(() => { void flushSave(); }, 1200);
+}
+function changeMeters(next: StoryState) { metersRev++; set(next); saveSoon(); }
 
 export const boosted = (s: StoryState, now = Date.now()) => s.boostUntil > now;
 
@@ -179,6 +199,7 @@ export const story = {
    * old phone-only save, so testers keep their story meters. A finished episode that could not be sent is sent first.
    */
   async sync(): Promise<number> {
+    await flushSave(); // fresh £, food… reach the server before its save is loaded back
     const pend = pendingFinish();
     if (pend) {
       try { await call('story_finish', { p_ep: pend.ep, p_meters: pend.meters }); localStorage.removeItem(PENDING); }
@@ -277,7 +298,7 @@ export const story = {
     await call('story_fail').catch(() => undefined);
   },
 
-  async reset() { window.clearTimeout(saveTimer); await call('story_reset'); },
+  async reset() { window.clearTimeout(saveTimer); savePending = false; await call('story_reset'); },
 };
 
 /* Presence: while the app is open it checks in with the server; coming back after a pause loads the fresh save. */
