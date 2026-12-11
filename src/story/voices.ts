@@ -10,6 +10,7 @@ const VOICE_OF: Partial<Record<Who, string>> = {
   clerk: 'clerk', gary: 'gary', jogger: 'jogger', police: 'police', inspector: 'inspector', angela: 'angela',
   penny: 'penny', doris: 'doris', consul: 'consul', master: 'master', tourist: 'tourist', customer: 'customer',
   journalist: 'journalist', student: 'student', fisher: 'fisher', auctioneer: 'auctioneer', manager: 'manager',
+  birch: 'birch', doctor: 'doctor', radio: 'customer', seller: 'customer',
 };
 
 export const voiceOf = (who?: Who): string => (who && VOICE_OF[who]) || 'f';
