@@ -4,7 +4,7 @@ export interface L { ru: string; uk: string }
 export type Who =
   | 'zina' | 'me' | 'ash' | 'rusty' | 'albert' | 'stewardess' | 'captain' | 'clerk' | 'gary' | 'narrator' | 'speaker' | 'ai'
   | 'jogger' | 'police' | 'inspector' | 'angela' | 'penny' | 'doris' | 'consul'
-  | 'master' | 'tourist' | 'customer' | 'journalist' | 'student' | 'fisher' | 'auctioneer' | 'manager' | 'birch' | 'doctor' | 'examiner' | 'radio' | 'seller';
+  | 'master' | 'tourist' | 'customer' | 'journalist' | 'student' | 'fisher' | 'auctioneer' | 'manager' | 'birch' | 'doctor' | 'ashHurt' | 'examiner' | 'radio' | 'seller';
 
 /** Changes to the hero's scales. Numbers are added; `flag` is remembered for later branches. */
 export interface Effects { money?: number; health?: number; food?: number; energy?: number; sus?: number; bank?: number; flag?: string }
