@@ -246,6 +246,7 @@ const WHO: Record<Who, { name: L; c: string; emoji?: string }> = {
   doctor: { name: r('Доктор Патель', 'Лікарка Патель'), c: 'blue', emoji: '👩🏽‍⚕️' },
   examiner: { name: r('Экзаменатор', 'Екзаменаторка'), c: 'primary', emoji: '👩🏻‍💻' },
   radio: { name: r('Голос в наушнике', 'Голос у навушнику'), c: 'yellow', emoji: '📻' },
+  seller: { name: r('Продавец', 'Продавець'), c: 'green', emoji: '🧑🏽‍🔧' },
   narrator: { name: r('', ''), c: 'primary' },
 };
 

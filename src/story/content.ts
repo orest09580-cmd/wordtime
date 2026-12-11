@@ -5,7 +5,11 @@ import { CHAPTER_4 } from './chapter4';
 import { CHAPTER_5 } from './chapter5';
 import { CHAPTER_6 } from './chapter6';
 import { CHAPTER_7 } from './chapter7';
-import { CHAPTER_8, CHAPTER_9_TEASER } from './chapter8';
+import { CHAPTER_8 } from './chapter8';
+import { CHAPTER_9 } from './chapter9';
+import { CHAPTER_10 } from './chapter10';
+import { CHAPTER_11 } from './chapter11';
+import { CHAPTER_12, CHAPTER_13_TEASER } from './chapter12';
 import { PROLOGUE, PROLOGUE_FLAG } from './prologue';
 
 // The prologue is not in CHAPTERS (not counted, not on the chapter screen); exported for the voice-over collector.
@@ -475,16 +479,16 @@ export const CHAPTER_1: Chapter = {
 /** Every released chapter, in order. Add a chapter here (and raise wt_private.story_released()) to ship it. */
 /**
  * Keys per episode, by chapter (Orest, 2026-12-10): chapter 1 is free so a newcomer gets hooked before any price;
- * then 2 keys an episode in chapters 2–3, 3 in chapter 4, 4 in chapter 5, 5 in chapter 6. Overrides the numbers written in the chapter files.
+ * then 2 keys an episode in chapters 2–3, 3 in chapter 4, 4 in chapter 5, 5 in chapters 6–8, 6 in 9–11, 7 in 12. Overrides the numbers written in the chapter files.
  * The server has the same prices in wt_private.story_episodes (node tools/story-episodes-sql.mjs → migration).
  */
 const KEYS_BY_CHAPTER: Record<number, number> = { 1: 0, 2: 2, 3: 2, 4: 3, 5: 4, 6: 5, 7: 5, 8: 5, 9: 6, 10: 6, 11: 6, 12: 7 };
 const priced = (c: Chapter): Chapter => ({ ...c, episodes: c.episodes.map((e) => ({ ...e, needKeys: KEYS_BY_CHAPTER[c.n] ?? 5 })) });
 
-export const CHAPTERS: Chapter[] = [CHAPTER_1, CHAPTER_2, CHAPTER_3, CHAPTER_4, CHAPTER_5, CHAPTER_6, CHAPTER_7, CHAPTER_8].map(priced);
+export const CHAPTERS: Chapter[] = [CHAPTER_1, CHAPTER_2, CHAPTER_3, CHAPTER_4, CHAPTER_5, CHAPTER_6, CHAPTER_7, CHAPTER_8, CHAPTER_9, CHAPTER_10, CHAPTER_11, CHAPTER_12].map(priced);
 
 /** The next chapter, announced as «скоро» once every released one is done. */
-export const NEXT_TEASER: Teaser = CHAPTER_9_TEASER;
+export const NEXT_TEASER: Teaser = CHAPTER_13_TEASER;
 
 /** All episodes across chapters, in story order (the server counts them as story_eps). */
 export const ALL_EPISODES = CHAPTERS.flatMap((c) => c.episodes);

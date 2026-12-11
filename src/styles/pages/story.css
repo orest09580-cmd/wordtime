@@ -545,7 +545,7 @@
 .pg-story .ex-cert-name { font-size: 26px; font-style: italic; border-bottom: 1px solid #C99A1B; justify-self: center; padding: 0 18px; }
 .pg-story .ex-cert-level { font-size: 30px; font-weight: 700; color: #1F8A4C; margin-top: 4px; }
 .pg-story .ex-cert-score { font-family: system-ui, sans-serif; font-weight: 900; font-size: 13px; color: #8A6300; }
-.pg-story .ex-seal { position: absolute; right: 10px; bottom: -14px; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; color: #fff; background: radial-gradient(circle at 35% 30%, #FFE27A, #D9A31A 60%, #9E7200); box-shadow: 0 4px 10px rgba(0,0,0,.25); animation: ex-seal .6s .3s both cubic-bezier(.2,1.6,.4,1); }
+.pg-story .ex-seal { position: absolute; right: 10px; bottom: 10px; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; color: #fff; background: radial-gradient(circle at 35% 30%, #FFE27A, #D9A31A 60%, #9E7200); box-shadow: 0 4px 10px rgba(0,0,0,.25); animation: ex-seal .6s .3s both cubic-bezier(.2,1.6,.4,1); }
 @keyframes ex-seal { from { transform: scale(0) rotate(-90deg); } }
 
 /* hub: the stall is closed (chapters 9–10) */
