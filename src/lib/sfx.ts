@@ -16,9 +16,9 @@ export const feedbackPrefs = {
   setVibro(on: boolean) { vibroOn = on; try { localStorage.setItem(VIBRO_KEY, on ? '1' : '0'); } catch { /* ignore */ } if (on) buzz('press'); },
 };
 
-type Kind = 'tap' | 'press' | 'success' | 'error' | 'fire' | 'gift' | 'right' | 'wrong' | 'win' | 'tick' | 'tock';
+type Kind = 'tap' | 'press' | 'success' | 'error' | 'fire' | 'gift' | 'right' | 'wrong' | 'win' | 'tick' | 'tock' | 'ring';
 /** Kinds that make a sound; everything else only vibrates. */
-const LOUD: Kind[] = ['fire', 'gift', 'right', 'wrong', 'win', 'tick', 'tock'];
+const LOUD: Kind[] = ['fire', 'gift', 'right', 'wrong', 'win', 'tick', 'tock', 'ring'];
 
 let ctx: AudioContext | null = null;
 /** The shared Web Audio context (resumed on taps); also used by recorded voice-over in tts.ts. */
@@ -107,6 +107,10 @@ export function play(kind: Kind) {
     case 'tock': click(a, t, 1300, 0.5, 6); click(a, t + 0.012, 650, 0.35, 3); break;
     case 'win': [659, 784, 1047].forEach((f, i) => tone(a, t + i * 0.08, f, f, 0.22, 0.05)); break;
     case 'gift': [784, 988, 1175, 1568].forEach((f, i) => tone(a, t + i * 0.07, f, f, 0.25, 0.055)); break;
+    // Incoming call from Baba Zina: an old phone bell, «дзз-дзз» (two short trills).
+    case 'ring':
+      for (const start of [0, 0.55]) for (let i = 0; i < 9; i++) tone(a, t + start + i * 0.045, i % 2 ? 1420 : 1180, i % 2 ? 1420 : 1180, 0.05, 0.035, 'triangle');
+      break;
   }
 }
 
@@ -119,11 +123,12 @@ function buzz(kind: Kind) {
     else if (kind === 'error' || kind === 'wrong') h.notificationOccurred('error');
     else if (kind === 'right') h.impactOccurred('light');
     else if (kind === 'fire') { h.impactOccurred('heavy'); setTimeout(() => h.notificationOccurred('success'), 350); }
+    else if (kind === 'ring') { h.impactOccurred('heavy'); setTimeout(() => h.impactOccurred('heavy'), 550); }
     else h.notificationOccurred('success');
     return;
   }
   if (kind === 'tap') return;
-  navigator.vibrate?.(kind === 'press' || kind === 'right' ? 10 : kind === 'error' || kind === 'wrong' ? 80 : kind === 'fire' ? [60, 60, 120] : [20, 40, 20]);
+  navigator.vibrate?.(kind === 'press' || kind === 'right' ? 10 : kind === 'error' || kind === 'wrong' ? 80 : kind === 'fire' ? [60, 60, 120] : kind === 'ring' ? [380, 170, 380] : [20, 40, 20]);
 }
 
 let lastTap = 0;

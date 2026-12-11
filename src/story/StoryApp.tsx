@@ -24,6 +24,7 @@ import {
   type StoryState,
 } from './state';
 import type { Effects, Episode, L, Step, Who } from './types';
+import { NEXT_MORNING, PROLOGUE, PROLOGUE_ID } from './prologue';
 
 const IMG = `${import.meta.env.BASE_URL}story/`;
 const KEBAB = 5;
@@ -591,7 +592,7 @@ function Hub() {
 
 type Item =
   | { t: 'scene'; place: L; bg: string }
-  | { t: 'say'; who: Who; text: L; mood?: string }
+  | { t: 'say'; who: Who; text: L; mood?: string; big?: boolean }
   | { t: 'en'; who: Who; en: string; tr: L }
   | { t: 'sign'; title: L; en: string; tr: L }
   | { t: 'learn'; title: L; words: { en: string; tr: L }[] }
@@ -616,7 +617,7 @@ function pump(queue: Step[], feed: Item[], flags: string[]): { queue: Step[]; fe
     if (st.k === 'if') { q.shift(); q.unshift(...(flags.includes(st.flag) ? st.then : st.else ?? [])); continue; }
     if (isInteractive(st)) break;
     q.shift();
-    if (st.k === 'say') f.push({ t: 'say', who: st.who, text: st.text, mood: st.mood });
+    if (st.k === 'say') f.push({ t: 'say', who: st.who, text: st.text, mood: st.mood, big: st.big });
     else if (st.k === 'en') { f.push({ t: 'en', who: st.who, en: st.en, tr: st.tr }); void speak(st.en, 'en-GB', 0.85, voiceOf(st.who)); }
     else if (st.k === 'sign') f.push({ t: 'sign', title: st.title, en: st.en, tr: st.tr });
     else if (st.k === 'learn') f.push({ t: 'learn', title: st.title, words: st.words });
@@ -630,10 +631,10 @@ function pump(queue: Step[], feed: Item[], flags: string[]): { queue: Step[]; fe
  * The author's text (Orest, 2026-12-10: long grey italic paragraphs were heavy to read): a light card,
  * one sentence per line, «quoted words» in bold.
  */
-function Narration({ text }: { text: string }) {
+function Narration({ text, big }: { text: string; big?: boolean }) {
   const lines = text.split(/(?<=[.!?…])\s+(?=[А-ЯЁІЇЄҐA-Z«"(0-9])/u).filter(Boolean);
   const bold = (line: string) => line.split(/(«[^»]+»)/).map((part, i) => (part.startsWith('«') ? <b key={i}>{part}</b> : part));
-  return <div className="st-narr">{lines.map((l, i) => <p key={i}>{bold(l)}</p>)}</div>;
+  return <div className={`st-narr${big ? ' big' : ''}`}>{lines.map((l, i) => <p key={i}>{bold(l)}</p>)}</div>;
 }
 
 function FeedItem({ it }: { it: Item }) {
@@ -642,7 +643,7 @@ function FeedItem({ it }: { it: Item }) {
     case 'scene':
       return <div className={`st-scene bg-${it.bg}`}><span>📍 {tx(it.place)}</span></div>;
     case 'say':
-      if (it.who === 'narrator') return <Narration text={tx(it.text)} />;
+      if (it.who === 'narrator') return <Narration text={tx(it.text)} big={it.big} />;
       return (
         <div className={`st-msg${it.who === 'me' ? ' me' : ''}${it.who === 'zina' ? ' zina' : ''}`}>
           <Face who={it.who} mood={it.mood} />
@@ -734,8 +735,11 @@ function Player() {
   const navigate = useNavigate();
   const tx = useTx();
   const s = useStory();
-  const ep = ALL_EPISODES.find((e) => e.id === id);
+  // The prologue «Звонок бабули» (spec 002) plays here too: free, only in the phone, no server episode, no lives.
+  const isPrologue = id === PROLOGUE_ID;
+  const ep = isPrologue ? PROLOGUE : ALL_EPISODES.find((e) => e.id === id);
   const epCh = id ? chapterOfEpisode(id) : undefined;
+  const [morning, setMorning] = useState(false);
   const [{ queue, feed }, setRun] = useState(() => (ep ? pump(ep.steps, [], story.get().flags) : { queue: [], feed: [] }));
   const [miss, setMiss] = useState<string | null>(null);
   const [built, setBuilt] = useState<number[]>([]);
@@ -756,15 +760,15 @@ function Player() {
   const track = useRef({ step: 0, total: ep?.steps.length ?? 0, ended: false, left: false });
   track.current.step = Math.max(0, (ep?.steps.length ?? 0) - queue.length);
   useEffect(() => {
-    if (!ep) return;
+    if (!ep || isPrologue) return; // the server counts only chapter episodes
     const send = (kind: string) => void rpc('story_track', { p_ep: ep.id, p_kind: kind, p_step: track.current.step, p_total: track.current.total }).catch(() => undefined);
     send('open');
     const leave = () => { if (!track.current.ended && !track.current.left) { track.current.left = true; send('leave'); } };
     window.addEventListener('pagehide', leave);
     return () => { window.removeEventListener('pagehide', leave); leave(); };
-  }, [ep]);
+  }, [ep, isPrologue]);
   const ended = (kind: 'finish' | 'lost') => {
-    if (!ep || track.current.ended) return;
+    if (!ep || isPrologue || track.current.ended) return;
     track.current.ended = true;
     void rpc('story_track', { p_ep: ep.id, p_kind: kind, p_step: track.current.step, p_total: track.current.total }).catch(() => undefined);
   };
@@ -775,8 +779,8 @@ function Player() {
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [feed.length, head, miss, done]);
   // An episode plays only after the server opened it (paid): a direct link to another one goes back to the chapter.
   useEffect(() => {
-    if (s.synced && ep && s.current !== ep.id && !s.done.includes(ep.id) && !done && !lost) navigate('/story', { replace: true });
-  }, [s.synced, s.current, s.done, ep, done, lost, navigate]);
+    if (!isPrologue && s.synced && ep && s.current !== ep.id && !s.done.includes(ep.id) && !done && !lost) navigate('/story', { replace: true });
+  }, [isPrologue, s.synced, s.current, s.done, ep, done, lost, navigate]);
   // A listening question plays its phrase as soon as it shows up (the button replays it).
   useEffect(() => { if (head?.k === 'pick' && head.audio) void speak(head.audio, 'en-GB', 0.85, voiceOf(head.who ?? 'customer')); }, [head]);
 
@@ -789,7 +793,18 @@ function Player() {
     setRun(pump(rest, [...feed, ...extra], story.get().flags));
   };
 
+  /** End of the prologue: a dark «На следующее утро…», then straight into episode 1 (no hub, no price). */
+  const endPrologue = () => {
+    setMorning(true);
+    window.setTimeout(async () => {
+      if (story.get().done.includes('c1e1')) { navigate('/story', { replace: true }); return; } // a replay from Settings
+      try { await story.start('c1e1'); navigate('/story/ep/c1e1', { replace: true }); }
+      catch { navigate('/story', { replace: true }); }
+    }, 2600);
+  };
+
   const next = () => {
+    if (!queue.length && isPrologue) { if (!morning) { haptic.tap(); endPrologue(); } return; }
     if (!queue.length) {
       finishing.current = story.finish(ep.id);
       ended('finish');
@@ -813,7 +828,7 @@ function Player() {
     setLost(true);
     return true;
   };
-  const wrong = (h: L) => { haptic.wrong(); if (loseLife()) return; setMiss(tx(UI.wrong, { h: tx(h) })); };
+  const wrong = (h: L) => { haptic.wrong(); if (loseLife()) return; setMiss(isPrologue ? `👵 ${tx(h)}` : tx(UI.wrong, { h: tx(h) })); };
 
   let panel: ReactNode = null;
   if (lost) {
@@ -915,7 +930,9 @@ function Player() {
             <button key={i} className="st-opt" onClick={() => {
               if (i !== head.answer) return wrong(head.hint);
               haptic.right();
-              advance(audio ? [{ t: 'en', who: head.who ?? 'customer', en: audio, tr: o }] : [{ t: 'answer', text: o }]);
+              // `speak`: the grandson says the answer aloud in English (the prologue's «Okay!»).
+              if (head.speak) void speak(head.speak, 'en-GB', 0.85, voiceOf('me'));
+              advance(audio ? [{ t: 'en', who: head.who ?? 'customer', en: audio, tr: o }] : head.speak ? [{ t: 'answer', text: head.speak, en: true }] : [{ t: 'answer', text: o }]);
             }}>{tx(o)}</button>
           ))}
         </div>
@@ -969,23 +986,39 @@ function Player() {
       <div className="st-play">
         <div className="st-top">
           <button className="st-x" onClick={() => navigate('/story')} aria-label="close"><IconBack /></button>
-          <div className="st-top-title">{tx(ep.title)}</div>
-          <div className="st-top-stats">
+          {isPrologue ? <CallTimer /> : <div className="st-top-title">{tx(ep.title)}</div>}
+          {!isPrologue && <div className="st-top-stats">
             {hasLives
               ? <span className={`st-lives${lives < LIVES ? ' hit' : ''}`} key={lives}>{Array.from({ length: LIVES }, (_, i) => <Ico key={i} name={i < lives ? 'heart' : 'heartbroken'} />)}</span>
               : <span>❤{s.health}</span>}
             <span>£{s.money}</span>
-          </div>
+          </div>}
         </div>
         <div className="st-top-bar"><i style={{ width: `${done ? 100 : Math.max(4, 100 - (left / Math.max(total, left)) * 100)}%` }} /></div>
-        <SusMeter sus={s.sus} compact />
+        {!isPrologue && <SusMeter sus={s.sus} compact />}
         <div className="st-feed" onClick={() => { if (!done && !lost && head && !isInteractive(head)) next(); }}>
           {feed.map((it, i) => <div key={i} className="st-in"><FeedItem it={it} /></div>)}
           <div ref={endRef} />
         </div>
         <div className="st-panel">{panel}</div>
       </div>
+      {morning && <div className="st-morning"><span>{tx(NEXT_MORNING)}</span></div>}
     </Page>
+  );
+}
+
+/** «Идёт звонок» on top of the prologue: Zina's face, «Бабуля» and the talk time 00:01, 00:02… */
+function CallTimer() {
+  const { lang } = useI18n();
+  const [from] = useState(() => Date.now());
+  const now = useNow(1000);
+  const sec = Math.max(0, Math.floor((now - from) / 1000));
+  return (
+    <div className="st-call">
+      <img src={`${IMG}zina-face.webp`} alt="" />
+      <b>{lang === 'uk' ? 'Бабуся' : 'Бабуля'}</b>
+      <span>{String(Math.floor(sec / 60)).padStart(2, '0')}:{String(sec % 60).padStart(2, '0')}</span>
+    </div>
   );
 }
 

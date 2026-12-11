@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { MOCK } from '../lib/devMock';
+import { story } from '../story/state';
+import { PROLOGUE_FLAG, PROLOGUE_ID, PROLOGUE_KEY, onCallRequest } from '../story/prologue';
+import { IncomingCall } from './IncomingCall';
 import { Emo, Ico } from '../components/Ico';
 import { useI18n } from '../lib/i18n';
 import { useAction, usePlayer, type Player } from '../lib/game';
@@ -12,6 +16,8 @@ import { BootScreen } from './Auth';
 /*
  * What a player sees when opening the app, in this order:
  * 1. First launch ever: a short tour (what the game is, how to play), then app language, study language, «Начать игру».
+ *    A brand-new player (no story yet) then gets the incoming call «Бабуля 👵» → the prologue → episode 1 (spec 002):
+ *    the story first. The fire, the gift and the home tour wait until they come to the home screen on their own.
  * 2. First launch of the day: the streak fire on the whole screen, with sound and vibration.
  * 3. Then today's gift from Baba Zina, if it is not taken yet.
  */
@@ -27,31 +33,69 @@ const todayLocal = () => { const d = new Date(); return `${d.getFullYear()}-${d.
 const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } } };
 
-type Step = 'onboard' | 'fire' | 'gift' | 'done';
+/** `home`: after the prologue the fire and the gift wait until the player opens the home screen on their own. */
+type Step = 'onboard' | 'call' | 'home' | 'fire' | 'gift' | 'done';
 
-// Development only: /?demo=onboard|fire|gift shows a screen without Telegram (never in the real build).
+// Development only: /?demo=onboard|fire|gift|call shows a screen without Telegram (never in the real build).
 const DEMO = import.meta.env.DEV ? new URLSearchParams(location.search).get('demo') as Step | null : null;
 const DEMO_ME = { streak: 6, last_played_date: new Date(Date.now() - 86_400_000).toISOString().slice(0, 10), streak_shield_until: null, calendar_month: '', calendar_claimed: [], target_lang: 'en' } as unknown as Player;
 
-// dev only: games check without the start flow
-export function StartFlow() { return MOCK ? null : <StartFlowInner />; }
+// dev only: games check without the start flow (except `?mock&demo=call`, the prologue check)
+export function StartFlow() { return MOCK && DEMO !== 'call' ? null : <StartFlowInner />; }
+
+/** The daily screens: the fire once a day, then the gift if it is not taken. */
+const daily = (p: Player): Step => (store.get(FIRE_KEY) !== todayLocal() ? 'fire' : giftWaiting(p) ? 'gift' : 'done');
+
+/** The call goes only to a brand-new player: no story yet and the prologue never seen (on this phone or on the server). */
+function needsCall(p: Player) {
+  const s = story.get();
+  return !store.get(PROLOGUE_KEY) && (p.story_eps ?? 0) === 0 && s.done.length === 0 && !s.flags.includes(PROLOGUE_FLAG);
+}
 
 function StartFlowInner() {
   const { data: real } = usePlayer();
   const me = real ?? (DEMO ? DEMO_ME : undefined);
   const [step, setStep] = useState<Step | null>(DEMO);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  /** The call came right after the first start (not a replay from Settings): the daily screens wait for the home screen. */
+  const fresh = useRef(DEMO === 'call');
+  /** Left the home screen after the call: coming back to it shows the daily screens. */
+  const away = useRef(false);
 
   // Decide once, when the player is loaded.
   useEffect(() => {
     if (!me || step !== null) return;
-    if (!store.get(ONBOARD_KEY)) setStep('onboard');
-    else if (store.get(FIRE_KEY) !== todayLocal()) setStep('fire');
-    else setStep(giftWaiting(me) ? 'gift' : 'done');
+    setStep(!store.get(ONBOARD_KEY) ? 'onboard' : daily(me));
   }, [me, step]);
 
+  // Settings → «Пересмотреть звонок бабули».
+  useEffect(() => onCallRequest(() => { fresh.current = false; setStep('call'); }), []);
+
+  // After the prologue: the fire and the gift come the first time the player opens the home screen.
+  useEffect(() => {
+    if (step !== 'home' || !me) return;
+    if (pathname !== '/') away.current = true;
+    else if (away.current) setStep(daily(me));
+  }, [step, pathname, me]);
+
+  const answer = () => {
+    store.set(PROLOGUE_KEY, '1');
+    if (!story.get().flags.includes(PROLOGUE_FLAG)) story.apply({ flag: PROLOGUE_FLAG }); // saved on the server with the meters
+    away.current = false;
+    setStep(fresh.current ? 'home' : 'done');
+    navigate(`/story/ep/${PROLOGUE_ID}`);
+  };
+
   if (import.meta.env.DEV && (DEMO as string) === 'boot') return <div className="wt-start" style={{ padding: 0, display: 'block' }}><BootScreen /></div>;
-  if (!me || !step || step === 'done') return null;
-  if (step === 'onboard') return <Onboarding onDone={() => { store.set(ONBOARD_KEY, '1'); setStep('fire'); }} />;
+  if (!me || !step || step === 'done' || step === 'home') return null;
+  if (step === 'onboard') {
+    return <Onboarding onDone={() => {
+      store.set(ONBOARD_KEY, '1');
+      if (needsCall(me)) { fresh.current = true; setStep('call'); } else setStep(daily(me));
+    }} />;
+  }
+  if (step === 'call') return <IncomingCall onAnswer={answer} />;
   if (step === 'fire') return <DailyFire me={me} onDone={() => { store.set(FIRE_KEY, todayLocal()); setStep(giftWaiting(me) ? 'gift' : 'done'); }} />;
   return <DailyGift onDone={() => setStep('done')} />;
 }
