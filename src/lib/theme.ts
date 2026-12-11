@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { tg } from './telegram';
+import { newYearOn, onSeasonChange } from './season';
 
 export type ThemeChoice = 'light' | 'dark' | 'auto';
 const KEY = 'wt_theme';
@@ -21,9 +22,12 @@ export const resolvedTheme = (c: ThemeChoice = getThemeChoice()) => (c === 'auto
 
 /** Puts the theme on <html> and paints Telegram's header and background to match. */
 export function applyTheme() {
-  const t = resolvedTheme();
+  // The New Year night look is always dark (its own palette in global.css under [data-season='ny']).
+  const ny = newYearOn();
+  const t = ny ? 'dark' : resolvedTheme();
   document.documentElement.dataset.theme = t;
-  const bg = t === 'dark' ? '#0B0912' : '#F5F3FC';
+  if (ny) document.documentElement.dataset.season = 'ny'; else delete document.documentElement.dataset.season;
+  const bg = ny ? '#0E0B24' : t === 'dark' ? '#0B0912' : '#F5F3FC';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
   tg?.setHeaderColor?.(bg);
   tg?.setBackgroundColor?.(bg);
@@ -42,3 +46,5 @@ export function useTheme() {
   );
   return { choice, theme: resolvedTheme(choice), setTheme: setThemeChoice };
 }
+
+onSeasonChange(applyTheme);

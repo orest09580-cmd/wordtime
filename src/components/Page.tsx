@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { tg } from '../lib/telegram';
 import { TabBar, type Tab } from './TabBar';
 import { hasAppHistory } from './BackLink';
+import { Garland } from './Snow';
+import { useNewYear } from '../lib/season';
 
 /**
  * Wraps a screen in the shared layout plus its own styles (`.pg-<name>`), adds the colour stripe and the bottom tab bar
@@ -19,6 +21,7 @@ export function Page({ name, tab, back, exactBack, children, className }: {
   className?: string;
 }) {
   const navigate = useNavigate();
+  const ny = useNewYear();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -33,7 +36,7 @@ export function Page({ name, tab, back, exactBack, children, className }: {
 
   return (
     <div className={`wt-page pg-${name}${tab ? ' has-tabs' : ''}${className ? ` ${className}` : ''}`}>
-      <div className="wt-stripe" />
+      {ny ? <Garland /> : <div className="wt-stripe" />}
       {children}
       {tab && <TabBar active={tab} />}
     </div>

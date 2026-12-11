@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
 import { useTheme, type ThemeChoice } from '../lib/theme';
+import { newYearSeason, setNewYear, useNewYear } from '../lib/season';
 import { feedbackPrefs } from '../lib/sfx';
 import { chooseVoice, chosenVoice, loadVoices, speakLive, voicesFor } from '../lib/tts';
 import { useI18n } from '../lib/i18n';
@@ -39,6 +40,8 @@ function useFlash() {
 
 export default function Settings() {
   const { t, lang, setLang, languages } = useI18n();
+  const ny = useNewYear();
+  const uk = lang === 'uk';
   const { data: p } = usePlayer();
   const { run, busy } = useAction();
   const { choice, setTheme } = useTheme();
@@ -240,6 +243,17 @@ export default function Settings() {
               ))}
             </div>
           </div>
+
+          {/* New Year look, only during the season (src/lib/season.ts). While it is on, the app is always in its night colours. */}
+          {newYearSeason() && (
+            <div className="settings-group">
+              <span className="group-label">{uk ? 'Новорічне оформлення' : 'Новогоднее оформление'}</span>
+              <div className="wt-seg">
+                <button className={ny ? 'active' : ''} onClick={() => { haptic.tap(); setNewYear(true); }}>🎄 {uk ? 'Увімкнено' : 'Включено'}</button>
+                <button className={!ny ? 'active' : ''} onClick={() => { haptic.tap(); setNewYear(false); }}>{uk ? 'Вимкнено' : 'Выключено'}</button>
+              </div>
+            </div>
+          )}
 
           <div className="ref-card">
             <div className="ref-header">
