@@ -877,7 +877,7 @@ function Player() {
     panel = (
       <form className="st-name" onSubmit={(e) => { e.preventDefault(); const n = name.trim().slice(0, 20); if (!n) return; story.setName(n); haptic.right(); advance([{ t: 'answer', text: { ru: `Ба, это я, ${n}!`, uk: `Ба, це я, ${n}!` } }]); }}>
         <label>{tx(UI.nameQ)}</label>
-        <input autoFocus value={name} maxLength={20} placeholder={tx(UI.namePh)} onChange={(e) => setName(e.target.value)} />
+        <input value={name} enterKeyHint="done" maxLength={20} placeholder={tx(UI.namePh)} onChange={(e) => setName(e.target.value)} />
         <button className="wt-btn green big block" disabled={!name.trim()}>{tx(UI.ok)}</button>
       </form>
     );
@@ -893,7 +893,7 @@ function Player() {
     panel = (
       <form className="st-ask" onSubmit={(e) => { e.preventDefault(); check(); }}>
         <div className="st-q">✍️ {tx(head.q)}</div>
-        <input className="st-write" autoFocus value={typed} maxLength={80} autoCapitalize="off" autoCorrect="off" spellCheck={false}
+        <input className="st-write" value={typed} enterKeyHint="done" maxLength={80} autoCapitalize="off" autoCorrect="off" spellCheck={false}
           placeholder={tx(UI.writePh)} onChange={(e) => setTyped(e.target.value)} />
         <button className="wt-btn green big block" disabled={!typed.trim()}>{tx(UI.check)}</button>
         {miss && <div className="st-miss">{miss}</div>}
