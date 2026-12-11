@@ -41,3 +41,22 @@ await db.exec(`update public.players set story_power_credit = 50`);
 console.log('credit +50', await call(`public.story_sync()`));
 console.log('dev refill', await call(`public.story_dev_refill()`));
 console.log('fail no ep', await call(`public.story_fail()`));
+
+// Parcels with everything inside (migration 032): open many, count what falls out, check the story save changed.
+await db.exec(`update public.players set cases = '{"normal": 300, "stylish": 300, "premium": 300}'`);
+for (const t of ['normal', 'stylish', 'premium']) {
+  const got = {};
+  for (let i = 0; i < 300; i++) {
+    const r = await q(`select public.open_case('${t}') as r`);
+    if (typeof r === 'string') { console.log('open_case ERR', r); break; }
+    const k = r[0].r.rewardType; got[k] = (got[k] ?? 0) + 1;
+  }
+  console.log('parcel', t, JSON.stringify(got));
+}
+console.log('after parcels', JSON.stringify((await q(`select keys, meters->'food' food, meters->'money' money, meters->'sus' sus from public.story_saves`))[0]),
+  JSON.stringify((await q(`select cases, story_power_credit, story_boost_until is not null b, keys_boost_until is not null kb from public.players`))[0]));
+
+// Channel quest (migration 031): pays once.
+const ch1 = await q(`select public.internal_channel_reward('${uid}') as r`);
+console.log('channel quest', typeof ch1 === 'string' ? ch1 : JSON.stringify({ coins: ch1[0].r.coins, drinks: ch1[0].r.drinks, claimed: ch1[0].r.player.claimed_quests }));
+console.log('channel quest again', await q(`select public.internal_channel_reward('${uid}') as r`));

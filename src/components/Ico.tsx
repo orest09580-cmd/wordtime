@@ -23,7 +23,7 @@ export function Ico({ name, size, className }: { name: IcoName; size?: number | 
 export const EMOJI: Record<string, IcoName> = {
   '⏳': 'time', '🔥': 'fire', '⭐': 'exp', '🎁': 'gift', '📦': 'parcel', '🧺': 'basket', '🥧': 'pie',
   '🎯': 'quest', '💎': 'gem', '🔑': 'key', '💪': 'power', '⚡': 'boost', '🛡️': 'shield', '🛡': 'shield',
-  '👑': 'crown', '❄️': 'snow', '❄': 'snow', '🏆': 'trophy', '🚀': 'rocket', '🥤': 'drink',
+  '👑': 'crown', '❄️': 'snow', '❄': 'snow', '🏆': 'trophy', '🚀': 'rocket', '🥤': 'drink', '🧃': 'drinkpack',
 };
 
 /** One emoji → its brand icon (or the emoji itself). */

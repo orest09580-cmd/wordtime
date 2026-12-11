@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.telegram-pay]
 verify_jwt = false
+
+[functions.channel-quest]
+verify_jwt = false

@@ -7,6 +7,7 @@ import { IconBack } from '../components/Icons';
 import { Ico } from '../components/Ico';
 import { useI18n } from '../lib/i18n';
 import { haptic } from '../lib/telegram';
+import { RewardChips } from '../components/RewardFx';
 
 type L = { ru: string; uk: string };
 const r = (ru: string, uk: string): L => ({ ru, uk });
@@ -219,6 +220,7 @@ export function GameResult({ show, title, emoji, children, actions }: {
         {emoji && <div className="gk-modal-emoji">{emoji}</div>}
         <h2>{title}</h2>
         {children}
+        <RewardChips show={show} />
         {actions}
       </div>
     </div>

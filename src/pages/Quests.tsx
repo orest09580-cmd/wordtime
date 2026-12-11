@@ -9,6 +9,7 @@ import { rpc } from '../lib/supabase';
 import { useAction, usePlayer } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { fmt } from '../lib/format';
+import { ChannelQuest } from '../components/ChannelQuest';
 
 interface Stage { goal: number; c: number; p: number }
 interface L { ru: string; uk: string }
@@ -114,6 +115,9 @@ export default function Quests() {
             {ready > 0 && <span className="qx-ready">{uk ? 'Можна забрати' : 'Можно забрать'}: {ready}</span>}
           </div>
         </div>
+
+        {/* Special quest: join the channel (edge function channel-quest checks it with Telegram). */}
+        <ChannelQuest done={(claimed.channel ?? 0) > 0} />
 
         {!progress.data && <div className="wt-empty">{t('loading_v2', 'Загрузка…')}</div>}
 

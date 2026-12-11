@@ -4,6 +4,7 @@ import { useSpeak } from '../lib/useSpeak';
 import { haptic } from '../lib/telegram';
 import { noteMistake } from '../lib/mistakes';
 import { Ico } from '../components/Ico';
+import { RewardChips } from '../components/RewardFx';
 import { GameLoader, GameOver, GamePage, GameProgress, KIT_TEXT, useL, useLives } from './kit';
 
 const PER_LEVEL = 5;
@@ -100,6 +101,7 @@ export default function TrueFalse() {
           <>
             <div className="gk-modal-emoji"><Ico name="trophy" /></div>
             <div className="gk-word">{tx(TX.passed)}</div>
+            <RewardChips show={passed !== null} />
           </>
         ) : shown && (
           <>

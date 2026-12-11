@@ -303,11 +303,14 @@ export const story = {
 
 /* Presence: while the app is open it checks in with the server; coming back after a pause loads the fresh save. */
 let pinging = false;
+/** Rewards whose own screen already showed the drinks: a check-in right after them stays quiet. */
+let quietUntil = 0;
+export function quietCredits(ms = 8000) { quietUntil = Date.now() + ms; }
 export function startStoryPresence(onCredit: (n: number) => void) {
   const ping = () => {
     if (pinging || document.visibilityState !== 'visible') return;
     pinging = true;
-    story.sync().then((n) => { if (n > 0) onCredit(n); }).catch(() => undefined).finally(() => { pinging = false; });
+    story.sync().then((n) => { if (n > 0 && Date.now() > quietUntil) onCredit(n); }).catch(() => undefined).finally(() => { pinging = false; });
   };
   ping();
   const id = window.setInterval(ping, PING_MS);

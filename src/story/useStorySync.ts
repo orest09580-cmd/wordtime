@@ -2,8 +2,7 @@ import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Player } from '../lib/game';
 import { usePlayer } from '../lib/game';
-import { useI18n } from '../lib/i18n';
-import { toast } from '../lib/toast';
+import { emitReward } from '../lib/fx';
 import { startStoryPresence, story } from './state';
 
 /**
@@ -16,7 +15,6 @@ import { startStoryPresence, story } from './state';
 export function useStorySync() {
   const { data: me } = usePlayer();
   const qc = useQueryClient();
-  const { t } = useI18n();
   const signedIn = !!me?.id;
   const boostUntil = me?.story_boost_until ? Date.parse(me.story_boost_until) : 0;
 
@@ -27,8 +25,9 @@ export function useStorySync() {
 
   useEffect(() => {
     if (!signedIn) return;
-    return startStoryPresence((n) => toast(t('story_drinks_claimed', '+{n} ⚡ энергетиков от бабы Зины', { n })));
-  }, [signedIn, t]);
+    // Drinks that came from elsewhere (a gift from a friend, a reward on another device): the same popup as any reward.
+    return startStoryPresence((n) => emitReward({ exp: 0, coins: 0, drinks: n }));
+  }, [signedIn]);
 
   useEffect(() => { story.fromServer(boostUntil); }, [boostUntil]);
 }
