@@ -25,5 +25,7 @@
   "journalist": { "mix": [["am_fenrir", 0.5], ["bm_george", 0.5]],  "slot": "am_adam",     "who": "journalist Taras" },
   "fisher":     { "mix": [["am_onyx", 0.5], ["am_santa", 0.5]],     "slot": "bf_isabella", "who": "fisherman Ted" },
   "auctioneer": { "mix": [["bm_fable", 0.5], ["am_fenrir", 0.5]],   "slot": "af_alloy",    "who": "auctioneer" },
-  "manager":    { "mix": [["bm_george", 0.6], ["am_michael", 0.4]], "slot": "af_river",    "who": "Mr Grant, manager" }
+  "manager":    { "mix": [["bm_george", 0.6], ["am_michael", 0.4]], "slot": "af_river",    "who": "Mr Grant, manager" },
+  "birch":      { "mix": [["bf_isabella", 0.6], ["af_jessica", 0.4]], "slot": "af_jessica", "who": "Mrs Birch, health inspector" },
+  "doctor":     { "mix": [["af_sky", 0.6], ["bf_alice", 0.4]],      "slot": "af_sky",      "who": "Dr Patel, hospital" }
 }

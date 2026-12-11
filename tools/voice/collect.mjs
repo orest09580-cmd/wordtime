@@ -31,6 +31,7 @@ walk(CHAPTERS);
 walk(PROLOGUE); // «Звонок бабули» before chapter 1 (src/story/prologue.ts)
 JOB_WORDS.forEach((w) => { add(`${w.en}, please!`, 'customer'); add(`${w.en}, please!`, 'customer_f'); add(w.en); });
 add('Hello! Nice to meet you.');
+add('Go away, Gary!', 'me'); // «Срок годности»: chasing Gary away (src/story/Expiry.tsx)
 
 const list = [...out].map(([key, v]) => ({ key, ...v })).sort((a, b) => a.key.localeCompare(b.key));
 fs.writeFileSync('tools/voice/phrases.json', JSON.stringify(list, null, 1));

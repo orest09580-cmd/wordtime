@@ -25,6 +25,8 @@ import {
 } from './state';
 import type { Effects, Episode, L, Step, Who } from './types';
 import { NEXT_MORNING, PROLOGUE, PROLOGUE_ID } from './prologue';
+import { Exam } from './Exam';
+import { Expiry } from './Expiry';
 
 const IMG = `${import.meta.env.BASE_URL}story/`;
 const KEBAB = 5;
@@ -69,6 +71,10 @@ const UI = {
   sideJobs: r('Подработка и жизнь', 'Підробіток і життя'),
   job: r('Час пик у Эша', 'Година пік у Еша'),
   jobDesc: r('Понимай заказы и зарабатывай. До {n} £ за смену', 'Розумій замовлення й заробляй. До {n} £ за зміну'),
+  jobClosed: r('CLOSED — Health inspection. Ларёк закрыт санэпидемстанцией', 'CLOSED — Health inspection. Кіоск закрила санепідемстанція'),
+  expiry: r('Срок годности', 'Термін придатності'),
+  expiryDesc: r('Разбирай холодильник по этикеткам. До 25 £ за смену', 'Розбирай холодильник за етикетками. До 25 £ за зміну'),
+  expiryHard: r('Последняя уборка перед проверкой. До 25 £', 'Останнє прибирання перед перевіркою. До 25 £'),
   eat: r('Кебаб у Эша', 'Кебаб у Еша'),
   eatDesc: r('+{n} сытости', '+{n} ситості'),
   hostel: r('Ночь в хостеле', 'Ніч у хостелі'),
@@ -236,6 +242,10 @@ const WHO: Record<Who, { name: L; c: string; emoji?: string }> = {
   fisher: { name: r('Рыбак Тед', 'Рибалка Тед'), c: 'blue', emoji: '🎣' },
   auctioneer: { name: r('Ведущий аукциона', 'Ведучий аукціону'), c: 'red', emoji: '🔨' },
   manager: { name: r('Мистер Грант, начальник', 'Містер Грант, начальник'), c: 'primary', emoji: '🧑🏼‍💼' },
+  birch: { name: r('Миссис Бёрч, санинспектор', 'Місіс Берч, санінспекторка'), c: 'teal', emoji: '👩🏼‍⚕️' },
+  doctor: { name: r('Доктор Патель', 'Лікарка Патель'), c: 'blue', emoji: '👩🏽‍⚕️' },
+  examiner: { name: r('Экзаменатор', 'Екзаменаторка'), c: 'primary', emoji: '👩🏻‍💻' },
+  radio: { name: r('Голос в наушнике', 'Голос у навушнику'), c: 'yellow', emoji: '📻' },
   narrator: { name: r('', ''), c: 'primary' },
 };
 
@@ -424,6 +434,7 @@ function Hub() {
   const has = (id: string) => s.done.includes(id);
   const jobOpen = has('c1e6');
   const CH = currentChapter(s.done);
+  const stallClosed = stallClosedIn(CH.n);
   const pastChapters = CHAPTERS.filter((c) => c.n < CH.n);
   const lastDone = [...CH.episodes].reverse().find((e) => has(e.id));
   const chapterDone = allDone(s.done);
@@ -574,11 +585,27 @@ function Hub() {
         {jobOpen && (
           <>
             <h2 className="wt-section-title">{tx(UI.sideJobs)}</h2>
-            <div className="wt-card tap st-row" onClick={() => { haptic.tap(); navigate('/story/job'); }}>
-              <span className="st-ico-big" style={{ background: 'var(--green-soft)' }}>🥙</span>
-              <div className="st-row-main"><div className="st-row-title">{tx(UI.job)}</div><div className="st-row-sub">{tx(UI.jobDesc, { n: clientPay(s) * 8 + 4 })}</div></div>
-              <span className="st-tag">›</span>
-            </div>
+            {stallClosed ? (
+              // Chapters 9–10 (specs/004 4.3): the stall is closed by the health inspection; the fridge job instead.
+              <div className="wt-card tap st-row st-closed" onClick={() => { haptic.tap(); navigate('/story/expiry'); }}>
+                <span className="st-ico-big" style={{ background: 'var(--teal-soft, #DDF3F0)' }}>🧊</span>
+                <div className="st-row-main"><div className="st-closed-sign">{tx(UI.jobClosed)}</div><div className="st-row-title">{tx(UI.expiry)}</div><div className="st-row-sub">{tx(UI.expiryDesc)}</div></div>
+                <span className="st-tag">›</span>
+              </div>
+            ) : (
+              <div className="wt-card tap st-row" onClick={() => { haptic.tap(); navigate('/story/job'); }}>
+                <span className="st-ico-big" style={{ background: 'var(--green-soft)' }}>🥙</span>
+                <div className="st-row-main"><div className="st-row-title">{tx(UI.job)}</div><div className="st-row-sub">{tx(UI.jobDesc, { n: clientPay(s) * 8 + 4 })}</div></div>
+                <span className="st-tag">›</span>
+              </div>
+            )}
+            {CH.n === 11 && (
+              <div className="wt-card tap st-row" onClick={() => { haptic.tap(); navigate('/story/expiry'); }}>
+                <span className="st-ico-big" style={{ background: 'var(--teal-soft, #DDF3F0)' }}>🧊</span>
+                <div className="st-row-main"><div className="st-row-title">{tx(UI.expiry)}</div><div className="st-row-sub">{tx(UI.expiryHard)}</div></div>
+                <span className="st-tag">›</span>
+              </div>
+            )}
           </>
         )}
         {p.value < p.cap && <div className="st-foot-hint">{tx(UI.lessonHint)}</div>}
@@ -594,12 +621,13 @@ type Item =
   | { t: 'scene'; place: L; bg: string }
   | { t: 'say'; who: Who; text: L; mood?: string; big?: boolean }
   | { t: 'en'; who: Who; en: string; tr: L }
-  | { t: 'sign'; title: L; en: string; tr: L }
+  | { t: 'sign'; title: L; en: string; tr: L; img?: string }
+  | { t: 'exam'; title: L; score: number; total: number; passed: boolean }
   | { t: 'learn'; title: L; words: { en: string; tr: L }[] }
   | { t: 'fx'; fx: Effects; text: L }
   | { t: 'answer'; text: L | string; en?: boolean; fx?: Effects };
 
-const isInteractive = (s: Step) => s.k === 'pick' || s.k === 'build' || s.k === 'choice' || s.k === 'name' || s.k === 'write';
+const isInteractive = (s: Step) => s.k === 'pick' || s.k === 'build' || s.k === 'choice' || s.k === 'name' || s.k === 'write' || s.k === 'exam';
 
 /** Lives in an episode from chapter 2 on. */
 const LIVES = 3;
@@ -619,7 +647,7 @@ function pump(queue: Step[], feed: Item[], flags: string[]): { queue: Step[]; fe
     q.shift();
     if (st.k === 'say') f.push({ t: 'say', who: st.who, text: st.text, mood: st.mood, big: st.big });
     else if (st.k === 'en') { f.push({ t: 'en', who: st.who, en: st.en, tr: st.tr }); void speak(st.en, 'en-GB', 0.85, voiceOf(st.who)); }
-    else if (st.k === 'sign') f.push({ t: 'sign', title: st.title, en: st.en, tr: st.tr });
+    else if (st.k === 'sign') f.push({ t: 'sign', title: st.title, en: st.en, tr: st.tr, img: st.img });
     else if (st.k === 'learn') f.push({ t: 'learn', title: st.title, words: st.words });
     else if (st.k === 'fx') { story.apply(st.fx); f.push({ t: 'fx', fx: st.fx, text: st.text }); }
     break;
@@ -666,8 +694,9 @@ function FeedItem({ it }: { it: Item }) {
       );
     case 'sign':
       return (
-        <div className="st-sign">
+        <div className={`st-sign${it.img ? ' poster' : ''}`}>
           <div className="st-sign-title">{tx(it.title)}</div>
+          {it.img && <img className="st-sign-img" src={`${IMG}${it.img}.webp`} alt="" />}
           <pre className="st-sign-en">{it.en}</pre>
           <Speaker text={it.en.replace(/\n/g, '. ')} />
           <div className="st-sign-tr">{tx(it.tr)}</div>
@@ -685,6 +714,14 @@ function FeedItem({ it }: { it: Item }) {
               </button>
             ))}
           </div>
+        </div>
+      );
+    case 'exam':
+      return (
+        <div className={`st-exam-res${it.passed ? ' ok' : ''}`}>
+          <small>Royal University of Ingleton · English Level Test</small>
+          <b>{it.passed ? 'PASSED · Level A2' : 'NOT PASSED'}</b>
+          <span>{it.score}/{it.total}</span>
         </div>
       );
     case 'fx':
@@ -888,6 +925,8 @@ function Player() {
     );
   } else if (!head) {
     panel = <button className="wt-btn green big block" onClick={next}>{tx(UI.next)}</button>;
+  } else if (head.k === 'exam') {
+    panel = <Exam key={queue.length} step={head} tx={tx} name={tx('{name}')} onDone={(res) => advance([{ t: 'exam', title: head.title, ...res }])} />;
   } else if (head.k === 'name') {
     panel = (
       <form className="st-name" onSubmit={(e) => { e.preventDefault(); const n = name.trim().slice(0, 20); if (!n) return; story.setName(n); haptic.right(); advance([{ t: 'answer', text: { ru: `Ба, это я, ${n}!`, uk: `Ба, це я, ${n}!` } }]); }}>
@@ -1020,6 +1059,29 @@ function CallTimer() {
       <span>{String(Math.floor(sec / 60)).padStart(2, '0')}:{String(sec % 60).padStart(2, '0')}</span>
     </div>
   );
+}
+
+/* ── job while the stall is closed: «Срок годности» (Expiry.tsx) ── */
+
+/** Chapters 9–10: Ash's stall is closed by the health inspection (specs/004 4.3). */
+const stallClosedIn = (chapter: number) => chapter === 9 || chapter === 10;
+/** Fridge level by chapter: 9 → 1, 10 → 2 (no Gary, he is lost), 11+ → 3. Dev server: /?expiry=N#/story/expiry. */
+const expiryLevel = (chapter: number) => (chapter >= 11 ? 3 : chapter === 10 ? 2 : 1);
+
+function ExpiryRoute() {
+  const s = useStory();
+  const tx = useTx();
+  const ch = currentChapter(s.done).n;
+  const dev = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('expiry')) || 0 : 0;
+  return <Expiry level={dev || expiryLevel(ch)} tx={tx} closed={stallClosedIn(ch) || dev > 0 && dev < 3} />;
+}
+
+/** /story/job: Ash's rush hour, or the fridge job while the stall is closed. */
+function JobRoute() {
+  const s = useStory();
+  const devRush = import.meta.env.DEV && new URLSearchParams(location.search).has('rush');
+  if (!devRush && stallClosedIn(currentChapter(s.done).n)) return <Navigate to="/story/expiry" replace />;
+  return <Job />;
 }
 
 /* ── job: rush hour at Ash's ──────────────────────────────── */
@@ -1327,7 +1389,8 @@ export default function StoryApp() {
     <Routes>
       <Route index element={<Hub />} />
       <Route path="ep/:id" element={<PlayerRoute />} />
-      <Route path="job" element={<Job />} />
+      <Route path="job" element={<JobRoute />} />
+      <Route path="expiry" element={<ExpiryRoute />} />
       <Route path="me" element={<Me />} />
       <Route path="complete" element={<Complete />} />
       <Route path="up" element={<Navigate to="/story/me" replace />} />
