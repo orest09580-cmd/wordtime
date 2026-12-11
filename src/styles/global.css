@@ -573,3 +573,4 @@ img { max-width: 100%; }
 .fx-inline .fx-chip { padding: 5px 14px 5px 5px; box-shadow: 0 3px 0 var(--line); }
 .fx-inline .fx-chip-ico { width: 32px; height: 32px; }
 .fx-inline .fx-chip-num { font-size: 20px; }
+.fx-parcels .fx-chip-ico { background: var(--teal-soft, var(--blue-soft)); }

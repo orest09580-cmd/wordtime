@@ -22,16 +22,15 @@ function useCountUp(to: number, from = 0, ms = 700, delay = 0) {
   return v;
 }
 
-type Kind = 'exp' | 'coins' | 'keys' | 'drinks';
+type Kind = 'exp' | 'coins' | 'keys' | 'drinks' | 'parcels';
 
 function Chip({ kind, value, i, label }: { kind: Kind; value: number; i: number; label: string }) {
   const n = useCountUp(value, 0, 650, 120 + i * 90);
-  const ico = kind === 'exp' ? <StarIcon /> : kind === 'coins' ? <CoinIcon /> : <span className="fx-emoji"><Ico name={kind === 'keys' ? 'key' : 'drink'} /></span>;
+  const ico = kind === 'exp' ? <StarIcon /> : kind === 'coins' ? <CoinIcon /> : <span className="fx-emoji"><Ico name={kind === 'keys' ? 'key' : kind === 'parcels' ? 'parcel' : 'drink'} /></span>;
   return (
-    <div className={`fx-chip fx-${kind}`} style={{ animationDelay: `${i * 90}ms` }}>
+    <div className={`fx-chip fx-${kind}`} aria-label={`+${value} ${label}`} style={{ animationDelay: `${i * 90}ms` }}>
       <span className="fx-chip-ico">{ico}</span>
       <span className="fx-chip-num">+{n.toLocaleString('ru-RU')}</span>
-      <span className="fx-chip-label">{label}</span>
     </div>
   );
 }
@@ -54,8 +53,9 @@ function useChips(e: RewardEvent) {
     coins: 'TIME',
     keys: uk ? plural(keys, 'ключ', 'ключі', 'ключів') : plural(keys, 'ключ', 'ключа', 'ключей'),
     drinks: uk ? plural(drinks, 'енергетик', 'енергетики', 'енергетиків') : plural(drinks, 'энергетик', 'энергетика', 'энергетиков'),
+    parcels: uk ? 'посилка' : 'посылка',
   };
-  return { chips: ([['coins', e.coins], ['keys', keys], ['drinks', drinks], ['exp', e.exp]] as const).filter(([, v]) => v > 0), label };
+  return { chips: ([['coins', e.coins], ['keys', keys], ['drinks', drinks], ['parcels', e.parcels ?? 0], ['exp', e.exp]] as const).filter(([, v]) => v > 0), label };
 }
 
 function Burst({ e }: { e: RewardEvent }) {

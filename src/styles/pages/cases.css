@@ -77,3 +77,44 @@
 @media (prefers-reduced-motion: reduce) {
   .parcel-art.idle svg, .pg-cases .pc-rays.on, .pg-cases .pc-card { animation: none; }
 }
+
+/* ── parcels with everything inside (2026-12-11): rarity colours, «может выпасть» row, roulette ─────────── */
+.pg-cases .r-common { --rc: #94A3B8; --rs: rgba(148,163,184,.18); }
+.pg-cases .r-good   { --rc: #22C55E; --rs: rgba(34,197,94,.18); }
+.pg-cases .r-rare   { --rc: #3B82F6; --rs: rgba(59,130,246,.2); }
+.pg-cases .r-epic   { --rc: #A855F7; --rs: rgba(168,85,247,.22); }
+.pg-cases .r-legend { --rc: #F59E0B; --rs: rgba(245,158,11,.25); }
+.pg-cases .pc-can { display: flex; flex-wrap: wrap; gap: 4px; }
+.pg-cases .pc-mini { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 16px;
+  background: var(--rs); box-shadow: inset 0 -2px 0 var(--rc); }
+.pg-cases .pc-mini .pc-x2 { display: none; }
+.pg-cases .pc-emo { position: relative; display: inline-grid; place-items: center; line-height: 1; }
+.pg-cases .pc-x2 { position: absolute; right: -0.45em; bottom: -0.25em; font-style: normal; font-size: .32em; font-weight: 900; color: #fff;
+  background: var(--primary); padding: 1px 4px; border-radius: 6px; }
+.pg-cases .pc-pound { display: inline-grid; place-items: center; width: 1em; height: 1em; border-radius: 50%; background: #16A34A; color: #fff;
+  font-weight: 900; font-size: .8em; line-height: 1; box-shadow: inset 0 -.08em 0 rgba(0,0,0,.2); }
+.pg-cases .pc-sus { position: relative; display: inline-block; width: 1em; height: 1em; }
+.pg-cases .pc-sus img { width: 100%; height: 100%; border-radius: 50%; }
+.pg-cases .pc-sus i { position: absolute; right: -.2em; bottom: -.15em; font-style: normal; font-size: .45em; font-weight: 900; color: #fff;
+  background: #16A34A; border-radius: 50%; width: 1.2em; height: 1.2em; display: grid; place-items: center; }
+
+/* roulette */
+.pg-cases .pc-loot.wide { max-width: 360px; padding: 22px 0 24px; }
+.pg-cases .pc-wheel { position: relative; z-index: 1; width: 100%; height: 104px; margin-top: 10px; overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.pg-cases .pc-strip { display: flex; gap: 8px; padding: 12px 0; will-change: transform; }
+.pg-cases .pc-tile { flex-shrink: 0; width: 80px; height: 80px; border-radius: 18px; display: grid; place-items: center; font-size: 46px;
+  background: linear-gradient(180deg, var(--rs), transparent 120%), var(--card); border: 2px solid var(--rc); box-shadow: 0 4px 0 var(--rc); }
+.pg-cases .pc-marker { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; z-index: 2; border-radius: 4px;
+  background: #FFD43B; box-shadow: 0 0 12px #FFD43B; }
+.pg-cases .pc-marker::before, .pg-cases .pc-marker::after { content: ''; position: absolute; left: 50%; margin-left: -9px; border: 9px solid transparent; }
+.pg-cases .pc-marker::before { top: -2px; border-top-color: #FFD43B; }
+.pg-cases .pc-marker::after { bottom: -2px; border-bottom-color: #FFD43B; }
+
+/* reveal: prize glows in its rarity colour */
+.pg-cases .pc-prize { width: 128px; height: 128px; border-radius: 32px; display: grid; place-items: center; font-size: 80px;
+  background: radial-gradient(circle, var(--rs), transparent 70%); }
+.pg-cases .pc-loot.r-epic .pc-rays.on { background: repeating-conic-gradient(from 0deg, rgba(168,85,247,.35) 0 10deg, transparent 10deg 24deg); }
+.pg-cases .pc-loot.r-rare .pc-rays.on { background: repeating-conic-gradient(from 0deg, rgba(59,130,246,.3) 0 10deg, transparent 10deg 24deg); }
+.pg-cases .pc-loot.r-legend { box-shadow: 0 0 0 3px #F59E0B, 0 0 40px rgba(245,158,11,.6); }
+.pg-cases .pc-loot.r-epic { box-shadow: 0 0 0 3px #A855F7, 0 0 36px rgba(168,85,247,.5); }

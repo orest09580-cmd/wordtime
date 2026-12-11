@@ -10,6 +10,12 @@ const DEF: Record<string, { icon: string; key: string; fb: string; counted?: boo
   boost_min: { icon: '⚡', key: 'r_boost_min', fb: 'x2 сила {n} мин' },
   keys_boost_min: { icon: '🔑', key: 'r_keys_boost_min', fb: 'Ключи x2 {n} мин' },
   shield_days: { icon: '🛡️', key: 'r_shield_days', fb: 'Щит огонька {n} дн.' },
+  // Parcel prizes (migration 032): story keys, food, £ for the grandson, Zina's suspicion down, a crate of 10 drinks.
+  keys: { icon: '🔑', key: 'r_keys', fb: 'Ключи ×{n}' },
+  food: { icon: '🥙', key: 'r_food', fb: 'Еда +{n}' },
+  money: { icon: '💷', key: 'r_money', fb: '£{n} внуку' },
+  sus: { icon: '😇', key: 'r_sus', fb: 'Подозрение −{n}' },
+  crate: { icon: '🧃', key: 'r_crate', fb: 'Ящик энергетиков ×{n}' },
   case_normal: { icon: '📦', key: 'r_case_normal', fb: 'ПОСЫЛКА', counted: true },
   case_stylish: { icon: '🧺', key: 'r_case_stylish', fb: 'БОЛЬШАЯ ПОСЫЛКА', counted: true },
   case_premium: { icon: '🥧', key: 'r_case_premium', fb: 'ПОСЫЛКА С ПИРОЖКАМИ', counted: true },
