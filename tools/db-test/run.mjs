@@ -56,6 +56,11 @@ for (const t of ['normal', 'stylish', 'premium']) {
 console.log('after parcels', JSON.stringify((await q(`select keys, meters->'food' food, meters->'money' money, meters->'sus' sus from public.story_saves`))[0]),
   JSON.stringify((await q(`select cases, story_power_credit, story_boost_until is not null b, keys_boost_until is not null kb from public.players`))[0]));
 
+// Audit fixes (migration 033): story prizes in the reward log; the prologue call is counted.
+console.log('ledger story prizes', JSON.stringify(await q(`select currency, count(*)::int n, sum(delta)::int total from public.ledger where reason = 'open_case' and currency in ('keys','food','money','sus') group by 1 order by 1`)));
+await q(`select public.story_track('c1e0', 'open', 0, 12)`); await q(`select public.story_track('zzz', 'open', 0, 12)`);
+console.log('track prologue', JSON.stringify(await q(`select ep, kind from public.story_events order by id`)));
+
 // Channel quest (migration 031): pays once.
 const ch1 = await q(`select public.internal_channel_reward('${uid}') as r`);
 console.log('channel quest', typeof ch1 === 'string' ? ch1 : JSON.stringify({ coins: ch1[0].r.coins, drinks: ch1[0].r.drinks, claimed: ch1[0].r.player.claimed_quests }));
