@@ -443,3 +443,23 @@
 .pg-story .st-sus.compact .st-sus-bar { height: 6px; }
 .pg-story .st-lives .wt-ico, .pg-story .st-lost-hearts .wt-ico { font-size: 1.1em; }
 .pg-story .st-lost-hearts { font-size: 34px; display: flex; gap: 4px; justify-content: center; }
+
+/* ── energy drinks under the power bar (2026-12-11) ─────────────── */
+.pg-story .st-drinks { position: relative; display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: 8px 8px 8px 10px;
+  border-radius: 16px; background: var(--primary-soft); }
+.pg-story .st-drinks-ico { display: grid; place-items: center; width: 40px; height: 40px; font-size: 34px; flex-shrink: 0;
+  animation: st-drink-gulp .5s cubic-bezier(.2,1.6,.4,1); }
+.pg-story .st-drinks-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pg-story .st-drinks-text b { font-size: 15px; font-weight: 900; }
+.pg-story .st-drinks-text small { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+.pg-story .st-drink-btn { flex-shrink: 0; height: 38px; padding: 0 14px; border: 0; border-radius: 12px; font: 900 14px var(--font);
+  color: #fff; background: var(--primary); box-shadow: 0 3px 0 var(--primary-d); cursor: pointer; }
+.pg-story .st-drink-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.pg-story .st-drink-btn:disabled { background: var(--fill); color: var(--muted); box-shadow: none; cursor: default; }
+.pg-story .st-drinks.empty .st-drinks-ico { opacity: .55; }
+.pg-story .st-drink-pop { position: absolute; right: 26px; top: -6px; font-size: 18px; font-weight: 900; color: var(--orange-text);
+  pointer-events: none; animation: st-drink-pop 1s ease-out forwards; }
+@keyframes st-drink-gulp { 0% { transform: scale(1) rotate(0); } 40% { transform: scale(1.25) rotate(-18deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes st-drink-pop { 0% { opacity: 0; transform: translateY(8px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px); } }
+.pg-story .st-way-drink { border-color: var(--primary); background: var(--primary-soft); }
+.pg-story .st-way-ico .wt-ico { width: 26px; height: 26px; }

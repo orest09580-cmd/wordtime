@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Ico, withIcons } from '../components/Ico';
 import { useQueryClient } from '@tanstack/react-query';
 import { Page } from '../components/Page';
 import { BackLink } from '../components/BackLink';
 import { useTheme, type ThemeChoice } from '../lib/theme';
 import { newYearSeason, setNewYear, useNewYear } from '../lib/season';
+import { replayTour } from '../components/HomeTour';
 import { feedbackPrefs } from '../lib/sfx';
 import { chooseVoice, chosenVoice, loadVoices, speakLive, voicesFor } from '../lib/tts';
 import { useI18n } from '../lib/i18n';
@@ -41,6 +43,7 @@ function useFlash() {
 export default function Settings() {
   const { t, lang, setLang, languages } = useI18n();
   const ny = useNewYear();
+  const navigate = useNavigate();
   const uk = lang === 'uk';
   const { data: p } = usePlayer();
   const { run, busy } = useAction();
@@ -254,6 +257,14 @@ export default function Settings() {
               </div>
             </div>
           )}
+
+          {/* The home tour with Zina again (components/HomeTour.tsx). */}
+          <div className="settings-group">
+            <span className="group-label">{uk ? 'Навчання' : 'Обучение'}</span>
+            <div className="wt-seg">
+              <button onClick={() => { haptic.tap(); replayTour(); navigate('/'); }}>👵 {uk ? 'Показати ще раз' : 'Показать ещё раз'}</button>
+            </div>
+          </div>
 
           <div className="ref-card">
             <div className="ref-header">

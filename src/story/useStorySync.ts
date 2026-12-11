@@ -27,7 +27,7 @@ export function useStorySync() {
 
   useEffect(() => {
     if (!signedIn) return;
-    return startStoryPresence((n) => toast(t('story_power_claimed', '+{n}% силы от бабы Зины', { n })));
+    return startStoryPresence((n) => toast(t('story_drinks_claimed', '+{n} ⚡ энергетиков от бабы Зины', { n })));
   }, [signedIn, t]);
 
   useEffect(() => { story.fromServer(boostUntil); }, [boostUntil]);

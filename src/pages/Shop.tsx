@@ -6,7 +6,7 @@ import { useI18n } from '../lib/i18n';
 import { useAction, usePlayer, wpClaimable, type Player } from '../lib/game';
 import { haptic } from '../lib/telegram';
 import { fmt } from '../lib/format';
-import { useStory } from '../story/state';
+import { story, useStory } from '../story/state';
 import { liveStreak, shieldLeft } from './Home';
 
 interface L { ru: string; uk: string }
@@ -25,8 +25,8 @@ const ts = (v?: string | null) => (v ? Date.parse(v) : 0);
 
 // Prices must match public.shop_buy on the server.
 const BOOSTS: Item[] = [
-  { id: 'story_power', price: 50, icon: '💪', color: 'green', name: r('Полная сила', 'Повна сила'), desc: r('Сила сразу до 100%', 'Сила одразу до 100%'), done: r('Сила 100%!', 'Сила 100%!'),
-    full: (_p, power) => (power >= 100 ? r('Сила уже 100%', 'Сила вже 100%') : null) },
+  // 2026-12-11: «Полная сила» became a crate of 10 energy drinks (the server still gives 100% power credit = 10 drinks).
+  { id: 'story_power', price: 50, icon: '🥤', color: 'primary', tag: r('Новое', 'Нове'), name: r('Ящик энергетиков', 'Ящик енергетиків'), desc: r('10 энергетиков: пей, когда сила кончится', '10 енергетиків: пий, коли сила скінчиться'), done: r('+10 энергетиков!', '+10 енергетиків!') },
   { id: 'story_boost', price: 150, icon: '⚡', color: 'orange', name: r('Сила x2 · 30 мин', 'Сила x2 · 30 хв'), desc: r('Сила копится вдвое быстрее', 'Сила накопичується вдвічі швидше'), done: r('Сила копится x2', 'Сила накопичується x2'),
     until: (p) => ts(p?.story_boost_until) },
   { id: 'story_boost_3h', price: 600, icon: '🚀', color: 'pink', tag: r('Выгодно', 'Вигідно'), name: r('Сила x2 · 3 часа', 'Сила x2 · 3 години'), desc: r('Вдвое быстрее целых 3 часа', 'Вдвічі швидше цілих 3 години'), done: r('Сила копится x2 три часа', 'Сила накопичується x2 три години'),
@@ -91,6 +91,7 @@ export default function Shop() {
     haptic.tap();
     try {
       await run('shop_buy', { p_item: item.id });
+      if (item.id === 'story_power') void story.sync().catch(() => undefined); // the drinks arrive with the save
       haptic.success();
       setPick(null);
       setSuccess(item);

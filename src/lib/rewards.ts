@@ -5,7 +5,8 @@ const DEF: Record<string, { icon: string; key: string; fb: string; counted?: boo
   coins: { icon: '⏳', key: 'r_coins', fb: '{n} TIME' },
   time: { icon: '⏳', key: 'r_coins', fb: '{n} TIME' },
   exp: { icon: '⭐', key: 'r_exp', fb: '{n} EXP' },
-  power: { icon: '💪', key: 'r_power', fb: '{n}% силы' },
+  // Power rewards are counted in % on the server and reach the player as energy drinks (10% = 1, rounded up).
+  power: { icon: '🥤', key: 'r_drinks', fb: 'Энергетики ×{n}' },
   boost_min: { icon: '⚡', key: 'r_boost_min', fb: 'x2 сила {n} мин' },
   keys_boost_min: { icon: '🔑', key: 'r_keys_boost_min', fb: 'Ключи x2 {n} мин' },
   shield_days: { icon: '🛡️', key: 'r_shield_days', fb: 'Щит огонька {n} дн.' },
@@ -26,7 +27,7 @@ export function rewardLabel(t: T, kind: string, amount: number) {
     const h = amount / 60;
     return kind === 'keys_boost_min' ? t('r_keys_boost_h', 'Ключи x2 {n} ч', { n: h }) : t('r_boost_h', 'x2 сила {n} ч', { n: h });
   }
-  const label = t(d.key, d.fb, { n: amount });
+  const label = t(d.key, d.fb, { n: kind === 'power' ? Math.ceil(amount / 10) : amount });
   return d.counted && amount > 1 ? `${amount}x ${label}` : label;
 }
 
