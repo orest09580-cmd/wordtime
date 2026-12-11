@@ -6,6 +6,7 @@ import { I18nProvider } from './lib/i18n';
 import { AuthProvider, AuthGate } from './app/Auth';
 import { Toaster } from './components/Toaster';
 import { RewardFx } from './components/RewardFx';
+import { Snow } from './components/Snow';
 import { AppRoutes } from './app/Routes';
 import './styles/global.css';
 import { applyTheme } from './lib/theme';
@@ -36,6 +37,7 @@ createRoot(document.getElementById('root')!).render(
           </HashRouter>
           <Toaster />
           <RewardFx />
+          <Snow />
           <UpdateWatcher />
         </AuthProvider>
       </I18nProvider>

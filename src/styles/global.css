@@ -477,3 +477,64 @@ img { max-width: 100%; }
 .wt-beta-zina { display: block; }
 .wt-load .wt-boot-bar::after { background: linear-gradient(90deg, #C4B5FD, #8B5CF6, #6D28D9); }
 .wt-start > .wt-boot { width: 100%; }
+
+/* ==========================================================================
+   «Новогодняя ночь» — New Year look, 11 Dec – 14 Jan (src/lib/season.ts). Night-blue palette with gold,
+   a blinking garland instead of the colour stripe (Garland in Page.tsx) and falling snow (Snow.tsx).
+   ========================================================================== */
+:root[data-season='ny'] {
+  --bg: #0E0B24;
+  --bg-2: #141033;
+  --card: #1C1642;
+  --card-2: #251D55;
+  --line: #2F2668;
+  --line-strong: #3E3384;
+  --text: #F7F3FF;
+  --muted: #B4AAD8;
+  --faint: #7368A3;
+  --fill: rgba(255, 255, 255, 0.06);
+  --overlay: rgba(5, 3, 18, 0.74);
+  --primary: #9B6BFF; --primary-d: #6C3FE0; --primary-soft: rgba(155, 107, 255, 0.2);
+  --yellow: #FFC93C; --yellow-d: #C98A00; --yellow-soft: rgba(255, 201, 60, 0.16);
+  --ny-gold: #FFC93C; --ny-gold-d: #B98000; --ny-gold-2: #FFE58A;
+  --primary-text: #C4A8FF;
+  --shadow: 0 2px 0 rgba(0, 0, 0, 0.4), 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+[data-season='ny'] body, [data-season='ny'] .wt-page {
+  background: radial-gradient(700px 520px at 50% -120px, #2B1C62 0%, rgba(43, 28, 98, 0) 70%) no-repeat, var(--bg);
+}
+/* Main actions turn gold with dark text, like the mockup. */
+[data-season='ny'] .wt-btn.green { --c: var(--ny-gold); --cd: var(--ny-gold-d); --fg: #2A1A00; }
+/* Active tab and the glass island glow gold. */
+[data-season='ny'] .wt-tab.active { color: var(--ny-gold); }
+[data-season='ny'] .wt-tabbar nav { border-color: rgba(255, 201, 60, 0.22); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 201, 60, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+
+/* Garland: replaces the colour stripe on top of every screen. Bulbs light up one after another. */
+.wt-garland { position: relative; height: 34px; pointer-events: none; overflow: hidden; }
+.wt-garland svg { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: max(100%, 420px); height: 34px; }
+.wt-garland .bulb { animation: wt-bulb 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes wt-bulb { 0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px currentColor); } 50% { opacity: .35; filter: none; } }
+
+/* Snow: one canvas over the whole app, never catches taps. */
+.wt-snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+@media (prefers-reduced-motion: reduce) { .wt-garland .bulb { animation: none; } }
+
+/* Zina's chapter card (Home and the story screen): night sky with gold sparkles and a little firework instead of orange. */
+[data-season='ny'] .pg-main .home-story, [data-season='ny'] .pg-story .st-hero {
+  background:
+    radial-gradient(3px 3px at 22% 24%, #FFE58A 60%, transparent), radial-gradient(2px 2px at 64% 14%, #fff 60%, transparent),
+    radial-gradient(2.5px 2.5px at 82% 38%, #FF8FB8 60%, transparent), radial-gradient(2px 2px at 40% 62%, #9BE7FF 60%, transparent),
+    radial-gradient(260px 200px at 85% 0%, rgba(255, 201, 60, .28), transparent 70%),
+    linear-gradient(150deg, #4A27B0 0%, #2A1670 55%, #190E46 100%);
+  box-shadow: 0 5px 0 #120A35, 0 16px 34px rgba(91, 46, 224, .35), inset 0 0 0 1px rgba(255, 201, 60, .25);
+}
+[data-season='ny'] .pg-main .home-story:active { box-shadow: 0 1px 0 #120A35; }
+[data-season='ny'] .pg-main .home-story-bg, [data-season='ny'] .pg-story .st-hero-bg { opacity: .35; }
+[data-season='ny'] .pg-main .home-story::after, [data-season='ny'] .pg-story .st-hero::after {
+  content: ''; position: absolute; right: 18px; top: 14px; width: 58px; height: 58px; pointer-events: none; opacity: .9;
+  background: repeating-conic-gradient(from 0deg, #FFC93C 0 4deg, transparent 4deg 30deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 9px, #000 10px 27px, transparent 28px); mask: radial-gradient(circle, transparent 0 9px, #000 10px 27px, transparent 28px);
+  animation: wt-firework 3.2s ease-in-out infinite;
+}
+@keyframes wt-firework { 0%, 100% { transform: scale(.75) rotate(0); opacity: .35; } 50% { transform: scale(1.05) rotate(15deg); opacity: .95; } }
+[data-season='ny'] .pg-main .home-story *, [data-season='ny'] .pg-story .st-hero > * { position: relative; z-index: 1; }
